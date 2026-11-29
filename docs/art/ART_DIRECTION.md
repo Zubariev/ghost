@@ -110,6 +110,9 @@ Starve* block in §13.4 (proposed in `proposals/PHASE0_REVIEW.md` §2, not appli
 | Other ten rooms | Painted; one brief per room (identity, layout from data, states, concept and prop briefs) | PROVISIONAL — briefs drafted, art Phase 4 | `environments/ENVIRONMENT_GUIDELINES.md` §6, §8; `environments/<ROOM>.md` |
 | Yards (back and front) | Painted in the storybook style from Reference A (D1, 2026-11-26); briefs `environments/BACK_YARD.md`, `environments/FRONT_YARD.md`; back-yard backdrop vs. camera direction | PROVISIONAL (art generated and wired 2026-11-27, awaiting capture review); back-yard backdrop: garden fence and trees (user, 2026-11-27) | `environments/BACK_YARD.md` §3 |
 | Shared prop kinds across rooms | Room-scoped sprite keys (`"kitchen/window"`); the house-wide `"window"` image is the fallback | APPROVED — user decision 2026-11-15 | `environments/ENVIRONMENT_GUIDELINES.md` §8 |
+| Doors | Every door drawn 1.1 m × 1.86 m, centred where it was; walking points unchanged | PROVISIONAL — built 2026-11-28 (S3-A4), awaiting the user's look | `environments/DOORS.md` |
+| Windows | Glass sill 0.8–1.2 m, head 1.8–2.25 m; French windows only in ground-floor living spaces | PROVISIONAL — built 2026-11-29 (S3-A5), awaiting the user's look | `environments/WINDOWS.md` |
+| Front yard | Gothic stone mansion across the back wall plus a sky strip (D2), iron fence, autumn oak, fountain, bench (sprint 003 plan, approved 2026-11-28; supersedes the weatherboard brief) | PROVISIONAL — composition spike awaiting the user's look | `environments/FRONT_YARD.md` |
 
 ## 6. Characters, ghost, UI
 

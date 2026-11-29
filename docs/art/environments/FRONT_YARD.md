@@ -1,6 +1,7 @@
 # Front Yard
 
-> **Status: PROVISIONAL — brief drafted 2026-11-27 (sprint 002, P7, task S2-08); art generated and wired 2026-11-27, awaiting the windowed capture review.**
+> **Status: PROVISIONAL.** Sprint 003 (S3-A1, plan approved by the user 2026-11-28) **supersedes §4–§5 below**: the
+> back wall becomes a gothic stone mansion (see §8). The sprint 002 weatherboard brief is kept below for the record.
 > Sources: Reference A (`art/references/sprint-002/reference_a_yards.png`, front-yard panel and props strip),
 > decision D1 (2026-11-26: layout ideas, props, palette and mood from A; painted in the approved storybook
 > style). Geometry is guarded by `tests/integration/data/yard_geometry_test.gd`.
@@ -42,3 +43,16 @@ As the back yard (`BACK_YARD.md` §6).
 
 ## 7. Review (when built)
 `bash tools/play.sh areas-test` by day and night; geometry test green; side by side with the back yard.
+
+## 8. Sprint 003 direction (S3-A1; decision D2) — PROVISIONAL
+Source: `art/references/sprint-003/reference_front_yard.png` (guidance only, never an in-game image).
+- **Back wall: a gothic stone mansion** painted into the 2.9 m wall band, its roofline and upper windows rising into a
+  ≈ 1 m sky strip above the wall (`surfaces.rooms.front_yard.backdrop`, drawn by `RoomSurfaces.draw_backdrop`; no
+  geometry change). Entrance with steps (the sprint 002 porch becomes part of the facade), arched double door, a warm
+  lantern each side, warm windows against cooler stone; ivy.
+- **Side walls**: a gothic wrought-iron fence with stone ball-topped posts (replaces the white picket fence).
+- **Ground**: cobbles with fallen oak leaves.
+- **Decor** (no footprint, no hiding spot, never covering the hedges or the bin): the autumn oak with its swing and a
+  lantern on a branch; a fountain; a bench.
+- **Gameplay pieces unchanged**: both hedge hiding spots, the mailbox, the bin (E2). Guarded by `yard_geometry_test`.
+- A composition spike is shown to the user before the full painting (AC 1).
