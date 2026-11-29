@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dns7w6s82neid"
+path="res://.godot/imported/window is opened day.mp3-0238397e96d753396c475713fb590823.mp3str"
+
+[deps]
+
+source_file="res://SFX/window is opened day.mp3"
+dest_files=["res://.godot/imported/window is opened day.mp3-0238397e96d753396c475713fb590823.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
