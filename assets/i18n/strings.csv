@@ -158,7 +158,6 @@ SET_FULLSCREEN,На весь екран
 SET_WINDOW_SIZE,Розмір вікна
 SET_HELP_AT_START,Показувати підказку з керуванням на початку гри
 SET_MORALE_FLOATS,Показувати зміни моралі над людьми
-SET_AUDIO_LATER,"Гучність з'явиться разом зі звуком і музикою гри."
 SET_APPLY,Застосувати
 SET_DEFAULTS,За замовчуванням
 CREDITS_TITLE,Автори
