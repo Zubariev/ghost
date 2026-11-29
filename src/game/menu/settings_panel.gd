@@ -1,5 +1,6 @@
 ## The Settings screen (2026-11-15), shared by the main menu and the pause menu: display mode,
-## window size, the controls help at the start of a game, morale changes above people, less motion. It edits
+## window size, the controls help at the start of a game, morale changes above people, less motion, and
+## (2026-11-29) four volumes, heard at once while moved (Back restores the saved ones). It edits
 ## a copy of the saved [GameSettings]; Apply saves, applies the display settings and emits
 ## [signal applied]; Restore defaults fills in the defaults (applied only by Apply); Back
 ## discards. Emits [signal closed] after Apply or Back.
@@ -17,6 +18,11 @@ var _size_choice: OptionButton
 var _help_box: CheckBox
 var _floats_box: CheckBox
 var _motion_box: CheckBox
+var _volume_sliders: Dictionary = {}   # GameSettings volume key -> HSlider
+
+## The volume settings and their labels, in screen order.
+const VOLUME_LABELS: Dictionary = {"volume_master": "SET_VOL_MASTER", "volume_music": "SET_VOL_MUSIC",
+	"volume_sounds": "SET_VOL_SOUNDS", "volume_ambience": "SET_VOL_AMBIENCE"}
 
 
 ## A settings screen showing the saved settings.
@@ -56,7 +62,13 @@ func _build_settings() -> void:
 	_floats_box.toggled.connect(func(on: bool) -> void: _editing.show_morale_floats = on)
 	_motion_box = _check(tr("SET_REDUCED_MOTION"))
 	_motion_box.toggled.connect(func(on: bool) -> void: _editing.reduced_motion = on)
-	add_text(tr("SET_AUDIO_LATER"), 14, Color(Palette.SB_CREAM, 0.55))
+	var volumes := GridContainer.new()
+	volumes.columns = 2
+	volumes.add_theme_constant_override(&"h_separation", 24)
+	volumes.add_theme_constant_override(&"v_separation", 8)
+	body.add_child(volumes)
+	for key: String in VOLUME_LABELS:
+		_volume_sliders[key] = _slider(volumes, tr(String(VOLUME_LABELS[key])), key)
 	add_button(PlaqueButton.create(tr("SET_APPLY"), 200.0, 21)).pressed.connect(func() -> void:
 		_editing.save()
 		_editing.apply_display(get_window())
@@ -64,8 +76,11 @@ func _build_settings() -> void:
 		closed.emit())
 	add_button(PlaqueButton.create(tr("SET_DEFAULTS"), 240.0, 21)).pressed.connect(func() -> void:
 		_editing = GameSettings.defaults()
+		_editing.apply_audio()
 		_show())
-	add_button(PlaqueButton.create(tr("MENU_BACK"), 170.0, 21)).pressed.connect(func() -> void: closed.emit())
+	add_button(PlaqueButton.create(tr("MENU_BACK"), 170.0, 21)).pressed.connect(func() -> void:
+		GameSettings.load_saved().apply_audio()   # the volumes heard while editing go back
+		closed.emit())
 	_show()
 
 
@@ -77,6 +92,8 @@ func _show() -> void:
 	_help_box.set_pressed_no_signal(_editing.show_help_at_start)
 	_floats_box.set_pressed_no_signal(_editing.show_morale_floats)
 	_motion_box.set_pressed_no_signal(_editing.reduced_motion)
+	for key: String in _volume_sliders:
+		(_volume_sliders[key] as HSlider).set_value_no_signal(float(_editing.get(key)))
 
 
 func _choice(grid: GridContainer, caption: String, items: Array) -> OptionButton:
@@ -104,3 +121,23 @@ func _check(caption: String) -> CheckBox:
 	box.add_theme_color_override(&"font_pressed_color", Palette.SB_CREAM)
 	body.add_child(box)
 	return box
+
+
+# A labelled volume slider (0..1) for the setting [param key]; moving it is heard at once.
+func _slider(grid: GridContainer, caption: String, key: String) -> HSlider:
+	var label := Label.new()
+	label.text = caption
+	label.add_theme_font_size_override(&"font_size", 17)
+	label.add_theme_color_override(&"font_color", Palette.SB_CREAM)
+	grid.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.custom_minimum_size = Vector2(240, 28)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.value_changed.connect(func(value: float) -> void:
+		_editing.set(key, value)
+		_editing.apply_audio())
+	grid.add_child(slider)
+	return slider

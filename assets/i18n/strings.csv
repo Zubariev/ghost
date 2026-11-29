@@ -164,7 +164,7 @@ SET_DEFAULTS,За замовчуванням
 CREDITS_TITLE,Автори
 CREDITS_DEVELOPMENT,"Ідея, дизайн і розробка — [ім'я автора]"
 CREDITS_ART,"Графіка — [автори уточнюються]; концепти й ілюстрації створено за допомогою генерації зображень"
-CREDITS_AUDIO,Музика і звук — [ще немає]
+CREDITS_AUDIO,"Музика — MusicGPT. Звуки — universfield, soundreality, floraphonic, freesound_community (Pixabay) та інші. [ЧЕРНЕТКА: перевірити ліцензії]"
 CREDITS_FONTS,"Шрифти: Yeseva One — Jovanny Lemonad; PT Sans — ParaType; Alegreya — Huerta Tipográfica (SIL Open Font License 1.1)"
 CREDITS_ENGINE,Створено на Godot Engine (godotengine.org/license)
 EXIT_CONFIRM,Вийти з гри?
@@ -312,3 +312,7 @@ LOG_NEST_REFUSED_DIRTY,"Тут і так брудно, гніздо не при�
 LOG_NEST_REFUSED_OUTDOORS,Надворі павуче гніздо не тримається.
 FLOAT_NEST_WEBS,Кімната вкрилась павутинням
 FLOAT_DISCARDED,−%d %s
+SET_VOL_MASTER,Загальна гучність
+SET_VOL_MUSIC,Музика
+SET_VOL_SOUNDS,Звуки
+SET_VOL_AMBIENCE,Атмосфера

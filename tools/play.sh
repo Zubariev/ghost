@@ -5,6 +5,7 @@
 #   bash tools/play.sh menu-test  main menu, settings, load, credits, exit (1280×720 and 1600×900) → production/qa/evidence/main-menu/
 #   bash tools/play.sh font-test  candidate fonts with the game's Ukrainian text → production/qa/evidence/font-trial/specimen.png
 #   bash tools/play.sh hud-test  HUD: help, map found in the library, slot bar, floats → production/qa/evidence/hud-slots-map/
+#   bash tools/play.sh audio-log  play normally, printing every sound as it starts and stops (music, loops, one-shots)
 #   bash tools/play.sh art-test  cozy and haunted storybook living room → production/qa/evidence/art-test-living-room/
 #   bash tools/play.sh art-test <dir> --code-art   the same with every prop code-drawn (painted sprites off), for comparison
 #   bash tools/play.sh character-test ghost   the painted ghost: idle in each view, gliding, turning, settling, reaching, hiding, behind/in front of the sofa, fright, dark room → production/qa/evidence/character-ghost-game/
@@ -75,6 +76,8 @@ elif [[ "${1:-}" == "routines-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-002-routines}" --routines-test "${@:3}"
 elif [[ "${1:-}" == "props-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-art-phase4-props}" --props-test "${@:3}"
+elif [[ "${1:-}" == "audio-log" ]]; then
+	exec "$GODOT" "${BASE[@]}" -- --audio-log   # play normally; every sound is printed as it starts and stops
 elif [[ "${1:-}" == "art-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-art-test-living-room}" --art-test "${@:3}"
 fi

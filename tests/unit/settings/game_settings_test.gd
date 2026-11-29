@@ -61,3 +61,34 @@ func test_a_settings_file_from_before_reduced_motion_loads_with_it_off() -> void
 	var config := ConfigFile.new()
 	config.set_value("game", "show_help_at_start", false)
 	assert_bool(GameSettings.from_config(config).reduced_motion).is_false()
+
+
+## Sound volumes (2026-11-29, /team-audio): saved and loaded, clamped to 0..1, and a settings
+## file from before sound loads with the defaults.
+func test_volumes_survive_the_saved_format_and_are_clamped() -> void:
+	var s := GameSettings.defaults()
+	s.volume_music = 0.25
+	s.volume_sounds = 0.0
+	var back := GameSettings.from_config(s.to_config())
+	assert_float(back.volume_music).is_equal(0.25)
+	assert_float(back.volume_sounds).is_equal(0.0)
+	assert_bool(back.equals(s)).is_true()
+	var config := ConfigFile.new()
+	config.set_value("audio", "volume_ambience", 3.0)
+	assert_float(GameSettings.from_config(config).volume_ambience).is_equal(1.0)
+	assert_float(GameSettings.from_config(ConfigFile.new()).volume_master).is_equal(GameSettings.defaults().volume_master)
+
+
+## apply_audio sets the buses of the layout: music at half volume, sounds (SFX and UI) muted.
+func test_apply_audio_sets_the_buses() -> void:
+	var s := GameSettings.defaults()
+	s.volume_music = 0.5
+	s.volume_sounds = 0.0
+	s.apply_audio()
+	var music: int = AudioServer.get_bus_index("Music")
+	assert_int(music).is_greater(0)
+	assert_float(AudioServer.get_bus_volume_db(music)).is_equal_approx(linear_to_db(0.5), 0.01)
+	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX"))).is_true()
+	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index("UI"))).is_true()
+	GameSettings.defaults().apply_audio()
+	assert_bool(AudioServer.is_bus_mute(AudioServer.get_bus_index("SFX"))).is_false()

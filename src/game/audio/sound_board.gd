@@ -1,0 +1,273 @@
+## Plays the game's sound (2026-11-29, /team-audio; spec `production/audio/game-audio/sfx-spec.md`):
+## music for the room the ghost is in (crossfaded, quieter at night, faded under the end
+## summary), loops for the room on screen (footsteps, stairs, cooking, the computer, a meal, an
+## open window by day; cooking layered when its data says so), now-and-then sounds (a page
+## turning while someone reads), and one-shots from the game's signals (a window closed, a lamp out, a
+## door, a search, a full bag, a note, crafting). Only the room on screen is heard (user decision:
+## no sound from other rooms, so nothing is told by sound alone). [AudioEvents] decides what;
+## this node only plays. Loops pause while the game is paused.
+## [codeblock]
+## var board := SoundBoard.attach(self, sim, navigator, motion, loot, hud, craft_screen)
+## [/codeblock]
+class_name SoundBoard
+extends Node
+
+## How often (real seconds) the room on screen is looked at for music and loops.
+const POLL_SECONDS: float = 0.25
+## Volume a fade starts from or ends at.
+const SILENT_DB: float = -60.0
+## Fade of a loop starting or stopping, seconds.
+const LOOP_FADE_SECONDS: float = 0.4
+
+var events: AudioEvents
+var _sim: HouseSim
+var _navigator: GhostNavigator
+var _motion: FamilyMotion
+var _music: AudioStreamPlayer
+var _music_id: String = ""
+var _room: String = ""
+var _is_day: bool = true
+var _loops: Dictionary = {}   # event id -> Array of AudioStreamPlayer (several when its files are layered)
+var _periodic: Dictionary = {}   # event id -> seconds until it sounds again
+## Print every sound as it starts and stops (`bash tools/play.sh audio-log`).
+var _log: bool = OS.get_cmdline_user_args().has("--audio-log")
+var _poll: float = 0.0
+var _ended: bool = false
+
+
+## A sound board under [param parent], listening to the game's signals; music starts at once.
+static func attach(parent: Node, sim: HouseSim, navigator: GhostNavigator, motion: FamilyMotion,
+		loot: GhostLoot, hud: GameHud, craft_screen: CraftingScreen) -> SoundBoard:
+	var board := SoundBoard.new()
+	board.name = "SoundBoard"
+	board.events = AudioEvents.new(JsonData.read(AudioEvents.DATA_PATH))
+	board._sim = sim
+	board._navigator = navigator
+	board._motion = motion
+	parent.add_child(board)
+	sim.house.object_state_changed.connect(board._on_object_state)
+	motion.door_crossed.connect(board._on_door_crossed)
+	loot.searched.connect(board._on_searched)
+	hud.slots_full_flashed.connect(board.play.bind("ui_inventory_full"))
+	hud.note_shown.connect(board.play.bind("ui_note_open"))
+	hud.outcome_shown.connect(board._on_outcome)
+	craft_screen.crafted.connect(board._on_crafted)
+	board._look()
+	return board
+
+
+## The main menu's music, playing under [param parent] in a board of its own (which frees it
+## cleanly on quit); a new game starts its own board.
+static func menu_music(parent: Node) -> SoundBoard:
+	var board := SoundBoard.new()
+	board.name = "MenuMusic"
+	board.events = AudioEvents.new(JsonData.read(AudioEvents.DATA_PATH))
+	board._ended = true   # no room to look at: the board only holds the music
+	parent.add_child(board)
+	var player := _player(board.events, "music_menu")
+	board.add_child(player)
+	player.play()
+	return board
+
+
+## Plays the one-shot [param id] (nothing when it has no file).
+func play(id: String) -> void:
+	if not events.has(id) or _ended:
+		return
+	_say("play " + id)
+	var e: Dictionary = events.event(id)
+	var player := _player(events, id)
+	var pitch: float = float(e.get("pitch", 1.0))
+	var spread: float = float(e.get("pitch_var", 0.0))
+	player.pitch_scale = pitch * (1.0 + randf_range(-spread, spread))
+	add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+	if e.has("max_seconds"):
+		var cut := create_tween()
+		cut.tween_interval(float(e["max_seconds"]))
+		cut.tween_property(player, "volume_db", SILENT_DB, 0.15)
+		cut.tween_callback(player.queue_free)
+
+
+## The event ids of the loops playing now.
+func playing_loops() -> Array:
+	return _loops.keys()
+
+
+## The music event playing now ("" before the first look or after the end).
+func music_id() -> String:
+	return _music_id
+
+
+# Stops and frees every player as the board goes away. Known engine behaviour (2026-11-29, Godot
+# 4.7.2, reproduced with a seven-line scene and no game code): an MP3 still playing when the game
+# is hard-quit (--quit-after) is reported "still in use" at exit whether or not it is stopped here;
+# the report is harmless and is not a leak in the game's own code.
+func _exit_tree() -> void:
+	for child: Node in get_children():
+		if child is AudioStreamPlayer:
+			(child as AudioStreamPlayer).stop()
+			remove_child(child)
+			child.free()
+
+
+func _process(delta: float) -> void:
+	_poll -= delta
+	if _poll > 0.0 or _ended:
+		return
+	_poll = POLL_SECONDS
+	_look()
+
+
+# Looks at the room on screen: its music, the loops it should play, paused or not.
+func _look() -> void:
+	var room: String = _navigator.room_id
+	var is_day: bool = _sim.house.is_day
+	if room != _room or is_day != _is_day:
+		_room = room
+		_is_day = is_day
+		_set_music(events.music_for(room))
+	var wanted: Array[String] = events.wanted_loops(_people_in(room), is_day and _window_open(room))
+	for id: String in _loops.keys():
+		if not wanted.has(id):
+			_stop_loop(id)
+	for id: String in wanted:
+		if not _loops.has(id):
+			_start_loop(id)
+	for players: Array in _loops.values():
+		for player: AudioStreamPlayer in players:
+			player.stream_paused = _sim.clock.paused
+	if not _sim.clock.paused:
+		_tick_periodic(events.wanted_periodic(_people_in(room)))
+
+
+# Now-and-then sounds (a page turning while someone reads): each sounds after a random wait in
+# its range, then waits again; one that is no longer wanted is forgotten.
+func _tick_periodic(wanted: Dictionary) -> void:
+	for id: String in _periodic.keys():
+		if not wanted.has(id):
+			_periodic.erase(id)
+	for id: String in wanted:
+		var every: Array = wanted[id]
+		if not _periodic.has(id):
+			_periodic[id] = randf_range(every[0], every[1])
+			continue
+		_periodic[id] = float(_periodic[id]) - POLL_SECONDS
+		if float(_periodic[id]) <= 0.0:
+			play(id)
+			_periodic[id] = randf_range(every[0], every[1])
+
+
+func _people_in(room: String) -> Array:
+	var people: Array = []
+	for i: int in _sim.routines.size():
+		if _motion.room_of(i) != room:
+			continue
+		var routine: NpcRoutine = _sim.routines[i]
+		people.append({"walking": _motion.is_walking(i), "stairs": _motion.on_stairs(i),
+			"animation": routine.current.animation if routine.is_doing_activity() else ""})
+	return people
+
+
+func _window_open(room: String) -> bool:
+	for object: ObjectState in _sim.house.objects.values():
+		if object.room_id == room and object.kind == "window" and object.state == &"open":
+			return true
+	return false
+
+
+func _set_music(id: String) -> void:
+	var target_db: float = events.music_volume_db(id, _is_day)
+	if id == _music_id and _music != null:
+		create_tween().tween_property(_music, "volume_db", target_db, events.crossfade_seconds())
+		return
+	_fade_out(_music, events.crossfade_seconds())
+	_music_id = id
+	_music = null
+	if not events.has(id):
+		return
+	_say("music " + id)
+	_music = _player(events, id)
+	_music.volume_db = SILENT_DB
+	add_child(_music)
+	_music.play()
+	create_tween().tween_property(_music, "volume_db", target_db, events.crossfade_seconds())
+
+
+func _start_loop(id: String) -> void:
+	_say("loop start " + id)
+	var paths: Array = events.files(id) if events.together(id) else [events.files(id).pick_random()]
+	var players: Array = []
+	for path: String in paths:
+		var player := _player(events, id, path)
+		var target_db: float = player.volume_db
+		player.volume_db = SILENT_DB
+		add_child(player)
+		player.play()
+		create_tween().tween_property(player, "volume_db", target_db, LOOP_FADE_SECONDS)
+		players.append(player)
+	_loops[id] = players
+
+
+func _stop_loop(id: String) -> void:
+	_say("loop stop " + id)
+	for player: AudioStreamPlayer in _loops[id]:
+		_fade_out(player, LOOP_FADE_SECONDS)
+	_loops.erase(id)
+
+
+func _say(text: String) -> void:
+	if _log:
+		print("[sound %s] %s (room %s)" % [Time.get_time_string_from_system(), text, _room])
+
+
+func _fade_out(player: AudioStreamPlayer, seconds: float) -> void:
+	if player == null:
+		return
+	var fade := create_tween()
+	fade.tween_property(player, "volume_db", SILENT_DB, seconds)
+	fade.tween_callback(player.queue_free)
+
+
+# A player for [param id]: [param path], or one of its files at random; its bus and volume,
+# looping as the event says.
+static func _player(e: AudioEvents, id: String, path: String = "") -> AudioStreamPlayer:
+	var settings: Dictionary = e.event(id)
+	var stream: AudioStream = load(path if not path.is_empty() else String(e.files(id).pick_random()))
+	if "loop" in stream:
+		stream.set("loop", bool(settings.get("loop", false)))
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.bus = StringName(settings.get("bus", "Master"))
+	player.volume_db = float(settings.get("volume_db", 0.0))
+	return player
+
+
+func _on_object_state(object_id: String, new_state: StringName) -> void:
+	var object: ObjectState = _sim.house.objects.get(object_id)
+	if object != null and object.room_id == _navigator.room_id:
+		play(events.object_event(object.kind, new_state))
+
+
+func _on_door_crossed(_index: int, from_room: String, to_room: String, _exit_uv: Vector2, _entry_uv: Vector2) -> void:
+	if _navigator.room_id in [from_room, to_room]:
+		play("sfx_door")
+
+
+func _on_searched(_spot_id: String, _slots: Array[String]) -> void:
+	play("sfx_search_done")
+
+
+func _on_crafted(upgrade: bool) -> void:
+	play("ui_craft_upgrade" if upgrade else "ui_craft")
+
+
+# The end summary: the music and every loop fade out; nothing more plays.
+func _on_outcome(_won: bool) -> void:
+	_fade_out(_music, events.end_fade_seconds())
+	_music = null
+	_music_id = ""
+	for id: String in _loops.keys():
+		_stop_loop(id)
+	_ended = true

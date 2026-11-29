@@ -22,6 +22,8 @@ signal closed(all_returned: bool)
 signal node_unlocked(id: String)
 ## Something to tell the player (shown on the screen; the game may log it too).
 signal message(text: String)
+## A recipe was crafted or the hollow upgraded ([param upgrade]); for sound (2026-11-29, /team-audio).
+signal crafted(upgrade: bool)
 
 const SCREEN := Vector2(1280, 720)
 const CENTRE := Vector2(660, 300)
@@ -177,6 +179,7 @@ func craft() -> bool:
 		return false
 	var r: Dictionary = _board.recipe(_selected)
 	_say(tr("CRAFT_MADE") % tr(_loot.name_key(String(r["result"]))))
+	crafted.emit(false)
 	return true
 
 
@@ -184,6 +187,7 @@ func upgrade() -> bool:
 	if not _board.upgrade():
 		return false
 	_say(tr("CRAFT_UPGRADED"))
+	crafted.emit(true)
 	return true
 
 

@@ -1,0 +1,171 @@
+{
+	"_source": "Game audio (2026-11-29, /team-audio; spec production/audio/game-audio/sfx-spec.md; user decisions: The Mischievous Ghost on the menu and in the house, Spidersong in the attic, Stone Whisper in the basement, music fades under the end summary; festing = the family meal; inventoryFull cut to its first hit; only the room on screen is heard). events: id -> file (or files: one picked at random), bus (Music, SFX, Ambience, UI: default_bus_layout.tres), volume_db, loop, pitch_var (+/- share of pitch for one-shots), pitch (fixed pitch scale), max_seconds (stop and fade after this long), credit (the file's source, for the credits). music: which event plays in a room (rooms overrides default), night_offset_db, crossfade_seconds, end_fade_seconds. objects: kind:new_state -> one-shot. activity_loops: activity animation -> loop while someone in the room on screen does it. walk_loop / stairs_loop: while someone in the room on screen walks / is on stairs. activity_periodic: animation -> {event, every [min, max] real seconds}: a one-shot now and then while someone in the room on screen does it (reading: a page turns). An event with together: true plays all its files at once (layers) instead of one picked at random. window_day_loop: while a window in the room on screen is open by day. Events the game has but no file covers stay silent (spec section 2 lists the gaps). All values provisional; tune by ear. Tuning 2026-11-29 (user listening): doors quieter (-8 -> -18 dB), footsteps louder (-14 -> -9), the son's keyboard louder and on SFX (-14 -> -7), page turns while reading. Cooking (user 2026-11-29): cooking_1 + cooking_2 layered together; cooking_3 (foodPrep3) unused.",
+	"events": {
+		"music_menu": {
+			"file": "res://assets/audio/music/mischievous_ghost.mp3",
+			"bus": "Music",
+			"volume_db": -8.0,
+			"loop": true,
+			"credit": "The Mischievous Ghost (MusicGPT)"
+		},
+		"music_house": {
+			"file": "res://assets/audio/music/mischievous_ghost.mp3",
+			"bus": "Music",
+			"volume_db": -10.0,
+			"loop": true,
+			"credit": "The Mischievous Ghost (MusicGPT)"
+		},
+		"music_attic": {
+			"file": "res://assets/audio/music/spidersong.mp3",
+			"bus": "Music",
+			"volume_db": -10.0,
+			"loop": true,
+			"credit": "Spidersong (MusicGPT)"
+		},
+		"music_basement": {
+			"file": "res://assets/audio/music/stone_whisper.mp3",
+			"bus": "Music",
+			"volume_db": -10.0,
+			"loop": true,
+			"credit": "Stone Whisper (MusicGPT)"
+		},
+		"amb_window_open_day": {
+			"file": "res://assets/audio/ambience/window_open_day.mp3",
+			"bus": "Ambience",
+			"volume_db": -14.0,
+			"loop": true,
+			"credit": "window is opened day (source to confirm)"
+		},
+		"loop_cooking": {
+			"files": [
+				"res://assets/audio/ambience/cooking_1.mp3",
+				"res://assets/audio/ambience/cooking_2.mp3"
+			],
+			"bus": "Ambience",
+			"volume_db": -12.0,
+			"loop": true,
+			"credit": "foodPrep, foodPrep2 (source to confirm)",
+			"together": true
+		},
+		"loop_computer": {
+			"file": "res://assets/audio/ambience/keyboard_typing.mp3",
+			"bus": "SFX",
+			"volume_db": -7.0,
+			"loop": true,
+			"credit": "freesound_community, keyboard sound 46875"
+		},
+		"loop_family_meal": {
+			"file": "res://assets/audio/ambience/family_meal.mp3",
+			"bus": "Ambience",
+			"volume_db": -12.0,
+			"loop": true,
+			"credit": "festing (source to confirm)"
+		},
+		"loop_footsteps": {
+			"file": "res://assets/audio/sfx/footsteps.mp3",
+			"bus": "SFX",
+			"volume_db": -9.0,
+			"loop": true,
+			"credit": "universfield, footsteps walking 278819"
+		},
+		"loop_stairs": {
+			"file": "res://assets/audio/sfx/stairs_steps.mp3",
+			"bus": "SFX",
+			"volume_db": -12.0,
+			"loop": true,
+			"credit": "freesound_community, steps on wooden stairs 90107"
+		},
+		"sfx_window_close": {
+			"file": "res://assets/audio/sfx/window_close.mp3",
+			"bus": "SFX",
+			"volume_db": -6.0,
+			"pitch_var": 0.05,
+			"credit": "closeWindow (source to confirm)"
+		},
+		"sfx_lamp_out": {
+			"file": "res://assets/audio/sfx/lamp_out.mp3",
+			"bus": "SFX",
+			"volume_db": -6.0,
+			"pitch_var": 0.08,
+			"credit": "lamp_brokenSFX (source to confirm)"
+		},
+		"sfx_door": {
+			"file": "res://assets/audio/sfx/door_open.mp3",
+			"bus": "SFX",
+			"volume_db": -18.0,
+			"pitch_var": 0.05,
+			"credit": "soundreality, opening door 411632"
+		},
+		"sfx_search_done": {
+			"file": "res://assets/audio/sfx/search_finished.mp3",
+			"bus": "SFX",
+			"volume_db": -6.0,
+			"pitch_var": 0.04,
+			"credit": "searchFinnished (source to confirm)"
+		},
+		"ui_inventory_full": {
+			"file": "res://assets/audio/sfx/inventory_full.mp3",
+			"bus": "UI",
+			"volume_db": -6.0,
+			"max_seconds": 0.8,
+			"credit": "inventoryFull (source to confirm)"
+		},
+		"ui_note_open": {
+			"file": "res://assets/audio/sfx/paper_note.mp3",
+			"bus": "UI",
+			"volume_db": -6.0,
+			"credit": "floraphonic, handle paper foley 172688"
+		},
+		"ui_craft": {
+			"file": "res://assets/audio/sfx/craft_finished.mp3",
+			"bus": "UI",
+			"volume_db": -6.0,
+			"credit": "craft finished (source to confirm)"
+		},
+		"ui_craft_upgrade": {
+			"file": "res://assets/audio/sfx/craft_finished.mp3",
+			"bus": "UI",
+			"volume_db": -6.0,
+			"pitch": 1.19,
+			"credit": "craft finished (source to confirm)"
+		},
+		"sfx_page_turn": {
+			"file": "res://assets/audio/sfx/paper_note.mp3",
+			"bus": "SFX",
+			"volume_db": -10.0,
+			"pitch_var": 0.08,
+			"credit": "floraphonic, handle paper foley 172688"
+		}
+	},
+	"music": {
+		"default": "music_house",
+		"rooms": {
+			"attic": "music_attic",
+			"basement": "music_basement"
+		},
+		"night_offset_db": -4.0,
+		"crossfade_seconds": 2.0,
+		"end_fade_seconds": 3.0
+	},
+	"objects": {
+		"window:closed": "sfx_window_close",
+		"lamp:out": "sfx_lamp_out"
+	},
+	"activity_loops": {
+		"cook": "loop_cooking",
+		"computer": "loop_computer",
+		"eat": "loop_family_meal"
+	},
+	"walk_loop": "loop_footsteps",
+	"stairs_loop": "loop_stairs",
+	"window_day_loop": "amb_window_open_day",
+	"activity_periodic": {
+		"read": {
+			"event": "sfx_page_turn",
+			"every": [
+				5.0,
+				11.0
+			]
+		}
+	}
+}

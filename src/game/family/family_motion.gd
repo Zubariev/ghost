@@ -346,6 +346,11 @@ func _advance(index: int, walker: Dictionary, distance: float) -> void:
 	walker["route"] = route
 
 
+## True while person [param index] is on a staircase path (for the stairs sound, 2026-11-29).
+func on_stairs(index: int) -> bool:
+	return _on_stairs(_walkers[index])
+
+
 # True when the walker is on a staircase path (sprint 003, S3-D1).
 func _on_stairs(walker: Dictionary) -> bool:
 	var route: Array = walker["route"]

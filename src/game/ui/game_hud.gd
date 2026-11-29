@@ -31,6 +31,10 @@ signal items_dropped_on_bin(item_id: String, count: int)
 ## The end summary's buttons.
 signal restart_requested()
 signal title_requested()
+## For sound (2026-11-29, /team-audio): the bar flashed full, a note opened, the end summary showed.
+signal slots_full_flashed()
+signal note_shown()
+signal outcome_shown(won: bool)
 
 const TOAST_SECONDS: float = 3.0
 const HELP_FIRST_SECONDS: float = 20.0
@@ -470,6 +474,7 @@ func _draw_floats() -> void:
 ## Flashes the slot bar red: every slot is in use, a new kind cannot be taken.
 func flash_slots_full() -> void:
 	_slots_full_flash = ENERGY_FLASH_SECONDS
+	slots_full_flashed.emit()
 
 
 ## Shows or hides the house map (top right) and moves the family bar beside it.
@@ -642,6 +647,7 @@ func show_note(title: String, text: String) -> void:
 	_note_text.text = "%s\n\n%s\n\n%s" % [title, text, tr("NOTE_CLOSE")]
 	_note.reset_size()
 	_note.visible = true
+	note_shown.emit()
 
 
 ## Opens or closes the journal of finds: [param entries] "title\ntext" per lore note.
@@ -795,6 +801,7 @@ func add_log(text: String) -> void:
 ## [param respawns]: the ghost's recoveries for the summary (sprint 003), or null.
 func show_outcome(won: bool, key_events: Array[String], stats: GhostStats, respawns: GhostRespawns = null) -> void:
 	hide_day_card()
+	outcome_shown.emit(won)
 	var clock: GameClock = _sim.clock
 	var caught: bool = not won and _sim.morale.loss_reason == MoraleSystem.LOSS_CAUGHT
 	var title: String = tr("WIN_TITLE") if won else (tr("LOSS_CAUGHT_TITLE") if caught else tr("LOSS_TITLE") % _sim.morale.scenario_days())

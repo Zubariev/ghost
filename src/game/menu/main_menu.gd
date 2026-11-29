@@ -47,6 +47,9 @@ func _ready() -> void:
 	if not _settings_applied and capture_dir.is_empty():
 		GameSettings.load_saved().apply_display(get_window())
 	_settings_applied = true
+	if capture_dir.is_empty():   # sound (2026-11-29, /team-audio): the saved volumes and the menu music
+		GameSettings.load_saved().apply_audio()
+		SoundBoard.menu_music(self)
 	_backdrop = MenuBackdrop.new()
 	add_child(_backdrop)
 	_build_title()

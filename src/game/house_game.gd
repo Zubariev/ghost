@@ -79,6 +79,7 @@ var _crafting: CraftingBoard
 var _progression: CraftingProgression
 var _modifiers := GhostModifiers.new()
 var _craft_screen: CraftingScreen
+var _sound: SoundBoard   # music, loops and sounds of the room on screen (2026-11-29, /team-audio)
 var _craft_cfg: Dictionary = {}
 var _craft_hold: float = 0.0
 ## Timed effects on the ghost: the speed elixir (phase E), the monocle (phase G).
@@ -244,6 +245,7 @@ func _ready() -> void:
 		_hud.add_log(tr("ROOTS_UNLOCKED") % tr(String(_progression.node(id).get("name", id))))
 		_refresh_slots())
 	_connect_events()
+	_sound = SoundBoard.attach(self, _sim, _navigator, _motion, _loot, _hud, _craft_screen)
 	_update_view()
 	_hud.show_day_card(_sim.clock.day_number())
 	if not pending_load.is_empty():
@@ -907,6 +909,7 @@ func _apply_game_settings(settings: GameSettings) -> void:
 	_craft_screen.reduced_motion = settings.reduced_motion   # the roots screen (sprint 002, P5)
 	_hud.reduced_motion = settings.reduced_motion   # the minimap marker (sprint 003, S3-C1)
 	_stage.reduced_motion = settings.reduced_motion   # the nest burst (sprint 003, S3-F1)
+	settings.apply_audio()   # the volumes (2026-11-29)
 	_hud.set_float_source(_stage.visible_floats if settings.show_morale_floats else Callable())
 
 
