@@ -159,3 +159,30 @@ func test_found_and_placed_survive_save_and_load() -> void:
 	assert_bool(_monocle.found).is_true()
 	assert_str(_loot.placed_spot("monocle")).is_equal(spot)
 	assert_array(_places()).is_equal(["spot"])
+
+
+func test_thrown_in_the_bin_it_is_gone_for_good() -> void:
+	# sprint 003 (S3-E2): the bin takes any item; the monocle, once confirmed, is gone
+	_monocle.take_from_dresser()
+	assert_bool(_monocle.discard()).is_true()
+	assert_bool(_monocle.is_gone()).is_true()
+	assert_array(_places()).is_empty()
+	assert_bool(_monocle.take_from_dresser()).is_false()     # the dresser does not give a new one
+	assert_bool(_monocle.activate({"minutes": MINUTES})).is_false()
+
+
+func test_it_cannot_be_thrown_away_unless_it_is_held() -> void:
+	assert_bool(_monocle.discard()).is_false()   # still on the dresser
+	_monocle.take_from_dresser()
+	_monocle.activate({"minutes": MINUTES})
+	assert_bool(_monocle.discard()).is_false()   # being worn
+	assert_bool(_monocle.is_gone()).is_false()
+
+
+func test_gone_survives_save_and_load() -> void:
+	_monocle.take_from_dresser()
+	_monocle.discard()
+	var saved: Dictionary = _monocle.save_state()
+	_make()
+	_monocle.load_state(saved)
+	assert_bool(_monocle.is_gone()).is_true()

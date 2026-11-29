@@ -25,6 +25,9 @@ signal slot_clicked(index: int)
 ## (sprint 001, phase C, 2026-11-26). The game decides whether it is used; the bar never changes
 ## by itself, so a refused drop simply leaves the unit where it was.
 signal item_dropped_on_ghost(item_id: String)
+## Units of [param item_id] were dragged onto the front-yard bin (sprint 003, S3-E2): one, or the
+## whole stack with Shift held when the drag began. The game throws them away (or asks first).
+signal items_dropped_on_bin(item_id: String, count: int)
 ## The end summary's buttons.
 signal restart_requested()
 signal title_requested()
@@ -35,16 +38,26 @@ const HELP_FIRST_SECONDS: float = 20.0
 const DRAG_UNIT: String = "inventory_unit"
 ## How near the ghost's middle (screen px) a dragged item must be let go to count as on it.
 const GHOST_DROP_RADIUS: float = 72.0
+## How near the bin (screen px) a dragged item must be let go to count as in it (sprint 003).
+const BIN_DROP_RADIUS: float = 60.0
 const BAR_SLOT_SIZE := Vector2(46, 46)
 const BAR_SLOT_GAP: float = 6.0
 const SCREEN_RIGHT: float = 1266.0
-const MAP_POS := Vector2(1036, 8)
-const MAP_SIZE := Vector2(236, 120)
+const MAP_POS := Vector2(972, 8)
+const MAP_SIZE := Vector2(300, 160)
+## The daughter's crumpled drawing paper under the crayon map (S3-C1, 2026-11-29); plain cream paper
+## is drawn while the image is missing.
+const MAP_PAPER_PATH: String = "res://assets/art/ui/map_paper.png"
+## Paper margin round the drawing (left/right, top: room for the roof, bottom).
+const MAP_MARGIN := Vector2(14, 8)
+const MAP_ROOF_PX: float = 14.0
 const SLOT_SIZE := Vector2(52, 52)
 const ENERGY_BAR_SIZE := Vector2(232, 16)
 const ENERGY_FLASH_SECONDS: float = 1.2
 const ENERGY_COLOR := Color(0.62, 0.86, 1.0)
 const ENERGY_LOW_COLOR := Color(0.95, 0.42, 0.36)
+## Spacing of the recovery marks (px).
+const RECOVERY_MARK_STEP: float = 16.0
 const FAMILY_BAR_SIZE := Vector2(300, 18)
 const FAMILY_COLOR := Color(0.85, 0.72, 0.5)
 const DAY_CARD_SECONDS: float = 3.5
@@ -76,9 +89,20 @@ var _slot_entries: Array = []
 var _slots_full_flash: float = 0.0
 ## Where the ghost is on the display, for drops (set by the game; returns Vector2).
 var ghost_point: Callable = func() -> Vector2: return Vector2(-9999, -9999)
+## The front-yard bin's screen point while the ghost is within its reach, else (-1, -1) (sprint 003).
+var bin_point: Callable = func() -> Vector2: return Vector2(-1, -1)
 ## Full-screen drop target for items dropped on the ghost; takes the mouse only while dragging.
 var _drop_layer: Control
 var _effects_label: Label
+## "Менше руху": the map's ghost marker does not breathe (sprint 003, S3-C1).
+var reduced_motion: bool = false
+## The ghost's recoveries under the energy bar (sprint 003, S3-B2): a mark per recovery, filled
+## while it is left; "last chance" when none is.
+var _recoveries: HBoxContainer
+var _recoveries_label: Label
+var _recoveries_marks: Control
+var _recoveries_left: int = 0
+var _recoveries_total: int = 0
 ## A find worth a moment: a card with a title, a message and a hint with one word crossed out
 ## (drawn, so it shows in any font), closed by a click (sprint 001, phase G).
 var _discovery: PanelContainer
@@ -106,9 +130,12 @@ var _journal: PanelContainer
 var _journal_text: Label
 var _prompt: Label
 var _map: Control
+var _map_paper: Texture2D   # null: plain paper (MAP_PAPER_PATH missing)
 var _banner: PanelContainer
 var _banner_text: Label
 var _banner_title: Label
+## The end summary's plaques: "Грати знову", "На головну" (sprint 003, S3-G1).
+var _outcome_buttons: Array[Button] = []
 var _family_bar: Control
 var _family_hover: bool = false
 var _family_last: float = -1.0
@@ -134,6 +161,17 @@ func setup(sim: HouseSim, navigator: GhostNavigator) -> void:
 	_energy_bar.draw.connect(_draw_energy)
 	_energy_bar.visible = false
 	top.get_child(0).add_child(_energy_bar)
+	_recoveries = HBoxContainer.new()
+	_recoveries.add_theme_constant_override(&"separation", 8)
+	_recoveries.visible = false
+	top.get_child(0).add_child(_recoveries)
+	_recoveries_label = Label.new()
+	_recoveries_label.add_theme_font_size_override(&"font_size", 14)
+	_recoveries.add_child(_recoveries_label)
+	_recoveries_marks = Control.new()
+	_recoveries_marks.custom_minimum_size = Vector2(RECOVERY_MARK_STEP * 5.0, 16)
+	_recoveries_marks.draw.connect(_draw_recoveries)
+	_recoveries.add_child(_recoveries_marks)
 	# running effects under the energy bar, e.g. "Еліксир швидкості — 42 хв" (sprint 001)
 	_effects_label = _label(top, 14, Palette.SB_GHOST)
 	_effects_label.visible = false
@@ -228,7 +266,7 @@ func setup(sim: HouseSim, navigator: GhostNavigator) -> void:
 	_drop_layer.size = Vector2(1280, 720)
 	_drop_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_drop_layer.draw.connect(_draw_drop_hint)
-	_drop_layer.set_drag_forwarding(Callable(), _can_drop_on_ghost, _drop_on_ghost)
+	_drop_layer.set_drag_forwarding(Callable(), _can_drop, _drop)
 	add_child(_drop_layer)
 	move_child(_drop_layer, 0)   # under the panels: the bar and the grid keep their own drops
 	_map = Control.new()
@@ -236,6 +274,7 @@ func setup(sim: HouseSim, navigator: GhostNavigator) -> void:
 	_map.size = MAP_SIZE
 	_map.draw.connect(_draw_map)
 	_map.visible = false
+	_map_paper = load(MAP_PAPER_PATH) as Texture2D if ResourceLoader.exists(MAP_PAPER_PATH) else null
 	add_child(_map)
 	var family := _panel(Vector2(0, 10), Vector2(0, 0))
 	_family_panel = family
@@ -257,6 +296,14 @@ func setup(sim: HouseSim, navigator: GhostNavigator) -> void:
 	_day_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_day_card.visible = false
 	_banner = _panel(Vector2(240, 90), Vector2(800, 0))
+	# the end summary in the menus' look (sprint 003, S3-G1): dark walnut with an antique-gold border
+	var banner_style := StyleBoxFlat.new()
+	banner_style.bg_color = MenuPanel.BG
+	banner_style.border_color = MenuPanel.BORDER
+	banner_style.set_border_width_all(2)
+	banner_style.set_corner_radius_all(8)
+	banner_style.set_content_margin_all(18)
+	_banner.add_theme_stylebox_override(&"panel", banner_style)
 	_banner_title = _label(_banner, 28, Palette.SB_CANDLELIGHT)
 	UiFonts.use(_banner_title, "title")
 	_banner_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -269,13 +316,11 @@ func setup(sim: HouseSim, navigator: GhostNavigator) -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	_banner.get_child(0).add_child(buttons)
 	for entry: Array in [[tr("BTN_RESTART"), restart_requested], [tr("BTN_TITLE"), title_requested]]:
-		var button := Button.new()
-		button.text = String(entry[0])
-		button.add_theme_font_size_override(&"font_size", 18)
-		button.custom_minimum_size = Vector2(200, 42)
+		var button: PlaqueButton = PlaqueButton.create(String(entry[0]), 260.0, 22)   # the menus' plaques (sprint 003)
 		var requested: Signal = entry[1]
 		button.pressed.connect(func() -> void: requested.emit())
 		buttons.add_child(button)
+		_outcome_buttons.append(button)
 	_banner.visible = false
 
 
@@ -292,6 +337,32 @@ func refresh() -> void:
 		_family_flash = ENERGY_FLASH_SECONDS
 	_family_last = average
 	_family_bar.queue_redraw()
+
+
+## Shows the ghost's recoveries: [param left] of [param total] (sprint 003, S3-B2).
+func set_recoveries(left: int, total: int) -> void:
+	_recoveries_left = left
+	_recoveries_total = total
+	_recoveries.visible = total > 0
+	var last: bool = left == 0
+	_recoveries_label.text = tr("HUD_LAST_CHANCE") if last else tr("HUD_RECOVERIES")
+	_recoveries_label.add_theme_color_override(&"font_color", ENERGY_LOW_COLOR if last else Color(0.85, 0.85, 0.9))
+	_recoveries_marks.custom_minimum_size = Vector2(RECOVERY_MARK_STEP * float(maxi(1, total)), 16)
+	_recoveries_marks.queue_redraw()
+
+
+## The recoveries shown: [left, total].
+func recoveries_shown() -> Array[int]:
+	return [_recoveries_left, _recoveries_total]
+
+
+func _draw_recoveries() -> void:
+	for i: int in _recoveries_total:
+		var at := Vector2(RECOVERY_MARK_STEP * (float(i) + 0.5), 8.0)
+		if i < _recoveries_left:
+			_recoveries_marks.draw_circle(at, 5.0, Palette.SB_GHOST)
+		else:
+			_recoveries_marks.draw_arc(at, 5.0, 0.0, TAU, 16, Color(0.6, 0.6, 0.65, 0.8), 1.5, true)
 
 
 ## Shows [param energy] as the bar (stage 5d).
@@ -450,10 +521,22 @@ func _draw_bar_slot(slot: Control, index: int) -> void:
 # --- Dragging items (sprint 001, phase C, 2026-11-26) --------------------------------------
 
 ## The drag data for one unit from bar [param entries] slot [param index], or null (empty slot).
-static func unit_drag_data(entries: Array, index: int) -> Variant:
+## With [param whole_stack] (Shift held, sprint 003) the data also carries [code]count[/code]: the
+## whole stack, for the bin; the ghost still takes one unit.
+static func unit_drag_data(entries: Array, index: int, whole_stack: bool = false) -> Variant:
 	if index < 0 or index >= entries.size() or (entries[index] as Array).size() < 4 or int(entries[index][1]) <= 0:
 		return null
-	return {"type": DRAG_UNIT, "item": String(entries[index][3]), "from_slot": index}
+	var data: Dictionary = {"type": DRAG_UNIT, "item": String(entries[index][3]), "from_slot": index}
+	if whole_stack:
+		data["count"] = int(entries[index][1])
+	return data
+
+
+## True when [param data] is an inventory unit let go within [param radius] px of the bin at
+## [param bin_at]; a bin out of reach is (-1, -1) and takes nothing.
+static func accepts_bin_drop(data: Variant, at: Vector2, bin_at: Vector2, radius: float) -> bool:
+	return data is Dictionary and String((data as Dictionary).get("type", "")) == DRAG_UNIT \
+		and bin_at.x >= 0.0 and at.distance_to(bin_at) <= radius
 
 
 ## True when [param data] is one inventory unit let go within [param radius] px of [param ghost_at].
@@ -463,14 +546,46 @@ static func accepts_ghost_drop(data: Variant, at: Vector2, ghost_at: Vector2, ra
 
 
 func _drag_from_bar(_at: Vector2, slot: Control, index: int) -> Variant:
-	var data: Variant = unit_drag_data(_slot_entries, index)
+	var data: Variant = unit_drag_data(_slot_entries, index, Input.is_key_pressed(KEY_SHIFT))
 	if data == null:
 		return null
 	var preview := Control.new()
 	var icon: String = String(_slot_entries[index][0])
-	preview.draw.connect(func() -> void: ItemArt.draw(preview, icon, Vector2.ZERO, BAR_SLOT_SIZE.x * 0.78))
+	var count: int = int((data as Dictionary).get("count", 1))
+	preview.draw.connect(func() -> void:
+		ItemArt.draw(preview, icon, Vector2.ZERO, BAR_SLOT_SIZE.x * 0.78)
+		if count > 1:   # a whole stack: "×5" by the icon
+			preview.draw_string(ThemeDB.fallback_font, Vector2(BAR_SLOT_SIZE.x * 0.5, BAR_SLOT_SIZE.y * 0.95), "×%d" % count,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Palette.SB_CREAM))
 	slot.set_drag_preview(preview)
 	return data
+
+
+func _can_drop(at: Vector2, data: Variant) -> bool:
+	return _can_drop_on_bin(at, data) or _can_drop_on_ghost(at, data)
+
+
+func _drop(at: Vector2, data: Variant) -> void:
+	match drop_target(data, at, ghost_point.call(), bin_point.call()):
+		"bin":
+			items_dropped_on_bin.emit(String(data["item"]), int((data as Dictionary).get("count", 1)))
+		"ghost":
+			_drop_on_ghost(at, data)
+
+
+## Where a dropped unit goes: "ghost", "bin" or "" (neither ring). Where both rings take it, the
+## nearer centre wins and a tie goes to the ghost: a wrong use is better than losing an item for
+## good (code review 2026-11-29). [param bin_at] is (-1, -1) when no bin is in reach.
+static func drop_target(data: Variant, at: Vector2, ghost_at: Vector2, bin_at: Vector2) -> String:
+	var ghost: bool = accepts_ghost_drop(data, at, ghost_at, GHOST_DROP_RADIUS)
+	var bin: bool = accepts_bin_drop(data, at, bin_at, BIN_DROP_RADIUS)
+	if ghost and bin:
+		return "bin" if at.distance_to(bin_at) < at.distance_to(ghost_at) else "ghost"
+	return "ghost" if ghost else ("bin" if bin else "")
+
+
+func _can_drop_on_bin(at: Vector2, data: Variant) -> bool:
+	return accepts_bin_drop(data, at, bin_point.call(), BIN_DROP_RADIUS)
 
 
 func _can_drop_on_ghost(at: Vector2, data: Variant) -> bool:
@@ -489,6 +604,10 @@ func _draw_drop_hint() -> void:
 	var at: Vector2 = ghost_point.call()
 	var near: bool = _drop_layer.get_local_mouse_position().distance_to(at) <= GHOST_DROP_RADIUS
 	_drop_layer.draw_arc(at, GHOST_DROP_RADIUS, 0, TAU, 48, Color(Palette.SB_GHOST, 0.85 if near else 0.4), 3.0 if near else 2.0, true)
+	var bin: Vector2 = bin_point.call()   # the bin's own ring, warm, while it is within reach (sprint 003)
+	if bin.x >= 0.0:
+		var near_bin: bool = _drop_layer.get_local_mouse_position().distance_to(bin) <= BIN_DROP_RADIUS
+		_drop_layer.draw_arc(bin, BIN_DROP_RADIUS, 0, TAU, 48, Color(Palette.SB_CANDLELIGHT, 0.9 if near_bin else 0.45), 3.0 if near_bin else 2.0, true)
 
 
 ## The ghost's running effects, one line each ("" hides the line) (sprint 001, phase E).
@@ -549,6 +668,8 @@ func flash_not_enough_energy() -> void:
 ## Animates the energy bar's flashes and pulse; call every frame with real seconds.
 func tick(delta: float) -> void:
 	_time += delta
+	if _map.is_visible_in_tree() and not reduced_motion:
+		_map.queue_redraw()   # the ghost marker breathes smoothly (code review 2026-11-29)
 	var dragging: bool = get_viewport() != null and get_viewport().gui_is_dragging()
 	var filter: Control.MouseFilter = Control.MOUSE_FILTER_PASS if dragging else Control.MOUSE_FILTER_IGNORE
 	if _drop_layer.mouse_filter != filter or dragging:
@@ -671,12 +792,14 @@ func add_log(text: String) -> void:
 
 ## The end summary (stage 6): outcome, when it ended, the family's final resolve, what the
 ## ghost did ([param stats]) and the last key events; Play again / To title below.
-func show_outcome(won: bool, key_events: Array[String], stats: GhostStats) -> void:
+## [param respawns]: the ghost's recoveries for the summary (sprint 003), or null.
+func show_outcome(won: bool, key_events: Array[String], stats: GhostStats, respawns: GhostRespawns = null) -> void:
 	hide_day_card()
 	var clock: GameClock = _sim.clock
-	var title: String = tr("WIN_TITLE") if won else tr("LOSS_TITLE") % _sim.morale.scenario_days()
+	var caught: bool = not won and _sim.morale.loss_reason == MoraleSystem.LOSS_CAUGHT
+	var title: String = tr("WIN_TITLE") if won else (tr("LOSS_CAUGHT_TITLE") if caught else tr("LOSS_TITLE") % _sim.morale.scenario_days())
 	var day: int = mini(clock.day_number(), _sim.morale.scenario_days())
-	var time_text: String = GameClock.format_time(clock.minute_of_day()) if won else "24:00"
+	var time_text: String = GameClock.format_time(clock.minute_of_day()) if won or caught else "24:00"
 	_banner_title.text = title
 	var lines: Array[String] = [tr("SUMMARY_WHEN") % [tr("DAY_N") % day, time_text],
 		tr("SUMMARY_FAMILY") % [roundi(_sim.morale.family_average()), _sim.morale.leave_threshold()], ""]
@@ -687,7 +810,11 @@ func show_outcome(won: bool, key_events: Array[String], stats: GhostStats) -> vo
 	lines.append(tr("SUMMARY_ACTIONS") % stats.total_actions() + ("  (" + " · ".join(kinds) + ")" if not kinds.is_empty() else ""))
 	lines.append(tr("SUMMARY_SEEN") % [stats.noticed, stats.caught])
 	lines.append(tr("SUMMARY_FINDS") % [stats.items_found, stats.notes_found])
+	if stats.discarded > 0:
+		lines.append(tr("SUMMARY_DISCARDED") % stats.discarded)
 	lines.append(tr("SUMMARY_ENERGY") % [roundi(stats.energy_spent), roundi(stats.energy_lost)])
+	if respawns != null:
+		lines.append(tr("SUMMARY_RESPAWNS") % [respawns.used, respawns.max_count()])
 	lines.append("")
 	lines.append(tr("KEY_EVENTS"))
 	if key_events.is_empty():
@@ -696,48 +823,90 @@ func show_outcome(won: bool, key_events: Array[String], stats: GhostStats) -> vo
 	_banner_text.text = "\n".join(lines)
 	_banner.reset_size()
 	_banner.visible = true
+	_outcome_buttons[0].grab_focus()   # Enter plays again; Tab or the arrows reach "На головну"
+
+
+## The end summary's buttons, in order: play again, main menu.
+func outcome_buttons() -> Array[Button]:
+	return _outcome_buttons.duplicate()
 
 
 func _draw_map() -> void:
-	# Every floor, top floor first, stacked down the panel; each floor as tall as its rows
-	# (sprint 001, 2026-11-25: attic, basement and the yards' extra rows).
-	var cell_w: float = 36.0
-	var gap: float = 4.0
-	var rows: Dictionary = {}   # floor -> Vector2i(min row, max row)
-	for room: RoomState in _sim.house.rooms.values():
-		var r: Vector2i = rows.get(room.floor_level, Vector2i(room.grid.y, room.grid.y))
-		rows[room.floor_level] = Vector2i(mini(r.x, room.grid.y), maxi(r.y, room.grid.y))
-	var floors: Array = rows.keys()
-	floors.sort()
-	floors.reverse()
-	var total_rows: int = 0
-	for f: int in floors:
-		total_rows += rows[f].y - rows[f].x + 1
-	var row_h: float = minf(16.0, (_map.size.y - 12.0 - gap * float(floors.size() - 1)) / float(maxi(1, total_rows)))
-	_map.draw_rect(Rect2(Vector2.ZERO, _map.size), Color(0.05, 0.05, 0.08, 0.85))
-	var y: float = 6.0
-	for f: int in floors:
-		var span: Vector2i = rows[f]
-		for room: RoomState in _sim.house.rooms.values():
-			if room.floor_level != f:
-				continue
-			var rect := Rect2(Vector2(6.0 + float(room.grid.x) * cell_w, y + float(room.grid.y - span.x) * row_h),
-				Vector2(cell_w - 3.0, row_h - 2.0))
-			var here: bool = room.id == _navigator.room_id
-			var fill := Color(0.25, 0.23, 0.3) if not here else Color(0.45, 0.42, 0.55)
-			if room.outdoor:
-				fill = Color(0.2, 0.28, 0.22) if not here else Color(0.36, 0.5, 0.4)
-			_map.draw_rect(rect, fill)
-			_map.draw_rect(rect, Color(0.6, 0.58, 0.7), false, 1.0)
-			var dots: int = 0
-			for routine: NpcRoutine in _sim.routines:
-				if routine.room_id == room.id:
-					_map.draw_rect(Rect2(rect.position + Vector2(3 + (dots % 5) * 6, 2), Vector2(4, 4)), NPC_COLORS.get(routine.schedule.npc_id, Color.WHITE))
-					dots += 1
-			if here:
-				_map.draw_rect(Rect2(rect.end - Vector2(8, 8), Vector2(6, 6)), Color(0.93, 0.96, 1.0))
-		y += float(span.y - span.x + 1) * row_h + gap
+	# The house plan as the daughter drew it (sprint 003, S3-C1; user review 2026-11-29): crayon rooms
+	# on crumpled paper, rooms and the ghost only, never the family. The rooms keep the real plan
+	# (MinimapModel); CrayonMap makes the lines. The ghost's floor is coloured in hard, the others
+	# lightly; the ghost's room is ringed in red.
+	var top: float = MAP_MARGIN.y + MAP_ROOF_PX
+	var area := Vector2(_map.size.x - MAP_MARGIN.x * 2.0, _map.size.y - top - MAP_MARGIN.y)
+	var model: Dictionary = MinimapModel.build(_sim.house, _navigator.room_id, area)
+	var offset := Vector2(MAP_MARGIN.x, top)
+	_draw_map_paper()
+	var ghost_floor: int = _sim.house.rooms[_navigator.room_id].floor_level
+	var top_rooms: Array[Rect2] = []
+	var top_y: float = INF
+	for room: Dictionary in model["rooms"]:
+		if not bool(room["outdoor"]):
+			top_y = minf(top_y, (room["rect"] as Rect2).position.y)
+	for room: Dictionary in model["rooms"]:
+		var rect: Rect2 = (room["rect"] as Rect2)
+		rect.position += offset
+		var id: String = String(room["id"])
+		var crayon: Color = CrayonMap.room_colour(id, bool(room["outdoor"]))
+		var strength: float = 1.0 if int(room["floor"]) == ghost_floor else 0.5
+		_map.draw_rect(rect.grow(-1.0), Color(crayon, CrayonMap.WASH_ALPHA * strength))
+		for stroke: PackedVector2Array in CrayonMap.scribble(rect, id):
+			_map.draw_polyline(stroke, Color(crayon, 0.85 * strength), CrayonMap.SCRIBBLE_WIDTH, true)
+		_crayon_line(CrayonMap.outline(rect, id), CrayonMap.outline_colour(crayon), 1.4)
+		if bool(room["here"]):
+			_crayon_line(CrayonMap.ring(rect, id), CrayonMap.CIRCLE, 1.6)
+		if not bool(room["outdoor"]) and is_equal_approx((room["rect"] as Rect2).position.y, top_y):
+			top_rooms.append(rect)
+	_crayon_line(CrayonMap.roof(top_rooms, MAP_ROOF_PX - 2.0), CrayonMap.ROOF, 2.0)
+	var sun := Vector2(_map.size.x - 16.0, 13.0)
+	_map.draw_circle(sun, 5.0, Color(CrayonMap.SUN, 0.9))
+	for k: int in 8:
+		var dir := Vector2.from_angle(TAU * float(k) / 8.0)
+		_map.draw_line(sun + dir * 7.0, sun + dir * 10.0, Color(CrayonMap.SUN, 0.9), 1.2, true)
+	_draw_map_ghost(model["ghost"] + offset if (model["ghost"] as Vector2).x >= 0.0 else model["ghost"])
 
+
+func _draw_map_paper() -> void:
+	var frame := Rect2(Vector2.ZERO, _map.size)
+	if _map_paper != null:
+		_map.draw_texture_rect(_map_paper, frame, false)
+	else:
+		_map.draw_rect(frame, Color("efe6d2"))
+		_map.draw_rect(frame, Color(CrayonMap.OUTLINE, 0.3), false, 1.0)
+
+
+# A crayon line: drawn twice, the second pass a hair off and fainter, like wax pressed on paper.
+func _crayon_line(points: PackedVector2Array, colour: Color, width: float) -> void:
+	if points.size() < 2:
+		return
+	_map.draw_polyline(points, Color(colour, 0.9), width, true)
+	var again := PackedVector2Array()
+	for p: Vector2 in points:
+		again.append(p + Vector2(0.6, 0.5))
+	_map.draw_polyline(again, Color(colour, 0.4), width * 0.7, true)
+
+
+# The ghost's marker: a small ghost (round head, wavy hem) with a soft halo that breathes unless
+# "Менше руху" is on.
+func _draw_map_ghost(at: Vector2) -> void:
+	if at.x < 0.0:
+		return
+	var breath: float = 0.0 if reduced_motion else 0.5 + 0.5 * sin(_time * 3.0)
+	_map.draw_circle(at, 9.0 + 2.0 * breath, Color(Palette.SB_GHOST, 0.25 + 0.15 * breath))
+	var body := PackedVector2Array()
+	for step: int in 9:   # the head: a half circle
+		var a: float = PI + PI * float(step) / 8.0
+		body.append(at + Vector2(cos(a) * 4.5, -1.0 + sin(a) * 4.5))
+	for step: int in 4:   # the hem: three little points
+		body.append(at + Vector2(4.5 - 3.0 * float(step), 5.0 if step % 2 == 0 else 3.0))
+	_map.draw_colored_polygon(body, Color(Palette.SB_GHOST, 0.95))
+	_map.draw_polyline(body + PackedVector2Array([body[0]]), Color(1, 1, 1, 0.9), 1.0, true)
+	for side: float in [-1.6, 1.6]:
+		_map.draw_circle(at + Vector2(side, -1.0), 0.8, Palette.SB_CHARCOAL)
 
 func _panel(pos: Vector2, min_size: Vector2) -> PanelContainer:
 	var panel := PanelContainer.new()

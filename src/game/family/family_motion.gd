@@ -22,6 +22,12 @@
 ##   another, [code]stagger_minutes[/code] apart, instead of walking stacked on one spot.
 ## [br]- Stealth incidents: a searcher walks to the spot being searched; someone inspecting or
 ##   frightened stops and turns toward the sighting ("?" / "!").
+## [br]- Stairs (sprint 003, S3-D1): where [code]stairs[/code] gives a room a staircase path
+##   (points u, v, lift in metres, alpha; from the floor to its far end), a floor change walks the
+##   left room's path out (rising up the steps or sinking into the stairwell, fading at the far end),
+##   then the entered room's path in reverse (fading in), and steps off. [method person] then gives
+##   [code]lift[/code], [code]alpha[/code] and [code]climb[/code]. A hold or a new goal that comes on
+##   the stairs waits until the stair part is over, so nobody stops in mid-air.
 ##
 ## Pure logic over the simulation, which it never changes. Call [method update] every frame
 ## with the game minutes that passed. The room view draws from [method person] and the
@@ -52,6 +58,8 @@ var _glance_rng := RandomNumberGenerator.new()
 ## One per routine: {room, uv, facing, pose, marker, route, goal_room, goal_uv}.
 ## route: Array of {room, start, targets: PackedVector2Array}.
 var _walkers: Array[Dictionary] = []
+## room id -> staircase path: Array of [u, v, lift m, alpha], from the floor to the far end.
+var _stairs: Dictionary = {}
 var _time: float = 0.0
 
 
@@ -65,10 +73,14 @@ func _init(routines: Array[NpcRoutine], house: HouseState, layout: RoomLayout, p
 	_door_inset = float(config.get("door_inset", 0.12))
 	_stagger = maxf(0.0, float(config.get("stagger_minutes", 0.15)))
 	_max_rush = maxf(1.0, float(config.get("max_rush", INF)))
+	for room_id: String in config.get("stairs", {}):
+		var path: Array = config["stairs"][room_id].get("path", [])
+		if path.size() >= 2:   # a stair path needs a start and an end (code review 2026-11-29)
+			_stairs[room_id] = path
 	for i: int in routines.size():
 		_walkers.append({"room": routines[i].room_id, "uv": Vector2(0.5, 0.6), "facing": Vector2(0, 1),
 			"pose": "stand", "marker": "", "route": [], "goal_room": "", "goal_uv": Vector2(-1, -1), "wait": 0.0,
-			"glance_next": 0.0, "glance_left": 0.0, "glance_angle": 0.0})
+			"glance_next": 0.0, "glance_left": 0.0, "glance_angle": 0.0, "lift": 0.0, "alpha": 1.0})
 	settle()
 
 
@@ -107,6 +119,11 @@ func update(minutes: float) -> void:
 	var leaving: Dictionary[String, int] = {}   # "from>to" -> people who set off this frame
 	for i: int in _walkers.size():
 		var walker: Dictionary = _walkers[i]
+		if _on_stairs(walker):
+			# on the stairs: finish the stair part first (no hold, no new route in mid-air)
+			_advance(i, walker, pace(i) * _speed * minutes)
+			walker["pose"] = "walk"
+			continue
 		var goal: Dictionary = _goal(i)
 		if bool(goal.get("hold", false)):
 			walker["route"] = []
@@ -144,6 +161,13 @@ func person(index: int, room_id: String) -> Dictionary:
 	var placed: Dictionary = {"uv": walker["uv"], "pose": walker["pose"], "facing": walker["facing"]}
 	if not String(walker["marker"]).is_empty():
 		placed["marker"] = walker["marker"]
+	if _on_stairs(walker):
+		placed["climb"] = true
+	var lift: float = float(walker.get("lift", 0.0))
+	var alpha: float = float(walker.get("alpha", 1.0))
+	if lift != 0.0 or alpha < 1.0:
+		placed["lift"] = lift
+		placed["alpha"] = alpha
 	return placed
 
 
@@ -206,6 +230,8 @@ func _goal(index: int) -> Dictionary:
 
 ## Where someone coming from [param from_room] stops just inside [param room_id]'s door.
 func entry_uv(room_id: String, from_room: String) -> Vector2:
+	if _stairs_between(room_id, from_room):
+		return _path_uv(_stairs[room_id][0])   # off the stairs, on the floor
 	var door: Vector2 = _layout.door_uv(room_id, from_room)
 	var inward: Vector2 = (Vector2(0.5, 0.5) - door) * _layout.size(room_id)   # metres
 	var entry: Vector2 = door + (_layout.to_uv(room_id, inward.normalized() * _door_inset) if inward.length() > 0.0001 else Vector2.ZERO)
@@ -247,6 +273,16 @@ func _plan(from_room: String, from_uv: Vector2, to_room: String, to_uv: Vector2)
 	if from_room != to_room and rooms.is_empty():
 		rooms = []   # unreachable: stay in this room and walk to the point nearest the goal
 	for next: String in rooms:
+		if _stairs_between(room, next):
+			var out: Array = _stairs[room]
+			var into: Array = (_stairs[next] as Array).duplicate()
+			into.reverse()
+			route.append({"room": room, "start": at, "targets": _targets(room, at, _path_uv(out[0]))})
+			route.append(_stair_segment(room, out))
+			route.append(_stair_segment(next, into))
+			at = _path_uv(into[into.size() - 1])
+			room = next
+			continue
 		var door: Vector2 = _layout.door_uv(room, next)
 		route.append({"room": room, "start": at, "targets": _targets(room, at, door)})
 		at = _layout.door_uv(next, room)
@@ -272,11 +308,17 @@ func _advance(index: int, walker: Dictionary, distance: float) -> void:
 			var exit_uv: Vector2 = walker["uv"]
 			walker["room"] = segment["room"]   # through the matching door
 			walker["uv"] = segment["start"]
+			walker["lift"] = float(segment.get("start_lift", 0.0))
+			walker["alpha"] = float(segment.get("start_alpha", 1.0))
 			door_crossed.emit(index, from_room, String(segment["room"]), exit_uv, Vector2(segment["start"]))
 		var targets: PackedVector2Array = segment["targets"]
 		if targets.is_empty():
 			route.pop_front()
 			continue
+		var stairs: bool = segment.has("lifts")
+		if not stairs:
+			walker["lift"] = 0.0
+			walker["alpha"] = 1.0
 		if distance <= 0.0:
 			break
 		var at: Vector2 = walker["uv"]
@@ -289,10 +331,47 @@ func _advance(index: int, walker: Dictionary, distance: float) -> void:
 			distance -= gap
 			targets.remove_at(0)
 			segment["targets"] = targets
+			if stairs:   # the point reached: its lift and alpha exactly
+				walker["lift"] = float(segment["lifts"][0])
+				walker["alpha"] = float(segment["alphas"][0])
+				segment["lifts"] = (segment["lifts"] as Array).slice(1)
+				segment["alphas"] = (segment["alphas"] as Array).slice(1)
 		else:
+			if stairs:   # part of the way to the next point: part of the way to its lift and alpha
+				var t: float = distance / gap
+				walker["lift"] = lerpf(float(walker["lift"]), float(segment["lifts"][0]), t)
+				walker["alpha"] = lerpf(float(walker["alpha"]), float(segment["alphas"][0]), t)
 			walker["uv"] = at + (to - at) / gap * distance
 			distance = 0.0
 	walker["route"] = route
+
+
+# True when the walker is on a staircase path (sprint 003, S3-D1).
+func _on_stairs(walker: Dictionary) -> bool:
+	var route: Array = walker["route"]
+	return not route.is_empty() and (route[0] as Dictionary).has("lifts")
+
+
+# True when people go between [param a] and [param b] by staircase paths (other floors, both set).
+func _stairs_between(a: String, b: String) -> bool:
+	return _stairs.has(a) and _stairs.has(b) and _house.rooms[a].floor_level != _house.rooms[b].floor_level
+
+
+static func _path_uv(point: Array) -> Vector2:
+	return Vector2(float(point[0]), float(point[1]))
+
+
+# A route segment along staircase [param path] (from its first point) in [param room_id].
+static func _stair_segment(room_id: String, path: Array) -> Dictionary:
+	var targets := PackedVector2Array()
+	var lifts: Array = []
+	var alphas: Array = []
+	for point: Array in path.slice(1):
+		targets.append(_path_uv(point))
+		lifts.append(float(point[2]))
+		alphas.append(float(point[3]))
+	return {"room": room_id, "start": _path_uv(path[0]), "start_lift": float(path[0][2]), "start_alpha": float(path[0][3]),
+		"targets": targets, "lifts": lifts, "alphas": alphas}
 
 
 # Head turns while resting: count down to the next glance, hold it, look back.
@@ -357,6 +436,11 @@ func save_state() -> Dictionary:
 func load_state(data: Dictionary) -> void:
 	var walkers: Array[Dictionary] = []
 	walkers.assign((data["walkers"] as Array).duplicate(true))
+	for walker: Dictionary in walkers:   # saves from before sprint 003 have no stair state
+		if not walker.has("lift"):
+			walker["lift"] = 0.0
+		if not walker.has("alpha"):
+			walker["alpha"] = 1.0
 	if walkers.size() == _walkers.size():
 		_walkers = walkers
 	_time = float(data["time"])

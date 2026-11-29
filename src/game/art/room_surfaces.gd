@@ -19,6 +19,8 @@ const STRIPS: int = 16
 ## Darker at the back wall and toward the top of a wall (the room's light is low and in front).
 const BACK_SHADE: float = 0.72
 const TOP_SHADE: float = 0.8
+## How dark an open fence's floor shadow is at the wall (S3-A1).
+const FENCE_SHADOW_ALPHA: float = 0.35
 
 var _config: Dictionary = {}
 var _cache: Dictionary = {}
@@ -34,7 +36,14 @@ func has_room(room_id: String) -> bool:
 
 
 ## The rug texture, or null.
-func rug_texture() -> Texture2D:
+## [param variant]: a rug's own texture from [code]surfaces.rugs[/code] (sprint 003, S3-A6: runners, a
+## bath mat, a children's rug...); empty or unknown: the house's default rug.
+func rug_texture(variant: String = "") -> Texture2D:
+	var rugs: Dictionary = _config.get("rugs", {})
+	if not variant.is_empty() and rugs.has(variant):
+		var own: Texture2D = texture(String(rugs[variant]))
+		if own != null:
+			return own
 	return texture(String(_config.get("rug", "")))
 
 
@@ -49,8 +58,67 @@ func draw_room(canvas: CanvasItem, room_id: String, wall_alpha: Dictionary) -> v
 	var cfg: Dictionary = _room(room_id)
 	draw_floor(canvas, cfg)
 	draw_back_wall(canvas, cfg, float(wall_alpha.get("back", 1.0)))
+	draw_backdrop(canvas, cfg, float(wall_alpha.get("back", 1.0)))
 	draw_side_wall(canvas, cfg, true, float(wall_alpha.get("left", 1.0)))
 	draw_side_wall(canvas, cfg, false, float(wall_alpha.get("right", 1.0)))
+	draw_fence_shadows(canvas, cfg)
+
+
+## The soft shadow an open fence casts on the floor along each side wall (sprint 003, S3-A1:
+## the iron fence "looked too flat"): dark at the wall, gone [code]side_wall_shadow_m[/code] in.
+func draw_fence_shadows(canvas: CanvasItem, cfg: Dictionary) -> void:
+	var dark := Color(Palette.SB_CONTOUR, FENCE_SHADOW_ALPHA)
+	var clear := Color(Palette.SB_CONTOUR, 0.0)
+	for strip: PackedVector2Array in fence_shadows(cfg):
+		canvas.draw_polygon(strip, PackedColorArray([dark, clear, clear, dark]))
+
+
+## The floor strips of [method draw_fence_shadows], one per side wall (left first), each
+## [wall at the back, inner edge at the back, inner edge at the front, wall at the front]; none
+## when the side walls are framed (closed).
+static func fence_shadows(cfg: Dictionary) -> Array:
+	if side_wall_framed(cfg):
+		return []
+	var depth: float = float(cfg.get("side_wall_shadow_m", 0.5)) / RoomGeometry.ROOM_SIZE_M.x
+	var strips: Array = []
+	for wall_u: float in [0.0, 1.0]:
+		var inner: float = wall_u + depth if wall_u == 0.0 else wall_u - depth
+		strips.append(PackedVector2Array([RoomGeometry.to_screen(Vector2(wall_u, 0.0)), RoomGeometry.to_screen(Vector2(inner, 0.0)),
+			RoomGeometry.to_screen(Vector2(inner, 1.0)), RoomGeometry.to_screen(Vector2(wall_u, 1.0))]))
+	return strips
+
+
+## A room's backdrop (sprint 003, S3-A1; decision D2): one image across the whole back wall, from
+## the floor line up past the wall's top into the sky strip ([code]height_m[/code], e.g. a house
+## front 2.9 m high plus its roofline). Set per room in [code]surfaces.rooms.<room>.backdrop[/code]
+## ([code]{"image": path, "height_m": 3.9}[/code]); presentation only. False when the room has none.
+func draw_backdrop(canvas: CanvasItem, cfg: Dictionary, alpha: float) -> bool:
+	var backdrop: Dictionary = cfg.get("backdrop", {})
+	var tex: Texture2D = texture(String(backdrop.get("image", "")))
+	if tex == null:
+		return false
+	canvas.draw_texture_rect(tex, backdrop_rect(float(backdrop.get("height_m", RoomGeometry.WALL_HEIGHT_M))), false,
+		Color(1, 1, 1, alpha))
+	return true
+
+
+## The night-light mask of [param room_id]'s backdrop (sprint 003, S3-A1: the house's lit windows and
+## lanterns; [code]backdrop.lights[/code], same size as the backdrop image), or null.
+func backdrop_lights(room_id: String) -> Texture2D:
+	return texture(String(_room(room_id).get("backdrop", {}).get("lights", "")))
+
+
+## Where [param room_id]'s backdrop is drawn in the current room (see [method backdrop_rect]).
+func backdrop_rect_of(room_id: String) -> Rect2:
+	return backdrop_rect(float(_room(room_id).get("backdrop", {}).get("height_m", RoomGeometry.WALL_HEIGHT_M)))
+
+
+## Where a backdrop [param height_m] metres high is drawn in the current room: the back wall's full
+## width, standing on its floor line.
+static func backdrop_rect(height_m: float) -> Rect2:
+	var bottom_left: Vector2 = RoomGeometry.back_wall_point(0.0, 0.0)
+	var top_right: Vector2 = RoomGeometry.back_wall_point(1.0, height_m / RoomGeometry.WALL_HEIGHT_M)
+	return Rect2(Vector2(bottom_left.x, top_right.y), Vector2(top_right.x - bottom_left.x, bottom_left.y - top_right.y))
 
 
 func draw_floor(canvas: CanvasItem, cfg: Dictionary) -> void:
@@ -125,6 +193,8 @@ func draw_side_wall(canvas: CanvasItem, cfg: Dictionary, left: bool, alpha: floa
 			var b: float = (v1 * d if left else (1.0 - v1) * d)
 			var uvs := PackedVector2Array([Vector2(a, hm1) / tile, Vector2(b, hm1) / tile, Vector2(b, hm0) / tile, Vector2(a, hm0) / tile])
 			canvas.draw_polygon(points, PackedColorArray([top0, top1, bot1, bot0]), uvs, tex)
+	if not side_wall_framed(cfg):
+		return
 	var poly: PackedVector2Array = RoomGeometry.left_wall_polygon() if left else RoomGeometry.right_wall_polygon()
 	_rail(canvas, cfg, PackedVector2Array([RoomGeometry.side_wall_point(left, 1.0, _wainscot(cfg)), RoomGeometry.side_wall_point(left, 0.0, _wainscot(cfg))]), alpha)
 	Ink.outline(canvas, poly, Ink.Tier.FURNITURE, 4.0 if left else 6.0, Color(Palette.SB_CONTOUR, alpha))
@@ -133,8 +203,8 @@ func draw_side_wall(canvas: CanvasItem, cfg: Dictionary, left: bool, alpha: floa
 
 ## A rug of [param size_m] metres (width, depth) centred on floor position [param uv], laid in
 ## perspective. Draws nothing without a rug texture.
-func draw_rug(canvas: CanvasItem, uv: Vector2, size_m: Vector2) -> bool:
-	var tex: Texture2D = rug_texture()
+func draw_rug(canvas: CanvasItem, uv: Vector2, size_m: Vector2, variant: String = "") -> bool:
+	var tex: Texture2D = rug_texture(variant)
 	if tex == null:
 		return false
 	var half: Vector2 = size_m / RoomGeometry.ROOM_SIZE_M / 2.0
@@ -192,6 +262,13 @@ func _rail(canvas: CanvasItem, cfg: Dictionary, line: PackedVector2Array, alpha:
 	if _wainscot(cfg) <= 0.0:
 		return
 	Ink.line(canvas, line, Ink.Tier.FURNITURE, 5.0, Color(Palette.SB_WALNUT_DARK, alpha), 2.5)
+
+
+## Whether a side wall is drawn with its frame (outline, top edge, rail). An open side wall
+## ([code]"side_wall_open": true[/code], sprint 003: the front yard's iron fence with the sky above
+## it) has none, since its upper part is transparent and a frame would hang in the sky.
+static func side_wall_framed(cfg: Dictionary) -> bool:
+	return not bool(cfg.get("side_wall_open", false))
 
 
 ## The config key of the texture for the back wall ([param side] false) or a side wall: a side wall

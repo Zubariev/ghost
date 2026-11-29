@@ -29,9 +29,15 @@ signal scenario_lost(total_minutes: int)
 
 const OUTCOME_WON: String = "won"
 const OUTCOME_LOST: String = "lost"
+## Why a game was lost (sprint 003, S3-B2): the last day ended, or the ghost was caught after its
+## last recovery.
+const LOSS_DAYS: String = "days"
+const LOSS_CAUGHT: String = "caught"
 
 ## "" while the scenario runs, then [constant OUTCOME_WON] or [constant OUTCOME_LOST].
 var outcome: String = ""
+## For a lost game: [constant LOSS_DAYS] or [constant LOSS_CAUGHT]; "" otherwise.
+var loss_reason: String = ""
 
 var _rules: Dictionary
 var _penalties: Dictionary
@@ -175,6 +181,7 @@ func end_minute() -> void:
 	var last_minute: int = int(_rules.get("scenario_days", 3)) * GameClock.MINUTES_PER_DAY
 	if outcome.is_empty() and _total + 1 >= last_minute:
 		outcome = OUTCOME_LOST
+		loss_reason = LOSS_DAYS
 		scenario_lost.emit(_total + 1)
 
 
@@ -295,9 +302,19 @@ func _on_object_state_changed(object_id: String, new_state: StringName) -> void:
 
 # --- Save (2026-11-16) ------------------------------------------------------------------
 
+## Ends a running scenario as lost for [param reason] (e.g. [constant LOSS_CAUGHT]) at once; does
+## nothing once the scenario is over (won or lost).
+func lose(reason: String) -> void:
+	if not outcome.is_empty():
+		return
+	outcome = OUTCOME_LOST
+	loss_reason = reason
+	scenario_lost.emit(_total)
+
+
 ## Every NPC's morale and Broken state and everything charged for the activity in hand.
 func save_state() -> Dictionary:
-	return {"outcome": outcome, "morale": _morale.duplicate(), "broken": _broken.duplicate(),
+	return {"outcome": outcome, "loss_reason": loss_reason, "morale": _morale.duplicate(), "broken": _broken.duplicate(),
 		"recover": _recover_minutes.duplicate(), "charged": _charged.duplicate(), "bad": _bad.duplicate(),
 		"dark": _dark_charged.duplicate(), "started_at": _started_at.duplicate(), "minute": _minute, "total": _total,
 		"starting": _starting, "meal_missed": _meal_missed_while_cooking, "food_late": _food_late,
@@ -307,6 +324,8 @@ func save_state() -> Dictionary:
 ## Restores [method save_state]'s data, without emitting signals.
 func load_state(data: Dictionary) -> void:
 	outcome = String(data["outcome"])
+	# a lost save from before sprint 003 could only have run out of days
+	loss_reason = String(data.get("loss_reason", LOSS_DAYS if outcome == OUTCOME_LOST else ""))
 	_morale.assign(data["morale"])
 	_broken.assign(data["broken"])
 	_recover_minutes.assign(data["recover"])

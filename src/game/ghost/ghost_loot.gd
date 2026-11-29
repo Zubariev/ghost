@@ -58,6 +58,15 @@ var _collected: Dictionary[String, bool] = {}
 var _taken_at: Dictionary[String, int] = {}
 ## Single items put into a spot at run time (the monocle after use, sprint 001): item -> spot id.
 var _placed: Dictionary[String, String] = {}
+## Where items are likely (sprint 003, S3-E1); null: every listed renewable is there, as before.
+var ecology: LootEcology = null
+## spot id -> {room, kind}: where each spot is, for the ecology (the game sets it from the layout).
+var _places: Dictionary = {}
+## "spot|item" -> the current restock cycle's roll: {base, present, retry_at, n}. [code]base[/code] is
+## the minute it was last taken (-1: never), so a take starts a new cycle.
+var _rolls: Dictionary[String, Dictionary] = {}
+## item -> rolls missed in a row (for the guarantee).
+var _misses: Dictionary[String, int] = {}
 var _searching_spot: String = ""
 var _progress: float = 0.0
 var _open_spot: String = ""
@@ -185,6 +194,17 @@ func add(item_id: String, amount: int = 1) -> int:
 	return amount
 
 
+## Throws up to [param amount] units of a held item away (the front-yard bin, sprint 003, S3-E2):
+## asking for more than is held throws away what is held. Returns how many went. Only the inventory
+## changes, so the item never comes back by itself; an emptied kind frees its slot.
+func discard(item_id: String, amount: int) -> int:
+	var gone: int = mini(amount, count(item_id))
+	if gone <= 0 or not uses_slot(item_id):
+		return 0
+	remove(item_id, gone)
+	return gone
+
+
 ## Removes [param amount] units; all or nothing. Returns false (and changes nothing) when fewer
 ## are held.
 func remove(item_id: String, amount: int = 1) -> bool:
@@ -279,13 +299,51 @@ func _open(spot_id: String, now: int) -> void:
 		# a spot may bring an item back sooner or later than usual (sprint 001: flies in the kitchen)
 		var respawn: int = int(spot.get("respawn", {}).get(item, _items.get(item, {}).get("respawn_minutes", 0)))
 		var back_at: int = int(_taken_at.get(key, -1)) + respawn
-		if not _taken_at.has(key) or now >= back_at:
+		if (not _taken_at.has(key) or now >= back_at) and _rolled_present(spot_id, item, now, respawn):
 			present.append(item)
 	_grid = []
 	for i: int in size:
 		_grid.append(present[i] if i < present.size() else "")
 	_open_spot = spot_id
 	searched.emit(spot_id, grid())
+
+
+# --- Item ecology (sprint 003, S3-E1) -------------------------------------------------------
+
+## Tells where each spot is: spot id -> {room, kind} (from the room layout's hiding spots).
+func set_places(places: Dictionary) -> void:
+	_places = places
+
+
+# Whether [param item] is in [param spot_id] this restock cycle. Rolled once per cycle and kept, so
+# every search of the cycle (and a load) shows the same; an absent item is rolled again after its
+# respawn time. The guarantee forces a roll after enough misses, never where the chance is 0.
+func _rolled_present(spot_id: String, item: String, now: int, respawn: int) -> bool:
+	if ecology == null or not ecology.is_listed(item):
+		return true
+	var key: String = spot_id + "|" + item
+	var base: int = int(_taken_at.get(key, -1))
+	var roll: Dictionary = _rolls.get(key, {})
+	if not roll.is_empty() and int(roll["base"]) == base and (bool(roll["present"]) or now < int(roll["retry_at"])):
+		return bool(roll["present"])
+	var place: Dictionary = _places.get(spot_id, {})
+	var chance: float = ecology.chance(item, String(place.get("room", "")), String(place.get("kind", "")))
+	var n: int = int(roll.get("n", -1)) + 1 if not roll.is_empty() and int(roll["base"]) == base else 0
+	var guarantee: int = ecology.guarantee_after(item)
+	var forced: bool = chance > 0.0 and guarantee > 0 and int(_misses.get(item, 0)) >= guarantee
+	var present: bool = forced or _roll01(key, base, n) < chance
+	_misses[item] = 0 if present else int(_misses.get(item, 0)) + 1
+	_rolls[key] = {"base": base, "present": present, "retry_at": now + maxi(1, respawn), "n": n}
+	return present
+
+
+# A repeatable number in 0..1 for one roll: the run's seed, the spot and item, the cycle, the try.
+# The string hash only seeds a generator: on its own it barely mixes (strings that differ in the last
+# character hash to neighbouring numbers, so every retry rolled about the same).
+func _roll01(key: String, base: int, n: int) -> float:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%d|%s|%d|%d" % [ecology.run_seed, key, base, n])
+	return rng.randf()
 
 
 # --- Placing single items (sprint 001, phase G, 2026-11-26) --------------------------------
@@ -322,7 +380,8 @@ func placed_spot(item_id: String) -> String:
 ## open grid is not kept: a loaded game starts with the grid closed (search again).
 func save_state() -> Dictionary:
 	return {"inventory": inventory.duplicate(), "lore": lore_found.duplicate(), "collected": _collected.duplicate(),
-		"taken_at": _taken_at.duplicate(), "placed": _placed.duplicate()}
+		"taken_at": _taken_at.duplicate(), "placed": _placed.duplicate(), "rolls": _rolls.duplicate(true),
+		"misses": _misses.duplicate(), "ecology_seed": ecology.run_seed if ecology != null else 0}
 
 
 func load_state(data: Dictionary) -> void:
@@ -332,3 +391,7 @@ func load_state(data: Dictionary) -> void:
 	_collected.assign(data["collected"])
 	_taken_at.assign(data["taken_at"])
 	_placed.assign(data.get("placed", {}))   # saves from before sprint 001 have none
+	_rolls.assign(data.get("rolls", {}))      # none before sprint 003: rolled afresh
+	_misses.assign(data.get("misses", {}))
+	if ecology != null and data.has("ecology_seed"):
+		ecology.run_seed = int(data["ecology_seed"])

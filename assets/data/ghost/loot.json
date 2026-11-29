@@ -1,5 +1,7 @@
 {
 	"_source": "Sprint 001 (2026-11-26): kinds consumable (elixirs, spider nest) and tool (monocle) take a slot like materials; use: what dragging the item onto the ghost does (effect name and its parameters; minutes are game minutes, 1 per real second at normal speed); keep: the effect takes the item out itself (the monocle, sprint 001 phase G: minutes 90 = 90 real seconds at normal speed, inside the brief's provisional 1-2 minutes). New materials after GDD §11.1: bone (basement), feather (attic, shed), ectoplasm (rare), ink (library), fly (phase F: in the kitchen and a few other spots; a spot's optional respawn {item: minutes} overrides the item's respawn_minutes there, so flies come back every 45 game minutes in the kitchen and every 240 elsewhere). Search and loot in hiding spots (user decision 2026-11-15: collect + inventory + lore; crafting recipes later). search_minutes: game minutes E must be held while hidden to search the spot. grid: slot count by spot size (small 2x2, large 3x3). spots: per hiding spot (hide_id in furniture.json): size, unique (items found once, ever), renewable (materials that come back after their respawn_minutes once taken). items: name (string key), kind (material = for crafting later; lore = a note to read), icon (code-drawn glyph), respawn_minutes (renewable only, game minutes), text (lore only, string key). inventory_slots (user decision 2026-11-15): the HUD slot bar; one material kind per slot, stacking; a new kind cannot be taken while all are in use; lore and the map take no slot. kind map: the house map (library bookshelf); the HUD map shows only once it is found. All values provisional; lore texts are drafts for the author to rewrite.",
+	"_bin": "Sprint 003 (S3-E2): the front-yard bin (furniture kind trash_bin). reach_m: how near the ghost must be to throw items in; confirm_seconds: the monocle goes only when dropped in again within this time (it is gone for good).",
+	"bin": {"kind": "trash_bin", "reach_m": 1.6, "confirm_seconds": 8},
 	"search_minutes": 3,
 	"inventory_slots": 10,
 	"grid": {"small": 4, "large": 9},
@@ -29,13 +31,13 @@
 		"hide_basement_stairs": {"size": "large", "unique": [], "renewable": ["dust", "cobweb", "ectoplasm"]},
 		"hide_basement_barrel": {"size": "small", "unique": [], "renewable": ["bone", "rusty_nail", "dust"]},
 		"hide_basement_crate": {"size": "small", "unique": [], "renewable": ["bone", "rusty_nail", "candle_stub"]},
-		"hide_attic_chest": {"size": "large", "unique": [], "renewable": ["feather", "old_thread", "dust", "cobweb", "fly"]},
-		"hide_attic_wardrobe": {"size": "large", "unique": [], "renewable": ["feather", "old_thread", "ectoplasm"]},
-		"hide_back_yard_shed": {"size": "large", "unique": [], "renewable": ["rusty_nail", "old_thread", "feather"]},
-		"hide_back_yard_woodpile": {"size": "small", "unique": [], "renewable": ["dust"]},
-		"hide_back_yard_rain_barrel": {"size": "small", "unique": [], "renewable": ["rusty_nail", "fly"]},
-		"hide_front_yard_hedge_left": {"size": "small", "unique": [], "renewable": ["dust"]},
-		"hide_front_yard_hedge_right": {"size": "small", "unique": [], "renewable": ["cobweb"]}
+		"hide_attic_chest": {"size": "large", "unique": [], "renewable": ["feather", "old_thread", "dust", "cobweb", "fly", "rusty_nail"]},
+		"hide_attic_wardrobe": {"size": "large", "unique": [], "renewable": ["feather", "old_thread", "ectoplasm", "rusty_nail"]},
+		"hide_back_yard_shed": {"size": "large", "unique": [], "renewable": ["rusty_nail", "old_thread", "feather", "bone"]},
+		"hide_back_yard_woodpile": {"size": "small", "unique": [], "renewable": ["dust", "bone"]},
+		"hide_back_yard_rain_barrel": {"size": "small", "unique": [], "renewable": ["rusty_nail", "fly", "bone"]},
+		"hide_front_yard_hedge_left": {"size": "small", "unique": [], "renewable": ["dust", "bone"]},
+		"hide_front_yard_hedge_right": {"size": "small", "unique": [], "renewable": ["cobweb", "bone"]}
 	},
 	"items": {
 		"dust": {"name": "ITEM_dust", "kind": "material", "icon": "dust", "respawn_minutes": 180},

@@ -262,3 +262,42 @@ func test_sleep_started_late_costs_on_waking_and_skipped_sleep_costs_more() -> v
 	Fx.run_with_morale(_morale, routines, 30 * 60 + 1, 54 * 60 + 1)
 	# Assert
 	assert_int(int(_deltas.get("sleep_skipped", 0))).is_equal(-12)
+
+
+func test_running_out_of_days_is_a_loss_for_the_days_reason() -> void:
+	# sprint 003 (S3-B2): a loss carries its reason
+	_start(_one(), 23 * 60 + 59, Fx.morale_rules(1))
+	Fx.run_with_morale(_morale, _one(), 23 * 60 + 59, 24 * 60)
+	assert_str(_morale.outcome).is_equal(MoraleSystem.OUTCOME_LOST)
+	assert_str(_morale.loss_reason).is_equal(MoraleSystem.LOSS_DAYS)
+
+
+func test_a_ghost_out_of_recoveries_loses_at_once_and_only_once() -> void:
+	_start(_one(), 9 * 60, Fx.morale_rules())
+	var lost: Array[int] = [0]
+	_morale.scenario_lost.connect(func(_total: int) -> void: lost[0] += 1)
+	_morale.lose(MoraleSystem.LOSS_CAUGHT)
+	_morale.lose(MoraleSystem.LOSS_CAUGHT)
+	assert_str(_morale.outcome).is_equal(MoraleSystem.OUTCOME_LOST)
+	assert_str(_morale.loss_reason).is_equal(MoraleSystem.LOSS_CAUGHT)
+	assert_int(lost[0]).is_equal(1)
+
+
+func test_a_won_game_cannot_be_lost_afterwards() -> void:
+	_start(_one(), 9 * 60, Fx.morale_rules())
+	_morale.outcome = MoraleSystem.OUTCOME_WON
+	_morale.lose(MoraleSystem.LOSS_CAUGHT)
+	assert_str(_morale.outcome).is_equal(MoraleSystem.OUTCOME_WON)
+
+
+func test_the_loss_reason_survives_a_save_and_older_saves_read_as_days() -> void:
+	_start(_one(), 9 * 60, Fx.morale_rules())
+	_morale.lose(MoraleSystem.LOSS_CAUGHT)
+	var saved: Dictionary = _morale.save_state()
+	var other := MoraleSystem.new(Fx.morale_rules(), _house, _one())
+	other.load_state(saved)
+	assert_str(other.loss_reason).is_equal(MoraleSystem.LOSS_CAUGHT)
+	saved.erase("loss_reason")
+	saved["outcome"] = MoraleSystem.OUTCOME_LOST
+	other.load_state(saved)
+	assert_str(other.loss_reason).is_equal(MoraleSystem.LOSS_DAYS)

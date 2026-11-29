@@ -12,6 +12,11 @@
 #   bash tools/play.sh character-test  the painted grandma pilot: cooking, walking, anxious, fright, armchair → production/qa/evidence/character-pilot-grandma/
 #   bash tools/play.sh crafting-test  the crafting tree, hold E, the hollow: star, recipes, crafting, result → production/qa/evidence/sprint-001-crafting/
 #   bash tools/play.sh areas-test  basement, attic, back and front yard by day and night, ghost at an outer wall → production/qa/evidence/sprint-001-areas/
+#   bash tools/play.sh endgame-test  the end summary: victory, loss when the days run out, loss when caught after the last recovery → production/qa/evidence/sprint-003-endgame/
+#   bash tools/play.sh bin-test  the front-yard trash bin: items going in, the bin's shake, the monocle's confirm, reduced motion → production/qa/evidence/sprint-003-bin/
+#   bash tools/play.sh nest-test  the spider nest's burst frame by frame, a refused nest, reduced motion → production/qa/evidence/sprint-003-nest/
+#   bash tools/play.sh light-test  the monocle's sight light: day, evening, night, and without the monocle → production/qa/evidence/sprint-003-light/
+#   bash tools/play.sh stairs-test  the family going down the stairs (corridor railing, hall staircase) and up again → production/qa/evidence/sprint-003-stairs/
 #   bash tools/play.sh spider-test  the attic spider: idle, lowering, eating, grown, hostile wind-up, web, hit → production/qa/evidence/sprint-002-spider/
 #   bash tools/play.sh roots-test  the roots screen from the hollow: first visit, short, unlock, mid-progress, all owned → production/qa/evidence/sprint-002-progression/
 #   bash tools/play.sh routines-test  every bathroom visit of day 1, the father dressing, the children's bedtime → production/qa/evidence/sprint-002-routines/
@@ -52,6 +57,16 @@ elif [[ "${1:-}" == "crafting-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-001-crafting}" --crafting-test "${@:3}"
 elif [[ "${1:-}" == "areas-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-001-areas}" --areas-test "${@:3}"
+elif [[ "${1:-}" == "endgame-test" ]]; then
+	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-003-endgame}" --endgame-test "${@:3}"
+elif [[ "${1:-}" == "bin-test" ]]; then
+	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-003-bin}" --bin-test "${@:3}"
+elif [[ "${1:-}" == "nest-test" ]]; then
+	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-003-nest}" --nest-test "${@:3}"
+elif [[ "${1:-}" == "light-test" ]]; then
+	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-003-light}" --light-test "${@:3}"
+elif [[ "${1:-}" == "stairs-test" ]]; then
+	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-003-stairs}" --stairs-test "${@:3}"
 elif [[ "${1:-}" == "spider-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-002-spider}" --spider-test "${@:3}"
 elif [[ "${1:-}" == "roots-test" ]]; then

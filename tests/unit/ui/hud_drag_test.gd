@@ -32,3 +32,31 @@ func test_anything_but_an_inventory_unit_is_not_accepted_on_the_ghost() -> void:
 	assert_bool(GameHud.accepts_ghost_drop({"type": "something_else", "item": "x"}, ghost, ghost, RADIUS)).is_false()
 	assert_bool(GameHud.accepts_ghost_drop("old_thread", ghost, ghost, RADIUS)).is_false()
 	assert_bool(GameHud.accepts_ghost_drop(null, ghost, ghost, RADIUS)).is_false()
+
+
+func test_a_shift_drag_carries_the_whole_stack() -> void:
+	# sprint 003 (S3-E2): for the bin
+	var data: Variant = GameHud.unit_drag_data(_entries, 0, true)
+	assert_int(int((data as Dictionary)["count"])).is_equal(5)
+	assert_bool((GameHud.unit_drag_data(_entries, 0) as Dictionary).has("count")).is_false()
+
+
+func test_a_drop_counts_as_on_the_bin_only_near_a_bin_in_reach() -> void:
+	var data: Variant = GameHud.unit_drag_data(_entries, 0)
+	var bin := Vector2(1000, 450)
+	assert_bool(GameHud.accepts_bin_drop(data, bin + Vector2(20, -30), bin, RADIUS)).is_true()
+	assert_bool(GameHud.accepts_bin_drop(data, bin + Vector2(RADIUS + 1.0, 0), bin, RADIUS)).is_false()
+	assert_bool(GameHud.accepts_bin_drop(data, bin, Vector2(-1, -1), RADIUS)).override_failure_message("no bin in reach").is_false()
+	assert_bool(GameHud.accepts_bin_drop("dust", bin, bin, RADIUS)).is_false()
+
+
+func test_where_both_rings_overlap_the_nearer_target_wins_and_a_tie_goes_to_the_ghost() -> void:
+	# code review 2026-11-29: the bin used to win every overlapping drop, throwing away an elixir meant for the ghost
+	var data: Dictionary = {"type": GameHud.DRAG_UNIT, "item": "elixir_energy", "count": 1}
+	var ghost := Vector2(600, 400)
+	var bin := Vector2(660, 400)
+	assert_str(GameHud.drop_target(data, Vector2(615, 400), ghost, bin)).is_equal("ghost")   # nearer the ghost
+	assert_str(GameHud.drop_target(data, Vector2(650, 400), ghost, bin)).is_equal("bin")     # nearer the bin
+	assert_str(GameHud.drop_target(data, Vector2(630, 400), ghost, bin)).is_equal("ghost")   # halfway: the ghost
+	assert_str(GameHud.drop_target(data, Vector2(100, 100), ghost, bin)).is_empty()          # neither
+	assert_str(GameHud.drop_target(data, Vector2(615, 400), ghost, Vector2(-1, -1))).is_equal("ghost")   # no bin in reach

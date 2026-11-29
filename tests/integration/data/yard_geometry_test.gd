@@ -30,7 +30,8 @@ func test_the_yards_pieces_and_hiding_spots_are_unchanged() -> void:
 		assert_array(gameplay).override_failure_message("pieces of %s changed" % id).is_equal(snap[id])
 
 
-const DECOR_FIELDS: Array[String] = ["kind", "u", "v", "decor", "flip"]
+## size_m and variant: a flat decor rug (sprint 003: the front yard's grass beds), drawn only.
+const DECOR_FIELDS: Array[String] = ["kind", "u", "v", "decor", "flip", "size_m", "variant"]
 
 
 func test_yard_decor_is_only_drawn_never_an_obstacle_spot_or_object() -> void:

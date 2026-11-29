@@ -49,6 +49,16 @@ var craft_uv := Vector2(-1, -1)
 var monocle_taken: bool = false
 ## Sight zone sizes from stealth.json (for drawing the cones).
 var sight_config: Dictionary = {}
+## Sight light settings from visual_style.json "sight_light" (sprint 003, S3-B3).
+var sight_light_config: Dictionary = {}
+## The spider nest's burst (sprint 003, S3-F1); the game sets it up from visual_style.json "nest_burst".
+var nest_burst: NestBurst = NestBurst.new({})
+## Reduced motion ("Менше руху"): the nest burst is a brief fade.
+var reduced_motion: bool = false
+var _burst_room: String = ""
+## The trash bin's shake when something goes in (sprint 003, S3-E2); set up from visual_style.json "bin_shake".
+var bin_shake: BinShake = BinShake.new({})
+var _shaking_now: bool = false
 ## Which rooms are storybook, and painted sprites replacing code-drawn props; may be null.
 var visuals: PropVisuals
 ## Painted walls, floors, rugs and cobwebs (2026-11-20); may be null.
@@ -76,6 +86,14 @@ const PAPER_SHADER_PATH: String = "res://assets/shaders/canvas_art_storybook_pap
 const HAUNTED_SHADOW_STRETCH: float = 1.3
 ## How quickly the night look comes and goes, per real second.
 const NIGHT_EASE_PER_SECOND: float = 0.8
+## Attic decor light pools (S3-A2): where on the floor (uv from the piece), how big (screen px at
+## depth 1) and how strong.
+const LANTERN_POOL_OFFSET := Vector2(0.04, 0.3)
+const LANTERN_POOL_RADIUS := Vector2(190, 60)
+const LANTERN_POOL_ALPHA: float = 0.5
+const MOON_POOL_OFFSET := Vector2(0.03, 0.3)
+const MOON_POOL_RADIUS := Vector2(150, 42)
+const MOON_POOL_ALPHA: float = 0.55
 
 var _time: float = 0.0
 
@@ -126,6 +144,93 @@ func shown_night() -> float:
 	return _night
 
 
+## Painted lights that stay lit at night in [param room_id] (sprint 003, S3-A1): the backdrop's
+## windows and lanterns, then props with a night-light mask; at most [param limit] pairs
+## [mask texture, rect in display pixels] for the room grade.
+func night_lights(room_id: String, limit: int = 2) -> Array:
+	var found: Array = []
+	if surfaces != null:
+		var house: Texture2D = surfaces.backdrop_lights(room_id)
+		if house != null:
+			found.append([house, _display_rect(surfaces.backdrop_rect_of(room_id))])
+	if visuals != null:
+		for piece: Dictionary in layout.pieces(room_id):
+			var kind: String = String(piece["kind"])
+			var mask: Texture2D = visuals.night_light(kind)
+			if mask == null:
+				continue
+			var uv := Vector2(float(piece["u"]), float(piece["v"]))
+			var rect: Rect2 = visuals.sprite_rect(kind, String(piece.get("variant", "")), &"", RoomGeometry.to_screen(uv),
+				RoomGeometry.scale_at(uv.y), room_id)
+			found.append([mask, _display_rect(rect)])
+	return found.slice(0, limit)
+
+
+## Whether a decor [param piece] has a painting to draw: a sprite, or for a rug its floor texture
+## (sprint 003: the front yard's grass beds are decor rugs).
+static func decor_has_art(piece: Dictionary, art: PropVisuals, floors: RoomSurfaces, room_id: String) -> bool:
+	var kind: String = String(piece["kind"])
+	var variant: String = String(piece.get("variant", ""))
+	if kind == "rug" and floors != null and floors.rug_texture(variant) != null:
+		return true
+	return art != null and art.texture_for(kind, variant, &"", room_id) != null
+
+
+## A rect in display pixels as x, y, width, height in screen UV (for a shader uniform).
+static func screen_uv_rect(rect: Rect2, screen: Vector2) -> Vector4:
+	return Vector4(rect.position.x / screen.x, rect.position.y / screen.y, rect.size.x / screen.x, rect.size.y / screen.y)
+
+
+func _display_rect(rect: Rect2) -> Rect2:
+	var a: Vector2 = RoomGeometry.to_display(rect.position)
+	return Rect2(a, RoomGeometry.to_display(rect.end) - a)
+
+
+## Starts the nest burst at [param at] (floor uv) in the room shown now (sprint 003, S3-F1).
+func start_nest_burst(at: Vector2) -> void:
+	_burst_room = navigator.room_id
+	nest_burst.start(_burst_room, at, layout.size(_burst_room), reduced_motion)
+
+
+## A floating text at a floor point [param uv] in the room shown now (not above a person).
+func float_at(uv: Vector2, text: String, color: Color) -> void:
+	_floats.append({"npc": "", "uv": uv, "room": navigator.room_id, "text": text, "color": color, "born": _time})
+
+
+# The nest burst (S3-F1): threads creeping from the ghost to the floor's corners, tiny spiders
+# running out and fading; with reduced motion only a brief pale web-coloured veil over the floor
+# (pale, so it reads on the dark boards and the red kitchen tiles alike).
+func _draw_nest_burst() -> void:
+	var veil: float = nest_burst.veil_alpha()
+	if veil > 0.0:
+		var floor_poly := PackedVector2Array([RoomGeometry.to_screen(Vector2(0, 0)), RoomGeometry.to_screen(Vector2(1, 0)),
+			RoomGeometry.to_screen(Vector2(1, 1)), RoomGeometry.to_screen(Vector2(0, 1))])
+		draw_colored_polygon(floor_poly, Color(0.92, 0.9, 0.86, veil))
+	for thread: Dictionary in nest_burst.threads():
+		var a: Vector2 = RoomGeometry.to_screen(thread["from"])
+		var b: Vector2 = RoomGeometry.to_screen(Vector2(thread["from"]).lerp(thread["to"], float(thread["reach"])))
+		var colour := Color(0.92, 0.9, 0.86, 0.55 * float(thread["alpha"]))
+		draw_line(a, b, colour, 1.2, true)
+		var side: Vector2 = (b - a).orthogonal().normalized() * 3.0
+		for k: int in range(1, 4):   # a few cross strands along the thread
+			var p: Vector2 = a.lerp(b, float(k) / 4.0)
+			draw_line(p - side, p + side, Color(colour, colour.a * 0.7), 1.0, true)
+	for spider: Dictionary in nest_burst.spiders():
+		var uv: Vector2 = spider["uv"]
+		var at: Vector2 = RoomGeometry.to_screen(uv)
+		var s: float = RoomGeometry.scale_at(uv.y)
+		var ink := Color(Palette.SB_CONTOUR, float(spider["alpha"]))
+		var heading := Vector2.from_angle(float(spider["heading"]))
+		var wiggle: float = sin(_time * 40.0 + at.x) * 0.35
+		for leg: int in 4:   # four legs a side, splayed, flickering as it runs
+			var spread: float = -0.9 + 0.6 * float(leg) + (wiggle if leg % 2 == 0 else -wiggle)
+			for sign_side: float in [-1.0, 1.0]:
+				var dir: Vector2 = heading.rotated(sign_side * (PI * 0.5 + spread * 0.6))
+				draw_line(at, at + dir * 6.0 * s, ink, 1.0, true)
+		draw_circle(at, 2.6 * s, ink)
+		draw_circle(at + heading * 3.2 * s, 1.6 * s, ink)
+
+
 ## Jumps the mood straight to the room's state (on entering a room, and for captures).
 func settle_mood() -> void:
 	_mood_room = navigator.room_id
@@ -151,6 +256,10 @@ func _process(delta: float) -> void:
 	_time += delta
 	_floats.assign(_floats.filter(func(f: Dictionary) -> bool: return _time - float(f["born"]) < FLOAT_SECONDS))
 	_walk_phase += delta * 9.0
+	if nest_burst.is_active() and _burst_room != navigator.room_id:
+		nest_burst.stop()   # it belongs to its room
+	nest_burst.tick(delta)
+	bin_shake.tick(delta)
 	_update_animators(delta)
 	_update_ghost(delta)
 	if _mood_room != navigator.room_id:
@@ -216,8 +325,7 @@ func _draw() -> void:
 	var items: Array = []
 	for piece: Dictionary in layout.pieces(room_id):
 		var kind: String = String(piece["kind"])
-		if bool(piece.get("decor", false)) and not storybook \
-				and (visuals == null or visuals.texture_for(kind, String(piece.get("variant", "")), &"", room_id) == null):
+		if bool(piece.get("decor", false)) and not storybook and not decor_has_art(piece, visuals, surfaces, room_id):
 			continue   # decor is drawn in the storybook look, or anywhere it has a painting (Phase B, 2026-11-20)
 		var uv := Vector2(float(piece["u"]), float(piece["v"]))
 		var object_id: String = String(piece.get("object", ""))
@@ -248,13 +356,20 @@ func _draw() -> void:
 			continue
 		var uv: Vector2 = placed["uv"]
 		var facing_left: bool = Vector2(placed["facing"]).x < 0.0
+		# on the stairs (sprint 003, S3-D1): raised or sunk by the lift, faded at the far end; sorted
+		# by the floor point as everyone else
+		var lift: float = float(placed.get("lift", 0.0))
+		var alpha: float = float(placed.get("alpha", 1.0))
+		var foot: Vector2 = RoomGeometry.project(uv, lift)
+		if alpha <= 0.01:
+			continue
 		if _animators.has(i) and String(placed["pose"]) != "sleep":
-			items.append([RoomGeometry.to_screen(uv).y, _draw_rigged.bind(i, RoomGeometry.to_screen(uv), RoomGeometry.scale_at(uv.y))])
-		else:
+			items.append([RoomGeometry.to_screen(uv).y, _draw_rigged.bind(i, foot, RoomGeometry.scale_at(uv.y), alpha, absf(lift) < 0.05)])
+		elif alpha > 0.5:   # fallback for anyone without a painted rig: no tint, shown once half faded in
 			items.append([RoomGeometry.to_screen(uv).y, FamilyArt.draw_person.bind(self, routine.schedule.npc_id,
-				RoomGeometry.to_screen(uv), RoomGeometry.scale_at(uv.y), String(placed["pose"]), _walk_phase, facing_left)])
+				foot, RoomGeometry.scale_at(uv.y), String(placed["pose"]), _walk_phase, facing_left)])
 		if placed.has("marker"):
-			markers.append([RoomGeometry.to_screen(uv) + Vector2(-6, -150 * RoomGeometry.scale_at(uv.y)), String(placed["marker"])])
+			markers.append([foot + Vector2(-6, -150 * RoomGeometry.scale_at(uv.y)), String(placed["marker"])])
 	var ghost_uv: Vector2 = navigator.uv
 	var hidden: bool = stealth != null and not stealth.hidden_in.is_empty()
 	var over_floor: bool = ghost_uv.x >= 0.0 and ghost_uv.x <= 1.0 and ghost_uv.y >= 0.0 and ghost_uv.y <= 1.0
@@ -269,8 +384,10 @@ func _draw() -> void:
 		var shake := Vector2(sin(_time * 47.0), cos(_time * 39.0)) * (1.5 + 3.5 * effort) if harm_uv.x > -1.0 else Vector2.ZERO
 		items.append([ghost_sort_y(ghost_uv), FamilyArt.draw_ghost.bind(self,
 			RoomGeometry.to_screen(ghost_uv) + shake, RoomGeometry.scale_at(ghost_uv.y), _time, over_floor)])
-	if show_cones:
-		_draw_cones(room_id)
+	if show_cones:   # on the floor: after rugs (flat, -10000), before anything standing
+		items.append([-9000.0, _draw_cones.bind(room_id)])
+	if nest_burst.is_active():   # web threads and spiders on the floor, above the light
+		items.append([-8500.0, _draw_nest_burst])
 	items.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	for item: Array in items:
 		(item[1] as Callable).call()
@@ -305,6 +422,16 @@ func _draw() -> void:
 ## drawing for the room's look.
 func _draw_piece(piece: Dictionary, uv: Vector2, state: StringName, highlighted: bool, interactive: bool, storybook: bool) -> void:
 	var kind: String = String(piece["kind"])
+	if kind == "trash_bin" and bin_shake.is_active() and not _shaking_now:
+		# rocks round its base and hops (S3-E2): the painted or drawn bin, whichever is shown
+		var base: Vector2 = RoomGeometry.to_screen(uv)
+		var lift := Vector2(0.0, -bin_shake.hop_px() * RoomGeometry.scale_at(uv.y))
+		draw_set_transform_matrix(Transform2D(deg_to_rad(bin_shake.angle_deg()), base + lift) * Transform2D(0.0, -base))
+		_shaking_now = true
+		_draw_piece(piece, uv, state, highlighted, interactive, storybook)
+		_shaking_now = false
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+		return
 	var variant: String = String(piece.get("variant", ""))
 	var hearth: Vector2 = RoomGeometry.to_screen(uv)
 	var painted: bool = false
@@ -313,7 +440,7 @@ func _draw_piece(piece: Dictionary, uv: Vector2, state: StringName, highlighted:
 		return
 	if kind == "rug" and surfaces != null:
 		var size: Array = piece.get("size_m", [2.5, 1.8])
-		if surfaces.draw_rug(self, uv, Vector2(float(size[0]), float(size[1]))):
+		if surfaces.draw_rug(self, uv, Vector2(float(size[0]), float(size[1])), variant):
 			return
 	if visuals != null:
 		var wall: bool = StorybookArt.is_wall(kind)
@@ -373,11 +500,13 @@ func _update_animators(delta: float) -> void:
 			"room_size": layout.size(room_id) if layout != null else Vector2.ONE})
 
 
-func _draw_rigged(index: int, foot: Vector2, s: float) -> void:
+## [param alpha] fades the figure (the far end of a staircase); [param on_floor] false: no floor shadow.
+func _draw_rigged(index: int, foot: Vector2, s: float, alpha: float = 1.0, on_floor: bool = true) -> void:
 	var anim: CharacterAnimator = _animators[index]
-	var shadow := Color(Palette.SB_CONTOUR if FamilyArt.storybook else Palette.INK, 0.22)
-	draw_colored_polygon(Ink.ellipse(foot, 26.0 * s, 7.0 * s, 20), shadow)
-	anim.draw(self, foot, s)
+	if on_floor:
+		var shadow := Color(Palette.SB_CONTOUR if FamilyArt.storybook else Palette.INK, 0.22 * alpha)
+		draw_colored_polygon(Ink.ellipse(foot, 26.0 * s, 7.0 * s, 20), shadow)
+	anim.draw(self, foot, s, Color(1, 1, 1, alpha))
 
 
 ## The head of person [param index]: from their rig when painted, else the code figure's.
@@ -598,6 +727,15 @@ func visible_floats() -> Array[Dictionary]:
 	var stacked: Dictionary = {}
 	for k: int in range(_floats.size() - 1, -1, -1):
 		var f: Dictionary = _floats[k]
+		if f.has("uv"):   # a floor-point text (nest burst, bin): in its room only, stacked like a person's
+			if String(f["room"]) == room_id:
+				var tt: float = clampf((_time - float(f["born"])) / FLOAT_SECONDS, 0.0, 1.0)
+				var spot: String = str(f["uv"])
+				var line: int = int(stacked.get(spot, 0))
+				stacked[spot] = line + 1
+				out.append({"at": RoomGeometry.to_display(RoomGeometry.to_screen(f["uv"]) + Vector2(0.0, -110.0 - FLOAT_RISE * tt - 16.0 * float(line))),
+					"text": f["text"], "color": f["color"], "alpha": 1.0 - maxf(0.0, tt - 0.6) / 0.4})
+			continue
 		for i: int in sim.routines.size():
 			if sim.routines[i].schedule.npc_id != String(f["npc"]):
 				continue
@@ -701,9 +839,20 @@ func _floor_glow(centre: Vector2, radius: Vector2, color: Color) -> void:
 			draw_colored_polygon(piece, Color(color, color.a / 6.0))
 
 
-## Peripheral (wide, faint) and deep (narrow, strong) sight zones on the floor for everyone
-## in the room who could notice the ghost; clipped to the floor.
+## The monocle's sight light (sprint 003, S3-B3; decision D3; [SightLight]): for everyone in the room
+## who could notice the ghost, a warm light on the floor in front of them, brightest at the person,
+## whose bright core is exactly the detection zone (stealth.json), a soft glow a little beyond, and a
+## warm pool at their feet. Drawn on the floor after rugs and before anything standing, so it covers
+## nobody; stronger in dim and dark rooms, where the colour grade darkens it with the room.
 func _draw_cones(room_id: String) -> void:
+	var style: Dictionary = sight_light_config
+	var factor: float = float(style.get("glow_factor", 1.1))
+	var rgb: Array = style.get("colour", [1.0, 0.86, 0.55])
+	var warm := Color(float(rgb[0]), float(rgb[1]), float(rgb[2]))
+	var room: RoomState = sim.house.rooms[room_id]
+	var strengths: Dictionary = style.get("strength", {})
+	var boost: float = float(strengths.get(String(RoomState.Light.keys()[room.light]).to_lower(), 1.0))
+	var size: Vector2 = layout.size(room_id)
 	for i: int in sim.routines.size():
 		var routine: NpcRoutine = sim.routines[i]
 		if stealth != null and not stealth.can_notice(routine):
@@ -711,23 +860,51 @@ func _draw_cones(room_id: String) -> void:
 		var placed: Dictionary = motion.person(i, room_id)
 		if placed.is_empty():
 			continue
-		var size: Vector2 = layout.size(room_id)
-		_draw_fan(placed["uv"], placed["facing"], float(sight_config.get("peripheral_angle_deg", 120)),
-			float(sight_config.get("peripheral_range", 0.5)), Color(1.0, 0.9, 0.4, 0.16), size)
-		_draw_fan(placed["uv"], placed["facing"], float(sight_config.get("deep_angle_deg", 40)),
-			float(sight_config.get("deep_range", 0.33)), Color(1.0, 0.45, 0.25, 0.30), size)
+		var uv: Vector2 = placed["uv"]
+		var look: Vector2 = placed["facing"]
+		var wide: float = float(sight_config.get("peripheral_range", 2.5))
+		var wide_angle: float = float(sight_config.get("peripheral_angle_deg", 120))
+		_draw_light_fan(SightLight.fan(uv, look, wide_angle, wide * factor, size), warm, boost, -1)
+		_draw_light_fan(SightLight.fan(uv, look, wide_angle, wide, size), warm, boost, 0)
+		_draw_light_fan(SightLight.fan(uv, look, float(sight_config.get("deep_angle_deg", 40)),
+			float(sight_config.get("deep_range", 1.65)), size), warm, boost, 1)
+		var halo: float = float(style.get("halo_m", 0.35)) / size.x
+		var pool: PackedVector2Array = PackedVector2Array()
+		for step: int in 20:
+			var a: float = TAU * float(step) / 20.0
+			pool.append(RoomGeometry.to_screen(uv + Vector2(cos(a) * halo, sin(a) * halo * size.x / size.y)))
+		var pool_on_floor: bool = uv.x - halo >= 0.0 and uv.x + halo <= 1.0 and uv.y - halo * size.x / size.y >= 0.0 \
+			and uv.y + halo * size.x / size.y <= 1.0
+		var pool_pieces: Array[PackedVector2Array] = [pool]
+		if not pool_on_floor:
+			pool_pieces = floor_pieces(pool)
+		for piece: PackedVector2Array in pool_pieces:
+			draw_colored_polygon(piece, Color(warm, minf(0.9, 0.3 * boost)))
 
 
-## A sight cone: [param reach] in metres on a floor of [param size] metres (2026-11-20).
-func _draw_fan(origin: Vector2, look: Vector2, angle_deg: float, reach: float, color: Color, size: Vector2) -> void:
-	var points := PackedVector2Array([RoomGeometry.to_screen(origin)])
-	var half: float = deg_to_rad(angle_deg) * 0.5
-	for step: int in 19:
-		var direction: Vector2 = (look * size).normalized().rotated(-half + 2.0 * half * float(step) / 18.0)
-		points.append(RoomGeometry.to_screen(origin + direction * reach / size))
-	for piece: PackedVector2Array in floor_pieces(points):
-		draw_colored_polygon(piece, color)
-		_outline(piece, Color(color, minf(color.a * 2.5, 0.8)), 2.0)
+# One zone's light as a fan of triangles from the person, each shaded by distance (so the light
+# dims outward) and clipped to the floor. [param kind]: -1 the soft glow, 0 the wide core, 1 the deep core.
+func _draw_light_fan(fan_uv: PackedVector2Array, warm: Color, boost: float, kind: int) -> void:
+	var origin: Vector2 = RoomGeometry.to_screen(fan_uv[0])
+	# a fan wholly on the floor (the usual case) needs no clipping; only one crossing a wall's foot does
+	var on_floor: bool = true
+	for p: Vector2 in fan_uv:
+		on_floor = on_floor and p.x >= 0.0 and p.x <= 1.0 and p.y >= 0.0 and p.y <= 1.0
+	for k: int in range(1, fan_uv.size() - 1):
+		var a: Vector2 = RoomGeometry.to_screen(fan_uv[k])
+		var b: Vector2 = RoomGeometry.to_screen(fan_uv[k + 1])
+		var rim: float = maxf(1.0, (origin.distance_to(a) + origin.distance_to(b)) * 0.5)
+		var tri := PackedVector2Array([origin, a, b])
+		var pieces: Array[PackedVector2Array] = [tri]
+		if not on_floor:
+			pieces = floor_pieces(tri)
+		for piece: PackedVector2Array in pieces:
+			var colours := PackedColorArray()
+			for point: Vector2 in piece:
+				var t: float = point.distance_to(origin) / rim
+				var alpha: float = SightLight.glow_alpha(t) if kind < 0 else SightLight.core_alpha(t, kind == 1)
+				colours.append(Color(warm, minf(0.9, alpha * boost)))
+			draw_polygon(piece, colours)
 
 
 ## The parts of screen polygon [param polygon] that lie on the floor and can be filled.
@@ -842,12 +1019,14 @@ func _draw_doors(room_id: String) -> void:
 			if door_tex != null:
 				DoorArt.draw_side(self, door_tex, left, alpha)
 				continue
+			var span: Vector2 = DoorArt.side_v()   # 1.1 m wide whatever the wall (sprint 003, S3-A4)
+			var inset: float = (span.y - span.x) * 0.14
 			var frame := PackedVector2Array([
-				RoomGeometry.side_wall_point(left, 0.40, 0.62), RoomGeometry.side_wall_point(left, 0.60, 0.62),
-				RoomGeometry.side_wall_point(left, 0.60, 0.0), RoomGeometry.side_wall_point(left, 0.40, 0.0)])
+				RoomGeometry.side_wall_point(left, span.x, 0.62), RoomGeometry.side_wall_point(left, span.y, 0.62),
+				RoomGeometry.side_wall_point(left, span.y, 0.0), RoomGeometry.side_wall_point(left, span.x, 0.0)])
 			var inner := PackedVector2Array([
-				RoomGeometry.side_wall_point(left, 0.43, 0.56), RoomGeometry.side_wall_point(left, 0.57, 0.56),
-				RoomGeometry.side_wall_point(left, 0.57, 0.0), RoomGeometry.side_wall_point(left, 0.43, 0.0)])
+				RoomGeometry.side_wall_point(left, span.x + inset, 0.56), RoomGeometry.side_wall_point(left, span.y - inset, 0.56),
+				RoomGeometry.side_wall_point(left, span.y - inset, 0.0), RoomGeometry.side_wall_point(left, span.x + inset, 0.0)])
 			draw_colored_polygon(frame, _a(Palette.WOOD_DARK, alpha))
 			draw_colored_polygon(inner, _a(Palette.DOORWAY, alpha))
 			_outline(frame, _a(Palette.INK, alpha), 2.5)
@@ -857,8 +1036,8 @@ func _draw_doors(room_id: String) -> void:
 				DoorArt.draw_back(self, door_tex, alpha_back)
 				continue
 			var frame_back: PackedVector2Array = FurnitureArt._rect(
-				RoomGeometry.back_wall_point(RoomLayout.BACK_DOOR_U - 0.07, 0.0).x, RoomGeometry.back_wall_point(0, 0.8).y,
-				RoomGeometry.back_wall_point(RoomLayout.BACK_DOOR_U + 0.07, 0.0).x, RoomGeometry.BACK_LEFT.y)
+				RoomGeometry.back_wall_point(RoomLayout.BACK_DOOR_U - DoorArt.back_half_u(), 0.0).x, RoomGeometry.back_wall_point(0, 0.8).y,
+				RoomGeometry.back_wall_point(RoomLayout.BACK_DOOR_U + DoorArt.back_half_u(), 0.0).x, RoomGeometry.BACK_LEFT.y)
 			var inner_back: PackedVector2Array = FurnitureArt._rect(frame_back[0].x + 10, frame_back[0].y + 10, frame_back[1].x - 10, RoomGeometry.BACK_LEFT.y)
 			draw_colored_polygon(frame_back, _a(Palette.WOOD_DARK, alpha_back))
 			draw_colored_polygon(inner_back, _a(Palette.DOORWAY, alpha_back))
@@ -871,6 +1050,7 @@ func _draw_doors(room_id: String) -> void:
 
 func _draw_lamp_glow(room_id: String) -> void:
 	for piece: Dictionary in layout.pieces(room_id):
+		_draw_decor_light(piece)
 		if String(piece["kind"]) != "floor_lamp":
 			continue
 		if sim.house.get_object_state(String(piece.get("object", ""))) != &"lit":
@@ -881,6 +1061,18 @@ func _draw_lamp_glow(room_id: String) -> void:
 			# Light falls on the floor only, never past the room's edge.
 			for clipped: PackedVector2Array in floor_pieces(glow):
 				draw_colored_polygon(clipped, Color(1.0, 0.85, 0.5, 0.05))
+
+
+## Light pools of the attic's decor (sprint 003, S3-A2): the hanging lantern's warm pool on the
+## floor below it, always lit; the round window's cold moonlight patch, growing with the night.
+## Presentation only (decor: no object, no state).
+func _draw_decor_light(piece: Dictionary) -> void:
+	var kind: String = String(piece["kind"])
+	var uv := Vector2(float(piece["u"]), float(piece["v"]))
+	if kind == "lantern_hanging":
+		_floor_glow(RoomGeometry.to_screen(uv + LANTERN_POOL_OFFSET), LANTERN_POOL_RADIUS, Color(Palette.SB_CANDLELIGHT, LANTERN_POOL_ALPHA))
+	elif kind == "round_window" and _night > 0.0:
+		_floor_glow(RoomGeometry.to_screen(uv + MOON_POOL_OFFSET), MOON_POOL_RADIUS, Color(Palette.SB_MOON, MOON_POOL_ALPHA * _night))
 
 
 func _outline(poly: PackedVector2Array, color: Color, width: float) -> void:

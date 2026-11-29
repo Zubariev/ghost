@@ -40,6 +40,54 @@
 				"u": 0.1,
 				"v": 0.875,
 				"object": "lamp_workshop"
+			},
+			{
+				"kind": "tool_board",
+				"u": 0.085,
+				"v": 0.0,
+				"decor": true
+			},
+			{
+				"kind": "wall_shelf",
+				"u": 0.5,
+				"v": 0.0,
+				"decor": true
+			},
+			{
+				"kind": "sacks",
+				"u": 0.1,
+				"v": 0.2,
+				"decor": true
+			},
+			{
+				"kind": "vice_stand",
+				"u": 0.75,
+				"v": 0.32,
+				"decor": true
+			},
+			{
+				"kind": "stool",
+				"u": 0.3,
+				"v": 0.42,
+				"decor": true
+			},
+			{
+				"kind": "lantern_tin",
+				"u": 0.5,
+				"v": 0.28,
+				"decor": true
+			},
+			{
+				"kind": "sawhorse",
+				"u": 0.6,
+				"v": 0.64,
+				"decor": true
+			},
+			{
+				"kind": "plank_stack",
+				"u": 0.34,
+				"v": 0.84,
+				"decor": true
 			}
 		],
 		"living_room": [
@@ -52,7 +100,7 @@
 			{
 				"kind": "rug",
 				"u": 0.4571,
-				"v": 0.64,
+				"v": 0.72,
 				"size_m": [
 					2.5,
 					1.8
@@ -174,7 +222,8 @@
 				"size_m": [
 					2.2,
 					1.4
-				]
+				],
+				"variant": "hall_runner"
 			},
 			{
 				"kind": "coat_stand",
@@ -367,9 +416,10 @@
 				"u": 0.5,
 				"v": 0.5778,
 				"size_m": [
-					2.4,
-					1.7
-				]
+					2.7,
+					1.8
+				],
+				"variant": "library"
 			},
 			{
 				"kind": "reading_chair",
@@ -443,7 +493,8 @@
 				"size_m": [
 					2.2,
 					1.5
-				]
+				],
+				"variant": "parents"
 			},
 			{
 				"kind": "plant",
@@ -527,11 +578,12 @@
 			{
 				"kind": "rug",
 				"u": 0.5,
-				"v": 0.5,
+				"v": 0.56,
 				"size_m": [
-					3.6,
+					3.0,
 					0.9
-				]
+				],
+				"variant": "corridor_runner"
 			},
 			{
 				"kind": "floor_lamp",
@@ -573,12 +625,13 @@
 			},
 			{
 				"kind": "rug",
-				"u": 0.5,
+				"u": 0.54,
 				"v": 0.5778,
 				"size_m": [
-					2.0,
+					1.5,
 					1.4
-				]
+				],
+				"variant": "children"
 			},
 			{
 				"kind": "computer_desk",
@@ -616,9 +669,10 @@
 				"u": 0.5429,
 				"v": 0.8,
 				"size_m": [
-					1.0,
-					0.6
-				]
+					0.8,
+					0.7
+				],
+				"variant": "bath_mat"
 			},
 			{
 				"kind": "floor_lamp",
@@ -686,6 +740,50 @@
 				"kind": "spider",
 				"u": 0.86,
 				"v": 0.12
+			},
+			{
+				"kind": "round_window",
+				"u": 0.38,
+				"v": 0.0,
+				"decor": true
+			},
+			{
+				"kind": "lantern_hanging",
+				"u": 0.2,
+				"v": 0.02,
+				"decor": true
+			},
+			{
+				"kind": "covered_table",
+				"u": 0.1,
+				"v": 0.12,
+				"decor": true
+			},
+			{
+				"kind": "birdcage",
+				"u": 0.1,
+				"v": 0.13,
+				"decor": true,
+				"variant": "table"
+			},
+			{
+				"kind": "birdcage",
+				"u": 0.27,
+				"v": 0.31,
+				"decor": true,
+				"variant": "chest"
+			},
+			{
+				"kind": "trunk",
+				"u": 0.92,
+				"v": 0.88,
+				"decor": true
+			},
+			{
+				"kind": "rocking_horse",
+				"u": 0.7,
+				"v": 0.9,
+				"decor": true
 			}
 		],
 		"back_yard": [
@@ -756,6 +854,66 @@
 		],
 		"front_yard": [
 			{
+				"kind": "rug",
+				"u": 0.15,
+				"v": 0.5,
+				"size_m": [
+					2.76,
+					1.6
+				],
+				"variant": "grass_bed",
+				"decor": true
+			},
+			{
+				"kind": "rug",
+				"u": 0.85,
+				"v": 0.5,
+				"size_m": [
+					2.76,
+					1.6
+				],
+				"variant": "grass_bed",
+				"decor": true
+			},
+			{
+				"kind": "rug",
+				"u": 0.17,
+				"v": 0.16,
+				"size_m": [
+					2.4,
+					1.4
+				],
+				"variant": "grass_bed",
+				"decor": true
+			},
+			{
+				"kind": "rug",
+				"u": 0.345,
+				"v": 0.11,
+				"size_m": [
+					1.4,
+					0.9
+				],
+				"variant": "grass_bed",
+				"decor": true
+			},
+			{
+				"kind": "rug",
+				"u": 0.655,
+				"v": 0.11,
+				"size_m": [
+					1.4,
+					0.9
+				],
+				"variant": "grass_bed",
+				"decor": true
+			},
+			{
+				"kind": "trash_bin",
+				"u": 0.74,
+				"v": 0.9
+			},
+			{
 				"kind": "hedge",
 				"u": 0.15,
 				"v": 0.5,
@@ -777,8 +935,8 @@
 			},
 			{
 				"kind": "swing_oak",
-				"u": 0.05,
-				"v": 0.1,
+				"u": 0.19,
+				"v": 0.12,
 				"decor": true
 			},
 			{
@@ -794,9 +952,57 @@
 				"decor": true
 			},
 			{
+				"kind": "fountain",
+				"u": 0.55,
+				"v": 0.4,
+				"decor": true
+			},
+			{
+				"kind": "bench",
+				"u": 0.88,
+				"v": 0.16,
+				"decor": true
+			},
+			{
 				"kind": "mailbox",
 				"u": 0.62,
 				"v": 0.93,
+				"decor": true
+			},
+			{
+				"kind": "fence_post",
+				"u": 0.018,
+				"v": 0.01,
+				"decor": true
+			},
+			{
+				"kind": "fence_post",
+				"u": 0.018,
+				"v": 0.483,
+				"decor": true
+			},
+			{
+				"kind": "fence_post",
+				"u": 0.018,
+				"v": 0.967,
+				"decor": true
+			},
+			{
+				"kind": "fence_post",
+				"u": 0.982,
+				"v": 0.033,
+				"decor": true
+			},
+			{
+				"kind": "fence_post",
+				"u": 0.982,
+				"v": 0.517,
+				"decor": true
+			},
+			{
+				"kind": "fence_post",
+				"u": 0.982,
+				"v": 0.99,
 				"decor": true
 			}
 		]

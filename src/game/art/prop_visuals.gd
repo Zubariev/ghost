@@ -24,6 +24,7 @@ const STYLE_PATH: String = "res://assets/art/visual_style.json"
 
 var _storybook_rooms: Array = []
 var _sprites: Dictionary = {}
+var _night_lights: Dictionary = {}
 ## Room wear numbers (art Phase 2): see visual_style.json "_wear".
 var _wear: Dictionary = {}
 ## room id -> side-wall portraits (art Phase 1): [{wall, v: [from, to], h: [from, to], variant}]
@@ -38,7 +39,15 @@ func _init(config: Dictionary, loader: Callable = Callable()) -> void:
 	_sprites = config.get("sprites", {})
 	_wall_portraits = config.get("wall_portraits", {})
 	_wear = config.get("wear", {})
+	_night_lights = config.get("night_lights", {})
 	_loader = loader if loader.is_valid() else _load_texture
+
+
+## The night-light mask of a prop kind (sprint 003, S3-A1: the oak's lantern), from visual_style.json
+## "night_lights" (kind → path; made by tools/art/light_mask.gd from the prop's sprite, same size), or null.
+func night_light(kind: String) -> Texture2D:
+	var path: String = String(_night_lights.get(kind, ""))
+	return null if path.is_empty() else _loader.call(path) as Texture2D
 
 
 ## True when [param room_id] is drawn in the storybook style.

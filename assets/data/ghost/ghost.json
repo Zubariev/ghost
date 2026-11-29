@@ -4,5 +4,10 @@
 	"slowest_in_order": 0.7,
 	"interact_range": 0.8,
 	"start_room": "hall",
-	"start_uv": [0.5, 0.75]
+	"start_uv": [0.5, 0.75],
+	"_respawn": "Sprint 003 (S3-B1, 2026-11-28): where a catch (deep contact) returns the ghost, separate from where a new game starts. The back yard, clear of every footprint and out of hiding reach (tests/integration/data/ghost_respawn_data_test.gd).",
+	"respawn_room": "back_yard",
+	"respawn_uv": [0.5, 0.82],
+	"_max_respawns": "Sprint 003 (S3-B2, user decision D1 2026-11-28): recoveries after a catch. Catches 1..max return the ghost; the next catch ends the game (GhostRespawns).",
+	"max_respawns": 3
 }

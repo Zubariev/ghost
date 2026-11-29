@@ -116,12 +116,14 @@ static func draw_doors(canvas: CanvasItem, house: HouseState, room_id: String, w
 
 
 static func _side_door(canvas: CanvasItem, left: bool, alpha: float) -> void:
+	var span: Vector2 = DoorArt.side_v()   # 1.1 m wide whatever the wall (sprint 003, S3-A4)
+	var jamb: float = (span.y - span.x) * 0.14
 	var frame := PackedVector2Array([
-		RoomGeometry.side_wall_point(left, 0.39, 0.64), RoomGeometry.side_wall_point(left, 0.61, 0.64),
-		RoomGeometry.side_wall_point(left, 0.61, 0.0), RoomGeometry.side_wall_point(left, 0.39, 0.0)])
+		RoomGeometry.side_wall_point(left, span.x, 0.64), RoomGeometry.side_wall_point(left, span.y, 0.64),
+		RoomGeometry.side_wall_point(left, span.y, 0.0), RoomGeometry.side_wall_point(left, span.x, 0.0)])
 	var gap := PackedVector2Array([
-		RoomGeometry.side_wall_point(left, 0.42, 0.59), RoomGeometry.side_wall_point(left, 0.58, 0.59),
-		RoomGeometry.side_wall_point(left, 0.58, 0.0), RoomGeometry.side_wall_point(left, 0.42, 0.0)])
+		RoomGeometry.side_wall_point(left, span.x + jamb, 0.59), RoomGeometry.side_wall_point(left, span.y - jamb, 0.59),
+		RoomGeometry.side_wall_point(left, span.y - jamb, 0.0), RoomGeometry.side_wall_point(left, span.x + jamb, 0.0)])
 	Ink.fill(canvas, frame, _a(Palette.SB_WALNUT_DARK, alpha), 31.0)
 	canvas.draw_colored_polygon(gap, _a(Palette.SB_CHARCOAL.darkened(0.2), alpha))
 	# The door leaf, swung into the room a little, hinged at the back edge of the frame.
@@ -141,8 +143,8 @@ static func _side_door(canvas: CanvasItem, left: bool, alpha: float) -> void:
 
 
 static func _back_door(canvas: CanvasItem, alpha: float) -> void:
-	var left_x: float = RoomGeometry.back_wall_point(RoomLayout.BACK_DOOR_U - 0.07, 0.0).x
-	var right_x: float = RoomGeometry.back_wall_point(RoomLayout.BACK_DOOR_U + 0.07, 0.0).x
+	var left_x: float = RoomGeometry.back_wall_point(RoomLayout.BACK_DOOR_U - DoorArt.back_half_u(), 0.0).x
+	var right_x: float = RoomGeometry.back_wall_point(RoomLayout.BACK_DOOR_U + DoorArt.back_half_u(), 0.0).x
 	var base_y: float = RoomGeometry.BACK_LEFT.y
 	var frame: PackedVector2Array = StorybookArt._arch(left_x, right_x, base_y, base_y - 118.0, base_y - 140.0, 14)
 	var gap: PackedVector2Array = StorybookArt._arch(left_x + 9, right_x - 9, base_y, base_y - 112.0, base_y - 130.0, 14)

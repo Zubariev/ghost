@@ -1,5 +1,10 @@
 {
 	"_source": "Stage 5c family movement (roadmap step 1; decided 2026-11-13: walking inside a room is shown only and costs no simulation time). Distances in METRES on each room's real floor (2026-11-20: rooms of real sizes, rooms.json size_m; converted from floor units at 5 m, a mid-sized room). walk_speed: metres per game minute. catch_up_minutes: when the route left is longer than walk_speed covers in this time, people walk faster so the view never trails the simulation by more. max_rush: nobody moves faster than this many times their own pace, even when catching up (2026-11-15). stagger_minutes: when several people set off on the same room-to-room route at once, each next one leaves this much later. Each person's pace (schedules: pace) and the run-down-room slowdown (rules.json: people_slowest) scale both walk_speed and catch_up_minutes (2026-11-15). door_inset: how far inside a door someone arriving stops. cell_m: walking grid cell size in metres (each room gets as many cells as fit). clearance: a person's half width, added around every footprint. footprints: [half width, half depth] in metres each furniture kind blocks; kinds not listed (rugs, windows, the front door) are walked over; pieces marked decor in furniture.json never block (their size here is only used to check no route crosses them). All values are provisional tuning (roadmap step 4). Real sizes (Phase B, 2026-11-20): every footprint is the piece's real half size in metres.",
+	"_stairs": "Sprint 003 (S3-D1): staircase paths, display only. Per room with stairs that the family uses (hall and upper corridor): points [u, v, lift m, alpha] from the floor beside the stairs to the far end. Going between the two floors, a person walks the left room's path out (hall: up the treads to the ceiling; corridor: behind the balustrade and down into the stairwell), then the other room's path in reverse, and steps off. Hall points sit just in front of the painted staircase (v 0.10 > its 0.08); corridor points just behind the balustrade (v 0.12 < its 0.20) so the railing hides the legs; the corridor sinks only a little (to -0.12 m) because a deeper sink moves the feet on screen below the railing's base, where they show in front of it (capture 2026-11-28: feet at y 422-457 against the base at 405). Tuned to the sprites hall/stairs (2.5 x 2.9 m, bottom step at the right) and upper_corridor/stairs (1.6 x 1.1 m).",
+	"stairs": {
+		"hall": {"path": [[0.52, 0.20, 0.0, 1.0], [0.48, 0.10, 0.2, 1.0], [0.26, 0.10, 1.25, 1.0], [0.04, 0.10, 2.3, 0.0]]},
+		"upper_corridor": {"path": [[0.56, 0.32, 0.0, 1.0], [0.47, 0.12, 0.0, 1.0], [0.36, 0.12, -0.05, 1.0], [0.24, 0.12, -0.12, 0.0]]}
+	},
 	"walk_speed": 1.1,
 	"catch_up_minutes": 2.5,
 	"max_rush": 1.5,
@@ -49,6 +54,7 @@
 		"shed": [1.2, 0.9],
 		"woodpile": [0.7, 0.35],
 		"hedge": [1.0, 0.4],
+		"trash_bin": [0.25, 0.25],
 		"crafting_tree": [0.8, 0.6]
 	},
 	"cell_m": 0.125

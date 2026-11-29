@@ -245,6 +245,14 @@ static func _parts(kind: String, uv: Vector2, state: StringName, is_day: bool) -
 			return parts
 		"door_front":
 			return []
+		"trash_bin":   # sprint 003 (S3-E2): a metal bin with a cone lid, about 0.5 m wide; painted in S3-A1
+			return [
+				[_quad(Vector2(-20, -70), Vector2(20, -70), Vector2(18, 0), Vector2(-18, 0)), Palette.SB_STONE_DARK],
+				[_rect(-21, -52, 21, -47), Palette.SB_STONE],
+				[_rect(-20, -22, 20, -17), Palette.SB_STONE],
+				[_quad(Vector2(-25, -70), Vector2(25, -70), Vector2(5, -96), Vector2(-5, -96)), Palette.SB_STONE],
+				[_ellipse(Vector2(0, -98), 5, 4), Palette.SB_STONE_DARK],
+			]
 		# Yards (sprint 001, 2026-11-25): code-drawn until painted sprites replace them (PropVisuals).
 		"shed":   # a garden shed, about 2.4 m wide, with a pitched roof and a plank door
 			return [

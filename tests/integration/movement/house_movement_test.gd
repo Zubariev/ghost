@@ -102,12 +102,25 @@ func test_a_whole_day_has_no_jumps_and_rooms_change_only_at_doors() -> void:
 	# Assert
 	assert_array(jumps).is_empty()
 	assert_int(crossings.size()).is_greater(20)
+	var stairs: Dictionary = config.get("stairs", {})
 	for crossing: Array in crossings:
 		var from_room: String = crossing[1]
 		var to_room: String = crossing[2]
 		assert_int(sim.house.walk_minutes(from_room, to_room)).override_failure_message("%s → %s has no door" % [from_room, to_room]).is_greater(0)
-		assert_float(Vector2(crossing[3]).distance_to(layout.door_uv(from_room, to_room))).is_less(DOOR_TOLERANCE)
-		assert_float(Vector2(crossing[4]).distance_to(layout.door_uv(to_room, from_room))).is_less(DOOR_TOLERANCE)
+		var exit_at: Vector2 = layout.door_uv(from_room, to_room)
+		var entry_at: Vector2 = layout.door_uv(to_room, from_room)
+		if stairs.has(from_room) and stairs.has(to_room) and sim.house.rooms[from_room].floor_level != sim.house.rooms[to_room].floor_level:
+			# sprint 003 (S3-D1): between floors the room changes at the far ends of the two staircase paths
+			exit_at = _path_end(stairs[from_room])
+			entry_at = _path_end(stairs[to_room])
+		assert_float(Vector2(crossing[3]).distance_to(exit_at)).is_less(DOOR_TOLERANCE)
+		assert_float(Vector2(crossing[4]).distance_to(entry_at)).is_less(DOOR_TOLERANCE)
+
+
+static func _path_end(stair: Dictionary) -> Vector2:
+	var path: Array = stair["path"]
+	var last: Array = path[path.size() - 1]
+	return Vector2(float(last[0]), float(last[1]))
 
 
 func test_drawing_the_walks_leaves_the_day_unchanged() -> void:

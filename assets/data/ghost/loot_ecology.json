@@ -1,0 +1,15 @@
+{
+	"_source": "Sprint 003 (S3-E1, user decision D4 2026-11-28): where searchable items are likely to be. A spot can only hold what its own list in loot.json names; this says how likely each listed item is there in a restock cycle. tags: place groups (rooms and/or furniture kinds). items: chance by tag or room id, '*' anywhere else (missing: 0, never elsewhere); guarantee_after: misses in a row after which the next roll where the chance is above 0 succeeds. Items not listed here are always there (as before). The seed is picked per new game and saved. Targets (tests/integration/data/loot_ecology_data_test.gd, 200 seeds): flies >= 70% kitchen, bones >= 70% yards, dust >= 60% furniture/basement/attic, nails >= 70% workshop/basement/attic; every needed material found. All numbers provisional (systems tuning).",
+	"tags": {
+		"outdoors": {"rooms": ["front_yard", "back_yard"]},
+		"neglected": {"rooms": ["basement", "attic"]},
+		"repairs": {"rooms": ["workshop", "basement", "attic"]},
+		"furniture": {"kinds": ["armchair", "bed", "bookshelf", "chest", "dining_table", "double_bed", "reading_chair", "sideboard", "sofa", "toy_box", "wardrobe"]}
+	},
+	"items": {
+		"fly": {"chance": {"kitchen": 0.9, "*": 0.12}, "guarantee_after": 4},
+		"bone": {"chance": {"outdoors": 0.85, "neglected": 0.3}, "guarantee_after": 3},
+		"dust": {"chance": {"furniture": 0.8, "neglected": 0.8, "*": 0.2}, "guarantee_after": 4},
+		"rusty_nail": {"chance": {"repairs": 0.85, "*": 0.15}, "guarantee_after": 4}
+	}
+}

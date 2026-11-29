@@ -15,6 +15,8 @@ var items_found: int = 0
 var notes_found: int = 0
 var energy_spent: float = 0.0
 var energy_lost: float = 0.0
+## Units thrown into the front-yard bin (sprint 003, S3-E2).
+var discarded: int = 0
 ## action key (GhostEnergy.action_key) -> times done
 var _actions: Dictionary[String, int] = {}
 
@@ -38,6 +40,11 @@ func record_find(kind: String) -> void:
 		notes_found += 1
 	else:
 		items_found += 1
+
+
+## [param count] units went into the bin.
+func record_discard(count: int) -> void:
+	discarded += maxi(0, count)
 
 
 func record_noticed() -> void:
@@ -71,7 +78,7 @@ func action_keys() -> Array[String]:
 ## Every count for the end summary.
 func save_state() -> Dictionary:
 	return {"noticed": noticed, "caught": caught, "items": items_found, "notes": notes_found,
-		"spent": energy_spent, "lost": energy_lost, "actions": _actions.duplicate()}
+		"spent": energy_spent, "lost": energy_lost, "actions": _actions.duplicate(), "discarded": discarded}
 
 
 func load_state(data: Dictionary) -> void:
@@ -79,6 +86,7 @@ func load_state(data: Dictionary) -> void:
 	caught = int(data["caught"])
 	items_found = int(data["items"])
 	notes_found = int(data["notes"])
+	discarded = int(data.get("discarded", 0))   # none before sprint 003
 	energy_spent = float(data["spent"])
 	energy_lost = float(data["lost"])
 	_actions.assign(data["actions"])

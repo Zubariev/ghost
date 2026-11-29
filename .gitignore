@@ -26,6 +26,8 @@ production/session-state/
 
 
 # === Local sandboxes and scratch work ===
+# Originals of game art replaced during a sprint (kept locally for comparison; never committed).
+art/replaced/
 examples/
 sandbox/
 sandboxes/

@@ -8,7 +8,8 @@
 ##   ([method activate]) for the data's minutes ([code]loot.json[/code] monocle "use": minutes).
 ## [br]- When the time is up ([GhostEffects] "monocle" ends) it turns up in a random hiding spot,
 ##   found again by searching ([method GhostLoot.place_randomly]).
-## [br]- There is always exactly one: on the dresser, in the inventory, active, or in one spot.
+## [br]- There is always exactly one: on the dresser, in the inventory, active, or in one spot,
+##   until it is thrown into the front-yard bin (sprint 003, S3-E2): then it is gone for good.
 class_name Monocle
 extends RefCounted
 
@@ -22,6 +23,8 @@ signal hidden_again(spot_id: String)
 var found: bool = false
 ## True once the first find happened (the message is for that find only).
 var first_find_message: bool = false
+
+var _gone: bool = false
 
 var _loot: GhostLoot
 var _effects: GhostEffects
@@ -60,6 +63,21 @@ func is_active() -> bool:
 	return _effects.is_active(EFFECT)
 
 
+## Throws the held monocle away (the bin, sprint 003, S3-E2): it leaves the inventory and never
+## comes back. False when it is not held (on the dresser, worn, or in a spot).
+func discard() -> bool:
+	if _gone or _loot.count(ITEM) <= 0:
+		return false
+	_loot.remove(ITEM, _loot.count(ITEM))
+	_gone = true
+	return true
+
+
+## True once it was thrown away.
+func is_gone() -> bool:
+	return _gone
+
+
 func _on_effect_ended(effect_id: String) -> void:
 	if effect_id != EFFECT:
 		return
@@ -69,9 +87,10 @@ func _on_effect_ended(effect_id: String) -> void:
 
 
 func save_state() -> Dictionary:
-	return {"found": found}
+	return {"found": found, "gone": _gone}
 
 
 func load_state(data: Dictionary) -> void:
 	found = bool(data.get("found", false))
 	first_find_message = found
+	_gone = bool(data.get("gone", false))   # none before sprint 003

@@ -24,6 +24,8 @@ const STRINGS_PATH: String = "res://assets/i18n/strings.csv"
 const LOCALE: String = "uk"
 const FURNITURE_PATH: String = "res://assets/data/house/furniture.json"
 const GHOST_PATH: String = "res://assets/data/ghost/ghost.json"
+## Capture runs use this loot seed, so their searches find the same things every run (sprint 003).
+const CAPTURE_LOOT_SEED: int = 1
 const STEALTH_PATH: String = "res://assets/data/ghost/stealth.json"
 const MOVEMENT_PATH: String = "res://assets/data/house/movement.json"
 const ENERGY_PATH: String = "res://assets/data/ghost/energy.json"
@@ -34,6 +36,8 @@ const GRADE_LAYER: int = 1
 const HUD_LAYER: int = 2
 ## Height above the floor (m) of the ghost's middle, where items are dropped on it (sprint 001).
 const GHOST_DROP_HEIGHT_M: float = 0.9
+## Where on the bin a dragged item is let go: this high above its floor point (metres, sprint 003).
+const BIN_DROP_HEIGHT_M: float = 0.6
 const KEYS: Dictionary = {
 	&"ghost_left": KEY_A, &"ghost_right": KEY_D, &"ghost_up": KEY_W, &"ghost_down": KEY_S,
 	&"interact": KEY_E, &"change_floor": KEY_SPACE, &"hide": KEY_F, &"sight_view": KEY_Q,
@@ -53,6 +57,7 @@ var _pause_menu: PauseMenu
 var _navigator: GhostNavigator
 var _stage: RoomStage
 var _tint: CanvasModulate
+var _night_lights: ColorRect   # painted lights kept lit in tinted rooms at night (S3-A1)
 ## Colour grade for storybook rooms (full-screen, under the HUD).
 var _grade_layer: CanvasLayer
 ## Rooms of different sizes on one zoom (user decision 2026-11-20).
@@ -78,6 +83,10 @@ var _craft_cfg: Dictionary = {}
 var _craft_hold: float = 0.0
 ## Timed effects on the ghost: the speed elixir (phase E), the monocle (phase G).
 var _effects := GhostEffects.new()
+## Spider nests (sprint 003, S3-F1): the use and its nest_used signal for the burst.
+var _nest_use := NestUse.new()
+## Why the last item use was refused: a strings.csv key set by the item's handler, or "".
+var _refusal_key: String = ""
 ## The attic spider's trade (phase F) and its data (kind, reach).
 var _spider: SpiderTrade
 var _spider_cfg: Dictionary = {}
@@ -98,6 +107,12 @@ var _interact_range: float = 0.16
 var _target: String = ""
 var _key_events: Array[String] = []
 var _stats := GhostStats.new()
+## The ghost's recoveries after a catch (sprint 003, S3-B2).
+var _respawns: GhostRespawns
+## The front-yard bin's rules (loot.json "bin", sprint 003, S3-E2) and, for the monocle, until when
+## (real seconds) a second drop confirms throwing it away.
+var _bin_cfg: Dictionary = {}
+var _monocle_confirm_until: float = 0.0
 var _outcome_shown: bool = false
 ## Capture only: keep the day card in the next shot (the tour does not run the HUD's fade).
 var _keep_day_card: bool = false
@@ -136,8 +151,12 @@ func _ready() -> void:
 	stealth_cfg["energy_penalty"] = energy_cfg.get("detection_penalty", {})
 	_energy = GhostEnergy.new(energy_cfg)
 	_casting = GhostCasting.new(_sim.house, _energy)
+	# a catch returns the ghost to the back yard (sprint 003, S3-B1); a new game still starts in the Hall
+	var respawn_uv: Array = ghost_cfg.get("respawn_uv", start_uv)
 	_stealth = StealthSystem.new(stealth_cfg, _sim.house, _sim.routines, _sim.morale, _stage.layout, _navigator,
-		String(ghost_cfg.get("start_room", "hall")), Vector2(float(start_uv[0]), float(start_uv[1])))
+		String(ghost_cfg.get("respawn_room", ghost_cfg.get("start_room", "hall"))), Vector2(float(respawn_uv[0]), float(respawn_uv[1])))
+	_respawns = GhostRespawns.new(ghost_cfg)
+	_stealth.respawns = _respawns
 	_stage.stealth = _stealth
 	# Stage 5c: the family walks around furniture and through doors; sight follows them.
 	var movement_cfg: Dictionary = JsonData.read(MOVEMENT_PATH)
@@ -147,7 +166,13 @@ func _ready() -> void:
 	_stealth.person_source = _motion.person
 	_stage.motion = _motion
 	_stage.casting = _casting
-	_loot = GhostLoot.new(JsonData.read(GhostLoot.LOOT_PATH))
+	var loot_cfg: Dictionary = JsonData.read(GhostLoot.LOOT_PATH)
+	_loot = GhostLoot.new(loot_cfg)
+	_bin_cfg = loot_cfg.get("bin", {})
+	# where items are likely (sprint 003, S3-E1; decision D4): a new seed per new game, kept by saves
+	_loot.ecology = LootEcology.new(JsonData.read(LootEcology.PATH))
+	_loot.ecology.run_seed = randi()
+	_loot.set_places(_hiding_places())
 	_item_use = GhostItemUse.new(_loot)   # effects are registered by the systems that own them
 	_craft_cfg = JsonData.read(CraftingBoard.RECIPES_PATH)
 	_crafting = CraftingBoard.new(_craft_cfg, _loot)
@@ -173,6 +198,9 @@ func _ready() -> void:
 		_hud.add_log(tr(["LOG_SPIDER_FRIENDLY", "LOG_SPIDER_GROWN", "LOG_SPIDER_HOSTILE", "LOG_SPIDER_RECOVERING"][mood])))
 	_stage.sight_config = stealth_cfg
 	var style: Dictionary = JsonData.read(PropVisuals.STYLE_PATH)
+	_stage.sight_light_config = style.get("sight_light", {})   # the monocle's light (sprint 003, S3-B3)
+	_stage.nest_burst = NestBurst.new(style.get("nest_burst", {}))   # the nest's burst (sprint 003, S3-F1)
+	_stage.bin_shake = BinShake.new(style.get("bin_shake", {}))   # the bin's shake on a drop (sprint 003, S3-E2)
 	if OS.get_cmdline_user_args().has("--code-art"):
 		style["sprites"] = {}   # comparison captures: every prop drawn in code (art Phase 3)
 	_stage.visuals = PropVisuals.new(style)
@@ -199,12 +227,15 @@ func _ready() -> void:
 	grade_material.shader = load(GRADE_SHADER_PATH)
 	_grade.material = grade_material
 	_grade_layer.add_child(_grade)
+	_night_lights = NightLights.make_overlay(_grade.size)
+	_grade_layer.add_child(_night_lights)
 	_hud = GameHud.new()
 	_hud.layer = HUD_LAYER
 	add_child(_hud)
 	_hud.setup(_sim, _navigator)
 	_hud.ghost_point = func() -> Vector2: return RoomGeometry.to_display(RoomGeometry.project(_navigator.uv, GHOST_DROP_HEIGHT_M))
 	_hud.set_energy(_energy)
+	_hud.set_recoveries(_respawns.left(), _respawns.max_count())
 	_craft_screen = CraftingScreen.new()
 	add_child(_craft_screen)
 	_craft_screen.closed.connect(_on_crafting_closed)
@@ -265,7 +296,7 @@ func _show_outcome_if_over() -> void:
 	if _sim.is_over() and not _outcome_shown:
 		_outcome_shown = true
 		_casting.cancel()
-		_hud.show_outcome(_sim.morale.outcome == MoraleSystem.OUTCOME_WON, _key_events, _stats)
+		_hud.show_outcome(_sim.morale.outcome == MoraleSystem.OUTCOME_WON, _key_events, _stats, _respawns)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -395,6 +426,7 @@ func _update_view() -> void:
 		else:
 			_hud.set_prompt(tr("GHOST_COST") % [action, cost], at_screen, true)
 	var room: RoomState = _sim.house.rooms[room_id]
+	var lights: Array = _stage.night_lights(room_id)   # lit windows and lanterns stay lit at night (S3-A1)
 	_grade.visible = _stage.is_storybook()
 	if _grade.visible:
 		# The grade carries the light in storybook rooms; the old whole-room tint stays neutral.
@@ -402,8 +434,10 @@ func _update_view() -> void:
 		var grade_material: ShaderMaterial = _grade.material
 		grade_material.set_shader_parameter(&"warmth", _stage.shown_warmth())
 		grade_material.set_shader_parameter(&"night", _stage.shown_night())
+		NightLights.apply(grade_material, lights, _stage.shown_night(), _grade.size)
 	else:
 		_set_placeholder_tint(room)
+	NightLights.update_overlay(_night_lights, lights, _grade.visible, _stage.shown_night(), _tint.color)
 	_hud.refresh()
 
 
@@ -566,6 +600,67 @@ func _spider_kind() -> String:
 	return String(_spider_cfg.get("kind", "spider"))
 
 
+## The bin's screen point while the ghost is in its room and within its reach, else (-1, -1)
+## (sprint 003, S3-E2).
+func _bin_point() -> Vector2:
+	var room: String = _navigator.room_id
+	var uv: Vector2 = _stage.layout.kind_uv(room, String(_bin_cfg.get("kind", "trash_bin")))
+	if uv.x < 0.0:
+		return Vector2(-1, -1)
+	var size: Vector2 = _sim.house.rooms[room].size_m
+	if (uv * size).distance_to(_navigator.uv * size) > float(_bin_cfg.get("reach_m", 1.6)):
+		return Vector2(-1, -1)
+	return RoomGeometry.to_display(RoomGeometry.project(uv, BIN_DROP_HEIGHT_M))
+
+
+## The trash bin's floor point in the room shown (for its floating text), or (-1, -1).
+func _bin_uv() -> Vector2:
+	return _stage.layout.kind_uv(_navigator.room_id, String(_bin_cfg.get("kind", "trash_bin")))
+
+
+## Units dropped on the bin are thrown away for good (any item, any number). The monocle, being
+## the only one, goes only when dropped in again within the confirm time.
+func _discard_dropped(item_id: String, count: int) -> void:
+	if _sim.is_over() or _bin_point().x < 0.0:
+		return
+	var gone: int = 0
+	if item_id == Monocle.ITEM:
+		var now: float = Time.get_ticks_msec() / 1000.0
+		if now > _monocle_confirm_until:
+			_monocle_confirm_until = now + float(_bin_cfg.get("confirm_seconds", 8))
+			_hud.add_log(tr("LOG_BIN_MONOCLE_CONFIRM"))
+			return
+		_monocle_confirm_until = 0.0
+		gone = 1 if _monocle.discard() else 0
+	else:
+		gone = _loot.discard(item_id, count)
+	if gone > 0:
+		_stats.record_discard(gone)
+		_hud.add_log(tr("LOG_DISCARDED") % [tr(_loot.name_key(item_id)), gone])
+		_stage.bin_shake.start(_stage.reduced_motion)   # the bin rocks and "−n item" floats over it (S3-E2)
+		_stage.float_at(_bin_uv(), tr("FLOAT_DISCARDED") % [gone, tr(_loot.name_key(item_id))], Color(0.93, 0.9, 0.84))
+
+
+## The end summary's "Грати знову": a new game in a fresh scene (sprint 003, S3-G1).
+func _restart() -> void:
+	get_tree().reload_current_scene()
+
+
+## The end summary's "На головну": back to the main menu; this scene and everything in it is freed.
+func _go_to_title() -> void:
+	get_tree().change_scene_to_file(TITLE_SCENE)
+
+
+## Every hiding spot's place: spot id -> {room, kind} (the item ecology, sprint 003).
+func _hiding_places() -> Dictionary:
+	var places: Dictionary = {}
+	for room_id: String in _sim.house.rooms:
+		for piece: Dictionary in _stage.layout.pieces(room_id):
+			if piece.has("hide_id"):
+				places[String(piece["hide_id"])] = {"room": room_id, "kind": String(piece["kind"])}
+	return places
+
+
 ## The room the spider lives in (the one whose furniture has the spider piece), or ""; found once.
 func _spider_room() -> String:
 	if _spider_room_id == "?":
@@ -650,10 +745,17 @@ func _on_crafting_closed(all_returned: bool) -> void:
 func _use_item(item_id: String) -> void:
 	if _sim.is_over():
 		return
+	_refusal_key = ""
 	if _item_use.use(item_id):
 		_hud.add_log(tr("LOG_ITEM_USED") % tr(_loot.name_key(item_id)))
 	else:
-		_hud.add_log(tr("LOG_CANNOT_USE"))
+		_hud.add_log(tr(_refusal_key if not _refusal_key.is_empty() else "LOG_CANNOT_USE"))
+
+
+## A nest dirtied the room (sprint 003, S3-F1): the burst and its floating text, where the ghost is.
+func _on_nest_used(_room_id: String, at: Vector2) -> void:
+	_stage.start_nest_burst(at)
+	_stage.float_at(at, tr("FLOAT_NEST_WEBS"), Color(0.93, 0.9, 0.84))
 
 
 func _refresh_slots() -> void:
@@ -713,7 +815,15 @@ func _connect_events() -> void:
 		if lost > 0.0:
 			_hud.add_log(tr("LOG_ENERGY_LOST") % roundi(lost)))
 	_stealth.contact.connect(func(_npc: String, _how: String) -> void: _casting.cancel())
-	_stealth.ghost_returned.connect(func() -> void: _casting.cancel())
+	_stealth.ghost_returned.connect(func() -> void:
+		_casting.cancel()
+		_hud.set_recoveries(_respawns.left(), _respawns.max_count())
+		_hud.add_log(tr("LOG_RESPAWNED") % _respawns.left()))
+	# the catch after the last recovery ends the game (sprint 003, S3-B2; decision D1)
+	_stealth.respawns_exhausted.connect(func() -> void:
+		_casting.cancel()
+		_sim.morale.lose(MoraleSystem.LOSS_CAUGHT)
+		_hud.set_recoveries(0, _respawns.max_count()))
 	_energy.low_warning.connect(func() -> void: _hud.add_log(tr("LOG_LOW_ENERGY")))
 	# Loot (2026-11-15)
 	_loot.searched.connect(_show_loot_grid)
@@ -721,6 +831,8 @@ func _connect_events() -> void:
 	# Items (sprint 001, phase C): the bar follows the inventory; drops on the ghost use one unit
 	_loot.inventory_changed.connect(_refresh_slots)
 	_hud.item_dropped_on_ghost.connect(_use_item)
+	_hud.items_dropped_on_bin.connect(_discard_dropped)   # the front-yard bin (sprint 003, S3-E2)
+	_hud.bin_point = _bin_point
 	# Elixirs (sprint 001, phase E): values from the item's "use" data in loot.json
 	_item_use.register("restore_energy", func(_item: String, params: Dictionary) -> bool:
 		return _energy.restore(float(params.get("amount", 0.0))))
@@ -741,11 +853,17 @@ func _connect_events() -> void:
 			_stage.show_cones = false)
 	_monocle.hidden_again.connect(func(_spot: String) -> void: _hud.add_log(tr("LOG_MONOCLE_LOST")))
 	# Spider nests (sprint 001, phase F): dropped on the ghost, the room it is in turns dirty again
+	# The burst (sprint 003, S3-F1) plays only when the room really turned dirty (NestUse.nest_used);
+	# a refused use says why (already dirty, outdoors).
 	_item_use.register("dirty_room", func(_item: String, _params: Dictionary) -> bool:
-		var ok: bool = SpiderTrade.dirty_room(_sim.house, _navigator.room_id)
+		var refusal: String = NestUse.refusal_key(_sim.house, _navigator.room_id)
+		var ok: bool = _nest_use.use(_sim.house, _navigator.room_id, _navigator.uv)
 		if ok:
 			_hud.add_log(tr("LOG_NEST_PLACED") % _sim.house.rooms[_navigator.room_id].display_name)
+		else:
+			_refusal_key = refusal
 		return ok)
+	_nest_use.nest_used.connect(_on_nest_used)
 	_casting.completed.connect(func(object_id: String) -> void:
 		var obj: ObjectState = _sim.house.objects[object_id]
 		var what: String = tr("ACT_" + GhostEnergy.action_key(obj))
@@ -767,8 +885,8 @@ func _connect_events() -> void:
 			_autosave())
 	_pause_menu.save_requested.connect(func() -> void:
 		_pause_menu.show_saved(not SaveStore.new().save(save_state(), save_meta()).is_empty()))
-	_hud.restart_requested.connect(func() -> void: get_tree().reload_current_scene())
-	_hud.title_requested.connect(func() -> void: get_tree().change_scene_to_file(TITLE_SCENE))
+	_hud.restart_requested.connect(_restart)
+	_hud.title_requested.connect(_go_to_title)
 	_casting.failed.connect(func(_object_id: String, why: String) -> void:
 		if why == GhostCasting.NOT_ENOUGH_ENERGY:
 			_hud.flash_not_enough_energy()
@@ -787,6 +905,8 @@ func _morale_float(delta: int, reason: String) -> String:
 ## applied by the settings screen itself.
 func _apply_game_settings(settings: GameSettings) -> void:
 	_craft_screen.reduced_motion = settings.reduced_motion   # the roots screen (sprint 002, P5)
+	_hud.reduced_motion = settings.reduced_motion   # the minimap marker (sprint 003, S3-C1)
+	_stage.reduced_motion = settings.reduced_motion   # the nest burst (sprint 003, S3-F1)
 	_hud.set_float_source(_stage.visible_floats if settings.show_morale_floats else Callable())
 
 
@@ -801,7 +921,7 @@ func save_state() -> Dictionary:
 		"motion": _motion.save_state(), "game": {"monocle": _monocle.found, "monocle_state": _monocle.save_state(), "monocle_rng": _monocle_rng.state,
 			"key_events": _key_events.duplicate()},
 		"crafting": _crafting.save_state(), "progression": _progression.save_state(), "effects": _effects.save_state(),
-		"spider": _spider_eco.save_state()}
+		"spider": _spider_eco.save_state(), "respawns": _respawns.save_state()}
 
 
 ## How the save shows in the list: day, time, the ghost's room, the family's resolve.
@@ -813,6 +933,7 @@ func save_meta() -> Dictionary:
 ## Puts [method save_state]'s data into this freshly started game and redraws the view.
 func load_state(data: Dictionary) -> void:
 	_casting.cancel()
+	_stage.nest_burst.stop()   # never saved: a load does not replay it (sprint 003, S3-F1)
 	_sim.load_state(data["sim"])
 	_navigator.load_state(data["ghost"])
 	# the tree and its roots first: owned nodes change the energy maximum and the inventory's slots
@@ -836,6 +957,8 @@ func load_state(data: Dictionary) -> void:
 	_key_events.assign(game["key_events"])
 	_effects.load_state(data.get("effects", {}))
 	_spider_eco.load_state(data.get("spider", {}))   # none before sprint 002: a friendly, hungry spider
+	_respawns.load_state(data.get("respawns", {}))   # none before sprint 003: every recovery left
+	_hud.set_recoveries(_respawns.left(), _respawns.max_count())
 	_hud.hide_loot_grid()
 	_hud.hide_day_card()
 	_hud.show_map(_loot.has_map())
@@ -866,6 +989,7 @@ func _capture_dir() -> String:
 
 
 func _run_capture(dir: String) -> void:
+	_loot.ecology.run_seed = CAPTURE_LOOT_SEED   # the same finds in every capture run (sprint 003, S3-E1)
 	set_process(false)
 	DirAccess.make_dir_recursive_absolute(dir)
 	_hud.hide_day_card()
@@ -911,6 +1035,26 @@ func _run_capture(dir: String) -> void:
 		return
 	if OS.get_cmdline_user_args().has("--areas-test"):
 		await _run_areas_test(dir)
+		get_tree().quit()
+		return
+	if OS.get_cmdline_user_args().has("--endgame-test"):
+		await SprintThreeCaptures.new(self).run_endgame_test(dir)
+		get_tree().quit()
+		return
+	if OS.get_cmdline_user_args().has("--bin-test"):
+		await SprintThreeCaptures.new(self).run_bin_test(dir)
+		get_tree().quit()
+		return
+	if OS.get_cmdline_user_args().has("--nest-test"):
+		await SprintThreeCaptures.new(self).run_nest_test(dir)
+		get_tree().quit()
+		return
+	if OS.get_cmdline_user_args().has("--light-test"):
+		await SprintThreeCaptures.new(self).run_light_test(dir)
+		get_tree().quit()
+		return
+	if OS.get_cmdline_user_args().has("--stairs-test"):
+		await SprintThreeCaptures.new(self).run_stairs_test(dir)
 		get_tree().quit()
 		return
 	if OS.get_cmdline_user_args().has("--spider-test"):

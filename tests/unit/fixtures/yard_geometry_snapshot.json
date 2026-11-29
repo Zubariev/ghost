@@ -1,5 +1,5 @@
 {
-	"_source": "Sprint 002 (P7, S2-08): the yards' gameplay geometry before the yard art pass, taken 2026-11-27 from rooms.json, furniture.json and movement.json. tests/integration/data/yard_geometry_test.gd fails if art work changes any of it.",
+	"_source": "Sprint 002 (P7, S2-08): the yards' gameplay geometry before the yard art pass, taken 2026-11-27 from rooms.json, furniture.json and movement.json. tests/integration/data/yard_geometry_test.gd fails if art work changes any of it. 2026-11-28 (sprint 003, S3-E2, user-approved): the front-yard bin added as a gameplay piece. 2026-11-29 (sprint 003, S3-A1): the front-yard bin moved to u 0.74, v 0.9 on the user's request (front-yard review, 'move here').",
 	"rooms": {
 		"back_yard": {
 			"id": "back_yard",
@@ -81,6 +81,11 @@
 		],
 		"front_yard": [
 			{
+				"kind": "trash_bin",
+				"u": 0.74,
+				"v": 0.9
+			},
+			{
 				"kind": "hedge",
 				"u": 0.15,
 				"v": 0.5,
@@ -122,6 +127,10 @@
 		"woodpile": [
 			0.7,
 			0.35
+		],
+		"trash_bin": [
+			0.25,
+			0.25
 		]
 	},
 	"doors": []

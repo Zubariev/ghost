@@ -26,6 +26,12 @@ func _start_game() -> HouseGame:
 	get_tree().root.add_child(game)
 	game.set_process(false)   # the test steps it, without keyboard input
 	_games.append(game)
+	# Sprint 003 (S3-B1/B2): a catch now returns the ghost to the back yard, where nobody comes, and
+	# the 4th catch ends the game. To keep incidents happening for the whole run, the ghost goes
+	# straight back to the kitchen after a return, and the recoveries are many (still saved and loaded).
+	game._respawns = GhostRespawns.new({"max_respawns": 99})
+	game._stealth.respawns = game._respawns
+	game._stealth.ghost_returned.connect(func() -> void: game._navigator.place("kitchen", Vector2(0.55, 0.55)))
 	return game
 
 

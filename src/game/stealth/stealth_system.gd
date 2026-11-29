@@ -1,7 +1,7 @@
 ## Being seen (GDD §6.7, §12.1a; Demo Specification §8.5, §8.8 — approved 2026-11-13).
 ##
 ## [br]- Deep zone: full contact at once — −10 morale for that person, a short fright, the
-##   ghost back to its start point, and the deep energy penalty.
+##   ghost back to its return point (the back yard since sprint 003, S3-B1; given by the game), and the deep energy penalty.
 ## [br]- Peripheral zone: registered at once (peripheral energy penalty only). The person
 ##   finishes the current game minute, is held with the activity's progress kept, turns to the
 ##   last sighting point and inspects it. Then: contact if the ghost is in view, a search if it
@@ -29,7 +29,10 @@ signal search_started(npc_id: String)
 signal search_ended(npc_id: String)
 ## [param how]: "deep" (seen up close), "found" (spot checked) or "used" (spot sat in).
 signal contact(npc_id: String, how: String)
+## The ghost was returned to its return point after a contact.
 signal ghost_returned()
+## A catch came with no recovery left ([member respawns]): the game should end; the ghost was not moved.
+signal respawns_exhausted()
 
 ## The hiding spot the ghost is in, or "".
 var hidden_in: String = ""
@@ -51,23 +54,28 @@ var _routines: Array[NpcRoutine]
 var _morale: MoraleSystem
 var _layout: RoomLayout
 var _nav: GhostNavigator
-var _start_room: String
-var _start_uv: Vector2
+var _return_room: String
+var _return_uv: Vector2
 var _incidents: Dictionary[String, Dictionary] = {}
 var _rng := RandomNumberGenerator.new()
 var _minute: int = 0
+## Game minutes seen so far (a running count): stamps a catch, so two in one minute count once.
+var _minutes_seen: int = 0
+
+## The ghost's recoveries (sprint 003, S3-B2); null = every catch returns the ghost (as before).
+var respawns: GhostRespawns = null
 
 
 func _init(config: Dictionary, house: HouseState, routines: Array[NpcRoutine], morale: MoraleSystem,
-		layout: RoomLayout, navigator: GhostNavigator, start_room: String, start_uv: Vector2) -> void:
+		layout: RoomLayout, navigator: GhostNavigator, return_room: String, return_uv: Vector2) -> void:
 	_cfg = config
 	_house = house
 	_routines = routines
 	_morale = morale
 	_layout = layout
 	_nav = navigator
-	_start_room = start_room
-	_start_uv = start_uv
+	_return_room = return_room
+	_return_uv = return_uv
 	_rng.seed = int(config.get("seed", 1))
 	for routine: NpcRoutine in routines:
 		_incidents[routine.schedule.npc_id] = _empty()
@@ -156,6 +164,7 @@ func observe() -> void:
 ## Advances every incident by the game minute [param minute_of_day] just spent.
 func on_minute(minute_of_day: int) -> void:
 	_minute = minute_of_day
+	_minutes_seen += 1
 	for routine: NpcRoutine in _routines:
 		var npc_id: String = routine.schedule.npc_id
 		var incident: Dictionary = _incidents[npc_id]
@@ -286,7 +295,7 @@ func _contact(routine: NpcRoutine, how: String) -> void:
 	var npc_id: String = routine.schedule.npc_id
 	_spend("deep", npc_id)
 	contact.emit(npc_id, how)
-	_respawn()
+	_return_or_end()
 	var incident: Dictionary = _incidents[npc_id]
 	incident["phase"] = Phase.FRIGHT
 	incident["left"] = int(_cfg.get("fright_minutes", 1))
@@ -304,9 +313,17 @@ func _on_activity_started(activity: Activity, routine: NpcRoutine) -> void:
 		_contact(routine, "used")
 
 
+# A catch returns the ghost, unless it was the catch after the last recovery (sprint 003, S3-B2).
+func _return_or_end() -> void:
+	if respawns != null and respawns.register_catch(_minutes_seen) == GhostRespawns.Result.GAME_OVER:
+		respawns_exhausted.emit()
+		return
+	_respawn()
+
+
 func _respawn() -> void:
 	unhide()
-	_nav.place(_start_room, _start_uv)
+	_nav.place(_return_room, _return_uv)
 	ghost_returned.emit()
 
 
@@ -341,7 +358,7 @@ static func _empty() -> Dictionary:
 ## energy ledger.
 func save_state() -> Dictionary:
 	return {"hidden_in": hidden_in, "hidden_room": hidden_room, "ledger": energy_ledger.duplicate(true),
-		"spent": energy_spent, "incidents": _incidents.duplicate(true), "rng": _rng.state, "minute": _minute}
+		"spent": energy_spent, "incidents": _incidents.duplicate(true), "rng": _rng.state, "minute": _minute, "minutes_seen": _minutes_seen}
 
 
 ## Restores [method save_state]'s data, without emitting signals.
@@ -357,6 +374,7 @@ func load_state(data: Dictionary) -> void:
 	_incidents = incidents
 	_rng.state = int(data["rng"])
 	_minute = int(data["minute"])
+	_minutes_seen = int(data.get("minutes_seen", 0))   # none before sprint 003
 
 
 ## [param base] after the owned nodes' changes for [param npc_id] (unchanged without modifiers).
