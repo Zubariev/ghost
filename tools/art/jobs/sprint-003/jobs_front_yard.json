@@ -1,0 +1,22 @@
+[
+ {
+  "out": "front_yard/wall_side_iron_fence.png",
+  "prompt": "A gothic wrought-iron garden fence with spear-topped railings between square stone posts topped with stone balls, autumn shrubs behind it, seen straight on as a long strip. Seen straight from the front, perfectly flat with no perspective, filling the whole image edge to edge, no border around it, no background, no text.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "front_yard/floor_leaves_cobbles.png",
+  "prompt": "Old grey and violet cobblestones scattered with fallen orange and brown oak leaves. Seen straight from above, perfectly flat with no perspective, filling the whole image edge to edge, no border around it, no background, no text.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "front_yard/swing_oak_lantern.png",
+  "prompt": "A big old autumn oak tree with orange and russet leaves, a rope swing hanging from a low branch and an iron lantern glowing warm on another branch. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "front_yard/fountain.png",
+  "prompt": "A round stone garden fountain with a small stone cherub statue in the middle, a little water in the basin. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "front_yard/bench.png",
+  "prompt": "A weathered wooden garden bench with curved iron armrests. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ }
+]

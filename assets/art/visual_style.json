@@ -500,7 +500,7 @@
 			"sprite": "res://assets/art/props/living_room/window_closed.png",
 			"anchor": [
 				0.5,
-				0.9969
+				1.1906
 			],
 			"scale": 0.5,
 			"states": {
@@ -575,7 +575,7 @@
 			"sprite": "res://assets/art/props/parents_bedroom/window_closed.png",
 			"anchor": [
 				0.5,
-				0.9965
+				1.4032
 			],
 			"scale": 0.5,
 			"states": {
@@ -885,7 +885,7 @@
 			"sprite": "res://assets/art/props/front_yard/swing_oak.png",
 			"anchor": [
 				0.5,
-				0.9932
+				0.9922
 			],
 			"scale": 0.5
 		},
@@ -902,6 +902,190 @@
 			"anchor": [
 				0.5,
 				0.964
+			],
+			"scale": 0.5
+		},
+		"fountain": {
+			"sprite": "res://assets/art/props/front_yard/fountain.png",
+			"anchor": [
+				0.5,
+				0.9839
+			],
+			"scale": 0.5
+		},
+		"bench": {
+			"sprite": "res://assets/art/props/front_yard/bench.png",
+			"anchor": [
+				0.5,
+				0.9747
+			],
+			"scale": 0.5
+		},
+		"fence_post": {
+			"sprite": "res://assets/art/props/front_yard/fence_post.png",
+			"anchor": [
+				0.5,
+				0.9834
+			],
+			"scale": 0.5
+		},
+		"trash_bin": {
+			"sprite": "res://assets/art/props/front_yard/trash_bin.png",
+			"anchor": [
+				0.5,
+				0.9769
+			],
+			"scale": 0.5
+		},
+		"attic/chest": {
+			"sprite": "res://assets/art/props/attic/trunk_chest.png",
+			"anchor": [
+				0.5,
+				0.9615
+			],
+			"scale": 0.5
+		},
+		"trunk": {
+			"sprite": "res://assets/art/props/attic/trunk.png",
+			"anchor": [
+				0.5,
+				0.9649
+			],
+			"scale": 0.5
+		},
+		"attic/crate": {
+			"sprite": "res://assets/art/props/attic/boxes_ball.png",
+			"anchor": [
+				0.5,
+				0.9592
+			],
+			"scale": 0.5
+		},
+		"covered_table": {
+			"sprite": "res://assets/art/props/attic/covered_table.png",
+			"anchor": [
+				0.5,
+				0.9675
+			],
+			"scale": 0.5
+		},
+		"birdcage": {
+			"sprite": "res://assets/art/props/attic/birdcage.png",
+			"anchor": [
+				0.5,
+				0.96
+			],
+			"scale": 0.5
+		},
+		"lantern_hanging": {
+			"sprite": "res://assets/art/props/attic/lantern_hanging.png",
+			"anchor": [
+				0.5,
+				2.3146
+			],
+			"scale": 0.5
+		},
+		"round_window": {
+			"sprite": "res://assets/art/props/attic/round_window.png",
+			"anchor": [
+				0.5,
+				2.2152
+			],
+			"scale": 0.5
+		},
+		"attic/rocking_horse": {
+			"sprite": "res://assets/art/props/attic/rocking_horse.png",
+			"anchor": [
+				0.5,
+				0.972
+			],
+			"scale": 0.5
+		},
+		"birdcage:table": {
+			"sprite": "res://assets/art/props/attic/birdcage.png",
+			"anchor": [
+				0.5,
+				1.86
+			],
+			"scale": 0.5
+		},
+		"birdcage:chest": {
+			"sprite": "res://assets/art/props/attic/birdcage.png",
+			"anchor": [
+				0.5,
+				1.68
+			],
+			"scale": 0.5
+		},
+		"wall_shelf": {
+			"sprite": "res://assets/art/props/workshop/shelves_jars.png",
+			"anchor": [
+				0.5,
+				2.4619
+			],
+			"scale": 0.5
+		},
+		"tool_board": {
+			"sprite": "res://assets/art/props/workshop/pegboard_tools.png",
+			"anchor": [
+				0.5,
+				2.8224
+			],
+			"scale": 0.5
+		},
+		"stool": {
+			"sprite": "res://assets/art/props/workshop/stool.png",
+			"anchor": [
+				0.5,
+				0.9412
+			],
+			"scale": 0.5
+		},
+		"sacks": {
+			"sprite": "res://assets/art/props/workshop/sacks.png",
+			"anchor": [
+				0.5,
+				0.9592
+			],
+			"scale": 0.5
+		},
+		"vice_stand": {
+			"sprite": "res://assets/art/props/workshop/vice_stand.png",
+			"anchor": [
+				0.5,
+				0.9626
+			],
+			"scale": 0.5
+		},
+		"lantern_tin": {
+			"sprite": "res://assets/art/props/workshop/lantern.png",
+			"anchor": [
+				0.5,
+				3.0368
+			],
+			"scale": 0.5
+		},
+		"sawhorse": {
+			"sprite": "res://assets/art/props/workshop/sawhorse.png",
+			"anchor": [
+				0.5,
+				0.9619
+			],
+			"scale": 0.5
+		},
+		"plank_stack": {
+			"sprite": "res://assets/art/props/workshop/plank_stack.png",
+			"anchor": [
+				0.5,
+				0.9474
+			],
+			"scale": 0.5
+		},
+		"attic/wardrobe": {
+			"sprite": "res://assets/art/props/attic/wardrobe.png",
+			"anchor": [
+				0.5,
+				0.9876
 			],
 			"scale": 0.5
 		}
@@ -962,6 +1146,35 @@
 				"variant": "child"
 			}
 		]
+	},
+	"_bin_shake": "Sprint 003 (S3-E2): the trash bin rocks on its base and hops when something goes in, presentation only (BinShake, RoomStage); still with reduced motion. seconds: how long (at most 0.6); degrees: the largest tilt; hop_px: the largest lift at full scale; wobbles: rocks back and forth in that time.",
+	"bin_shake": {
+		"seconds": 0.5,
+		"degrees": 6.0,
+		"hop_px": 4.0,
+		"wobbles": 3.0
+	},
+	"_nest_burst": "Sprint 003 (S3-F1): the short show when a spider nest dirties a room, presentation only (NestBurst, RoomStage). seconds: how long it plays (at most 1.5); reduced_seconds: the brief fade with reduced motion; spiders: how many run out (6-8); scatter_m: how far they run (metres).",
+	"nest_burst": {
+		"seconds": 1.4,
+		"reduced_seconds": 0.6,
+		"spiders": 7,
+		"scatter_m": 1.6
+	},
+	"_sight_light": "Sprint 003 (S3-B3, user decision D3 2026-11-28): the monocle's sight light, presentation only. glow_factor: how much further than the detection range the soft glow reaches (the bright core ends exactly at the range); colour: the warm light; strength: opacity multiplier per room light level (dark, dim, bright), so the light reads by day and through the night colour grade; halo_m: the warm pool at the person's feet (radius in metres).",
+	"sight_light": {
+		"glow_factor": 1.1,
+		"colour": [
+			1.0,
+			0.86,
+			0.55
+		],
+		"strength": {
+			"dark": 1.5,
+			"dim": 1.25,
+			"bright": 1.35
+		},
+		"halo_m": 0.35
 	},
 	"surfaces": {
 		"_source": "Painted walls, floors and rugs (user review 2026-11-20; references in art/textures/, generated textures in art/concepts/textures_game/, game copies in assets/art/surfaces/). Per room: wall texture with its real tile size in metres (width, height), an optional wood-panel wainscot up to wainscot_m, the floor texture and its tile size; laid in the room camera's perspective (RoomSurfaces). rug: the rug texture; web: the corner cobweb (white on transparent). Sprint 001 (2026-11-25): basement (fieldstone, brick floor), attic (bare boards), back yard (garden brick wall, lawn), front yard (house front weatherboard, cobbles); generated with tools/art/kichat.py, concepts in art/concepts/textures_game/. Sprint 002 (P7, S2-08, 2026-11-27): back yard fence (back wall), fence with hedge (side walls; new side_wall key), seamless lawn; front yard picket fence with hydrangeas on the side walls; fence textures span the whole wall height (tile = wall height 2.9 m) so their sky band stays at the top. Generated with tools/art/kichat.py (art/prompts/sprint-002/yards.json).",
@@ -1155,16 +1368,25 @@
 				]
 			},
 			"attic": {
-				"wall": "res://assets/art/surfaces/wall_attic_boards.png",
+				"wall": "res://assets/art/surfaces/wall_attic_gable_boards.png",
 				"wall_tile_m": [
-					1.6,
-					1.6
+					4.9,
+					1.7
 				],
 				"floor": "res://assets/art/surfaces/floor_attic_boards.png",
 				"floor_tile_m": [
 					2.4,
 					2.4
-				]
+				],
+				"side_wall": "res://assets/art/surfaces/wall_attic_side_beams.png",
+				"side_wall_tile_m": [
+					2.9,
+					2.9
+				],
+				"backdrop": {
+					"image": "res://assets/art/surfaces/backdrop_attic_gable.png",
+					"height_m": 4.05
+				}
 			},
 			"back_yard": {
 				"wall": "res://assets/art/surfaces/wall_back_yard_fence.png",
@@ -1189,17 +1411,37 @@
 					2.0,
 					2.0
 				],
-				"floor": "res://assets/art/surfaces/floor_front_cobbles.png",
+				"floor": "res://assets/art/surfaces/floor_front_cobbles_leaves.png",
 				"floor_tile_m": [
-					2.0,
-					2.0
+					2.4,
+					1.6
 				],
-				"side_wall": "res://assets/art/surfaces/wall_front_yard_side_picket.png",
+				"side_wall": "res://assets/art/surfaces/wall_front_yard_side_iron_fence.png",
 				"side_wall_tile_m": [
 					2.9,
 					2.9
-				]
+				],
+				"backdrop": {
+					"image": "res://assets/art/surfaces/backdrop_front_yard_mansion.png",
+					"height_m": 4.0,
+					"lights": "res://assets/art/surfaces/backdrop_front_yard_mansion_lights.png"
+				},
+				"side_wall_open": true,
+				"side_wall_shadow_m": 0.5
 			}
+		},
+		"rugs": {
+			"grass_bed": "res://assets/art/surfaces/rug_grass_bed.png",
+			"hall_runner": "res://assets/art/surfaces/rug_hall_runner.png",
+			"corridor_runner": "res://assets/art/surfaces/rug_corridor_runner.png",
+			"bath_mat": "res://assets/art/surfaces/rug_bath_mat.png",
+			"children": "res://assets/art/surfaces/rug_children.png",
+			"parents": "res://assets/art/surfaces/rug_parents.png",
+			"library": "res://assets/art/surfaces/rug_library.png"
 		}
+	},
+	"night_lights": {
+		"swing_oak": "res://assets/art/props/front_yard/swing_oak_lights.png",
+		"lantern_hanging": "res://assets/art/props/attic/lantern_hanging_lights.png"
 	}
 }

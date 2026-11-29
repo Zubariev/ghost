@@ -1,0 +1,26 @@
+[
+ {
+  "out": "surfaces/rug_hall_runner.png",
+  "prompt": "A long hallway runner rug in deep oxblood red and faded gold, a simple border of small diamonds and a plain centre field, slightly worn. Seen straight from above, perfectly flat with no perspective, filling the whole image edge to edge, no border around it, no background, no text.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "surfaces/rug_corridor_runner.png",
+  "prompt": "A long narrow striped rag runner rug, woven stripes of moss green, mustard, dusty blue and cream, homemade and cosy. Seen straight from above, perfectly flat with no perspective, filling the whole image edge to edge, no border around it, no background, no text.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "surfaces/rug_bath_mat.png",
+  "prompt": "A soft cotton bath mat in pale sage green with a cream chenille fringe-less edge and a few tufted rows, plain and clean. Seen straight from above, perfectly flat with no perspective, filling the whole image edge to edge, no border around it, no background, no text.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "surfaces/rug_children.png",
+  "prompt": "A round-cornered children's rug in sky blue with a scattering of yellow stars and a small crescent moon, playful. Seen straight from above, perfectly flat with no perspective, filling the whole image edge to edge, no border around it, no background, no text.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "surfaces/rug_parents.png",
+  "prompt": "An oval braided rug in warm rose, cream and soft brown coils, old-fashioned bedroom rug. Seen straight from above, perfectly flat with no perspective, filling the whole image edge to edge, no border around it, no background, no text.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "surfaces/rug_library.png",
+  "prompt": "A scholarly rug in deep bottle green with a dark brown and gold geometric border, a little worn at the centre. Seen straight from above, perfectly flat with no perspective, filling the whole image edge to edge, no border around it, no background, no text.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ }
+]

@@ -1,0 +1,39 @@
+[
+ {
+  "out": "workshop/window_open_v2.png",
+  "prompt": "The same old wooden workshop window, painted the same way, but now with both casements swung wide open outward to the left and right on their hinges; every pane is intact (no cracks, no broken glass); through the open frame only plain white. Keep the frame, sill and size exactly as they are. Plain pure white background. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "src": "workshop/window_closed.png"
+ },
+ {
+  "out": "workshop/shelves_jars.png",
+  "prompt": "A rough wooden wall shelf unit, two shelves, holding glass jars of nails and screws, tins and a coil of rope. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "workshop/pegboard_tools.png",
+  "prompt": "A wooden pegboard tool wall hung with a saw, hammers, pliers, a hand drill and a coil of wire. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "workshop/stool.png",
+  "prompt": "A small worn wooden three-legged workshop stool. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "workshop/sacks.png",
+  "prompt": "Two lumpy burlap sacks leaning together, one tied with string. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "workshop/plank_stack.png",
+  "prompt": "A short stack of rough-sawn wooden planks lying flat, a few of different lengths. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "workshop/vice_stand.png",
+  "prompt": "An old iron bench vice bolted to a sturdy wooden post stand. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "workshop/lantern.png",
+  "prompt": "An old tin oil lantern with a wire handle and a glass chimney, unlit. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "workshop/sawhorse.png",
+  "prompt": "A wooden sawhorse with a board lying across it. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ }
+]

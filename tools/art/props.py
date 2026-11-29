@@ -29,11 +29,11 @@ T = {
  "grandparents_bedroom/floor_lamp": (L("rose"), 0.5, 1.6, 0, {"out": "lamps/floor_lamp_rose"}),
  "children_bedroom/floor_lamp": (L("stars"), 0.5, 1.5, 0, {"out": "lamps/floor_lamp_stars"}),
  "workshop/floor_lamp": ({"lit": "lamps/floor_lamp_work_lit.png", "out": "workshop/floor_lamp.png"}, 0.5, 1.6, 0, {"out": "lamps/floor_lamp_work"}),
- "living_room/window": (WIN("living_room"), 1.6, 2.1, 0.02, {}),
+ "living_room/window": (WIN("living_room"), 1.37, 1.8, 0.38, {}),   # sprint 003 (S3-A5): glass sill 0.8, head 2.18 (docs/art/environments/WINDOWS.md)
  "kitchen/window": (WIN("kitchen"), 1.3, 1.2, 0.85, {}),
  "dining_room/window": (WIN("dining_room"), 1.4, 2.1, 0.02, {}),
- "workshop/window": (WIN("workshop"), 1.0, 0.9, 1.0, {}),
- "parents_bedroom/window": (WIN("parents_bedroom"), 1.5, 2.1, 0.02, {}),
+ "workshop/window": ({"closed": "workshop/window_closed.png", "open": "workshop/window_open_v2.png"}, 1.25, 0.9, 1.0, {}),   # S3-A3: open state regenerated (#16; was a shattered pane), box widened for the swung casements; after a re-cut run tools/art/defringe.gd on both states, then tools/art/glass_masks.gd
+ "parents_bedroom/window": (WIN("parents_bedroom"), 1.14, 1.6, 0.61, {}),   # sprint 003 (S3-A5): glass sill 0.8, head 2.21
  "grandparents_bedroom/window": (WIN("grandparents_bedroom"), 1.1, 1.0, 0.95, {}),
  "children_bedroom/window": (WIN("children_bedroom"), 1.3, 1.4, 0.7, {}),
  "living_room/wall_clock": ({"": "living_room/wall_clock.png"}, 0.35, 0.85, 1.15, {}),
@@ -56,7 +56,7 @@ T = {
  "kitchen/stove": ({"working": "kitchen/stove_working.png", "broken": "kitchen/stove_broken.png"}, 0.9, 1.7, 0, {}),
  "kitchen/basket": ({"available": "kitchen/basket_available.png", "hidden": "kitchen/basket_hidden.png"}, 0.45, 0.5, 0, {}),
  "kitchen/counter": ({"": "kitchen/counter.png"}, 1.8, 1.15, 0, {}),
- "kitchen/kitchen_table": ({"": "kitchen/kitchen_table.png"}, 1.3, 0.9, 0, {}),
+ "kitchen/kitchen_table": ({"": "kitchen/kitchen_table_v2.png"}, 1.3, 0.9, 0, {}),
  "dining_room/dining_table": ({"none": "dining_room/dining_table_none.png", "ready": "dining_room/dining_table_ready.png"}, 2.0, 1.0, 0, {"white": True}),
  "chair": ({"": "dining_room/chair.png"}, 0.45, 1.05, 0, {"out": "dining_room/chair"}),
  "chair:side": ({"": "house/chair_side.png"}, 0.5, 1.05, 0, {"out": "chair_side"}),
@@ -100,9 +100,34 @@ T = {
  "garden_bed": ({"": "sprint002/yards/garden_bed.png"}, 1.8, 0.8, 0, {"out": "back_yard/garden_bed"}),
  "watering_can": ({"": "sprint002/yards/watering_can.png"}, 0.5, 0.4, 0, {"out": "back_yard/watering_can"}),
  "birdhouse": ({"": "sprint002/yards/birdhouse.png"}, 0.5, 2.0, 0, {"out": "back_yard/birdhouse"}),
- "swing_oak": ({"": "sprint002/yards/swing_oak.png"}, 3.5, 4.2, 0, {"out": "front_yard/swing_oak"}),
+ "swing_oak": ({"": "front_yard/swing_oak_lantern.png"}, 3.5, 4.2, 0, {"out": "front_yard/swing_oak"}),   # sprint 003 A1 (was sprint002/yards/swing_oak.png)
+ "fountain": ({"": "front_yard/fountain.png"}, 1.6, 1.6, 0, {"out": "front_yard/fountain"}),   # sprint 003 A1, decor
+ "bench": ({"": "front_yard/bench.png"}, 1.6, 1.0, 0, {"out": "front_yard/bench"}),   # sprint 003 A1, decor
+ "fence_post": ({"": "front_yard/fence_post.png"}, 0.42, 1.55, 0, {"out": "front_yard/fence_post"}),   # sprint 003 A1: standing posts of the open iron fence (cut from wall_side_iron_fence.png 304,288 110x500)
  "hydrangea": ({"": "sprint002/yards/hydrangea.png"}, 1.2, 1.1, 0, {"out": "front_yard/hydrangea"}),
  "mailbox": ({"": "sprint002/yards/mailbox.png"}, 0.5, 1.2, 0, {"out": "front_yard/mailbox"}),
+ "trash_bin": ({"": "front_yard/trash_bin.png"}, 0.6, 1.1, 0, {"out": "front_yard/trash_bin"}),   # sprint 003 A1: painted bin (prompt #32), replaces the code-drawn one
+# sprint 003 A2 attic (prompts #9-15, 2026-11-29; round window and birdcage prepared by tools/art/attic_prep.gd)
+ "attic/chest": ({"": "attic/trunk.png"}, 1.0, 0.68, 0, {"out": "attic/trunk_chest"}),
+ "trunk": ({"": "attic/trunk.png"}, 1.1, 0.75, 0, {"out": "attic/trunk"}),
+ "attic/crate": ({"": "attic/boxes_ball.png"}, 0.85, 0.6, 0, {"out": "attic/boxes_ball"}),
+ "covered_table": ({"": "attic/covered_table.png"}, 1.3, 0.95, 0, {"out": "attic/covered_table", "white": True}),
+ "birdcage": ({"": "attic/birdcage_clean.png"}, 0.42, 0.62, 0, {"out": "attic/birdcage"}),
+ "birdcage:table": ({"": "attic/birdcage_clean.png"}, 0.42, 0.62, 0.6, {"out": "attic/birdcage"}),   # standing on the covered table
+ "birdcage:chest": ({"": "attic/birdcage_clean.png"}, 0.42, 0.62, 0.48, {"out": "attic/birdcage"}),   # standing on the trunk (hide spot)
+ "lantern_hanging": ({"": "attic/lantern_hanging.png"}, 0.36, 0.95, 1.35, {"out": "attic/lantern_hanging"}),
+ "round_window": ({"": "attic/round_window_cut.png"}, 0.95, 0.95, 1.25, {"out": "attic/round_window"}),
+ "attic/rocking_horse": ({"": "attic/rocking_horse.png"}, 0.95, 0.9, 0, {"out": "attic/rocking_horse"}),
+ "attic/wardrobe": ({"": "parents_bedroom/wardrobe.png"}, 1.1, 2.1, 0, {"out": "attic/wardrobe"}),   # capture 2026-11-29: was the flat code-drawn box
+# sprint 003 A3 workshop decor (prompts #17-24; pegboard, shelf and plank stack repainted straight-on as #33-35 after the user review, washes cleared by tools/art/clear_wash.gd, 2026-11-29; stool and lantern shadows cleared by tools/art/workshop_prep.gd)
+ "wall_shelf": ({"": "workshop/shelves_jars_v2_clean.png"}, 0.75, 0.7, 1.05, {"out": "workshop/shelves_jars"}),
+ "tool_board": ({"": "workshop/pegboard_tools_v2_clean.png"}, 0.8, 0.75, 0.95, {"out": "workshop/pegboard_tools"}),
+ "stool": ({"": "workshop/stool_clean.png"}, 0.42, 0.45, 0, {"out": "workshop/stool"}),
+ "sacks": ({"": "workshop/sacks.png"}, 0.95, 0.6, 0, {"out": "workshop/sacks"}),
+ "vice_stand": ({"": "workshop/vice_stand.png"}, 0.6, 1.0, 0, {"out": "workshop/vice_stand"}),
+ "lantern_tin": ({"": "workshop/lantern_clean.png"}, 0.24, 0.4, 0.95, {"out": "workshop/lantern"}),   # standing on the workbench
+ "sawhorse": ({"": "workshop/sawhorse.png"}, 1.0, 0.65, 0, {"out": "workshop/sawhorse"}),
+ "plank_stack": ({"": "workshop/plank_stack_v2_clean.png"}, 1.3, 0.45, 0, {"out": "workshop/plank_stack"}),   # prompt #21
 }
 # Where the code draws on a painted prop, as fractions of its image (x right, y down).
 FRAC = {

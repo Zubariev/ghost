@@ -1,0 +1,38 @@
+[
+ {
+  "out": "attic/wall_back_rafters.png",
+  "prompt": "An attic gable wall of old dark timber boards with diagonal roof rafters and a crossbeam, dusty and cobwebbed, seen straight on. Seen straight from above, perfectly flat with no perspective, filling the whole image edge to edge, no border around it, no background, no text.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "attic/wall_side_beams.png",
+  "prompt": "Old sloping attic roof boards with heavy slanted timber beams, dusty, seen straight on. Seen straight from above, perfectly flat with no perspective, filling the whole image edge to edge, no border around it, no background, no text.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "attic/round_window.png",
+  "prompt": "A small round attic window with four panes in an old wooden frame, pale moonlit glass. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "attic/lantern_hanging.png",
+  "prompt": "An old iron lantern hanging from a short chain, glowing warm amber. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "attic/birdcage.png",
+  "prompt": "An empty old domed brass birdcage, a little tarnished. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "attic/covered_table.png",
+  "prompt": "A table covered by a pale dust sheet draped to the floor, its shape just showing through. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "attic/trunk.png",
+  "prompt": "An old domed travel trunk with leather straps and brass corners. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "attic/boxes_ball.png",
+  "prompt": "Two stacked cardboard boxes, the top one open with old papers sticking out and a faded red ball beside them. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ },
+ {
+  "out": "attic/rocking_horse.png",
+  "prompt": "An old wooden rocking horse with chipped paint and a worn mane. A single object, seen slightly from above and in front (three-quarter front view), centred, on a plain pure white background, no shadow on the ground, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette."
+ }
+]
