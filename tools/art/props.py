@@ -72,16 +72,20 @@ T = {
  "workshop/tool_rack": ({"": "workshop/tool_rack.png"}, 1.2, 1.2, 0, {}),
  "workshop/workbench": ({"": "workshop/workbench.png"}, 1.7, 0.95, 0, {}),
  "workshop/crate": ({"": "workshop/crate.png"}, 0.65, 0.55, 0, {}),
- "upper_corridor/stairs": ({"": "upper_corridor/stairs.png"}, 1.6, 1.1, 0, {}),
+ "basement/crate": ({"": "basement/crate.png"}, 0.66, 0.56, 0, {}),   # 2026-12-04: replaces the code-drawn box
+ "basement/stairs": ({"": "basement/stairs.png"}, 2.1, 2.9, 0, {}),   # 2026-12-04: side-on cellar flight, bottom step right; replaces the code-drawn steps
+ "upper_corridor/stairs": ({"": "upper_corridor/stairs_v2.png"}, 2.1, 1.1, 0, {}),   # 2026-12-04 (INSPECTION A): low balustrade round the stairwell, dark opening left; the image is 3.45:1 so the box's width wins (2.1 x 0.61 m)
  "upper_corridor/chest": ({"": "upper_corridor/chest.png"}, 0.95, 0.65, 0, {}),
- "parents_bedroom/double_bed": ({"": "parents_bedroom/double_bed.png"}, 1.7, 1.2, 0, {}),
+ "parents_bedroom/double_bed": ({"": "parents_bedroom/double_bed.png"}, 1.7, 1.2, 0,
+    {"next": ("parents_bedroom/double_bed_v2.png", 1.7, 2.4), "foot_on": (1.05, 0.2444, 4.5)}),
  "parents_bedroom/wardrobe": ({"": "parents_bedroom/wardrobe.png"}, 1.1, 2.1, 0, {}),
- "grandparents_bedroom/double_bed": ({"": "grandparents_bedroom/double_bed.png"}, 1.7, 1.25, 0, {}),
+ "grandparents_bedroom/double_bed": ({"": "grandparents_bedroom/double_bed.png"}, 1.7, 1.25, 0,
+    {"next": ("grandparents_bedroom/double_bed_v2.png", 1.7, 2.4), "foot_on": (1.05, 0.275, 4.0)}),
  "grandparents_bedroom/wardrobe": ({"": "grandparents_bedroom/wardrobe.png"}, 1.0, 2.1, 0, {}),
  "grandparents_bedroom/rocking_chair": ({"": "grandparents_bedroom/rocking_chair.png"}, 0.75, 1.1, 0, {}),
  "grandparents_bedroom/dresser": ({"": "grandparents_bedroom/dresser.png"}, 0.95, 1.65, 0, {}),
- "children_bedroom/bed": ({"": "children_bedroom/bed.png"}, 1.0, 0.9, 0, {}),
- "children_bedroom/bed:starry": ({"": "children_bedroom/bed_starry.png"}, 1.0, 0.9, 0, {}),
+ "children_bedroom/bed": ({"": "children_bedroom/bed_v2.png"}, 1.0, 2.2, 0, {"foot_on": (0.95, 0.2111, 4.5)}),   # 2026-12-04: seen from the foot end
+ "children_bedroom/bed:starry": ({"": "children_bedroom/bed_starry_v2_clean.png"}, 1.0, 2.2, 0, {"foot_on": (0.95, 0.2111, 4.5)}),   # floor shadow under the footboard whitened by tools/art/clear_wash.gd !261,1629,521,135
  "children_bedroom/computer_desk": ({"working": "children_bedroom/computer_desk_working.png", "broken": "children_bedroom/computer_desk_broken.png"}, 1.1, 1.25, 0, {}),
  "children_bedroom/toy_box": ({"": "children_bedroom/toy_box.png"}, 0.8, 0.5, 0, {}),
  "children_bedroom/easel": ({"": "children_bedroom/easel.png"}, 0.6, 1.4, 0, {}),
@@ -129,12 +133,42 @@ T = {
  "sawhorse": ({"": "workshop/sawhorse.png"}, 1.0, 0.65, 0, {"out": "workshop/sawhorse"}),
  "plank_stack": ({"": "workshop/plank_stack_v2_clean.png"}, 1.3, 0.45, 0, {"out": "workshop/plank_stack"}),   # prompt #21
 }
+# A prop whose replacement image is still being painted names it in "next": (source, width m,
+# height m). While that file is missing the current row is cut; once it is saved, re-running
+# `props.py cut <key>` cuts the new image instead (2026-12-04: the double beds seen from the foot end).
+def row(key):
+    srcs, rw, rh, lift, opt = T[key]
+    nxt = opt.get("next")
+    if nxt and os.path.exists(SRC + "/" + nxt[0]):
+        return {"": nxt[0]}, nxt[1], nxt[2], lift, dict(opt, ready=True)
+    return srcs, rw, rh, lift, opt
+
+
+# A bed painted from its foot end (2026-12-04, INSPECTION C) stands with its foot at the image's
+# bottom, but its floor point is the footprint's centre, half its length further back. "foot_on":
+# (footprint half depth m, floor point v, room depth m) moves the anchor up the image by how far
+# that half length rises on screen (RoomGeometry's pinhole camera), so the bed covers its footprint
+# instead of standing a metre into the back wall. Returns metres of image height at the floor point.
+FOCAL, CAM_H, FRONT = 1057.0, 9.04, 10.57
+def floor_rise(half, v, depth):
+    z = FRONT + (1.0 - v) * depth
+    return FOCAL * CAM_H * (1.0 / (z - half) - 1.0 / z) / (FOCAL / z)
+
+
 # Where the code draws on a painted prop, as fractions of its image (x right, y down).
 FRAC = {
  "floor_lamp": {"glow": [0.5, 0.15]}, "dining_room/floor_lamp": {"glow": [0.5, 0.1]}, "library/floor_lamp": {"glow": [0.5, 0.1]},
  "parents_bedroom/floor_lamp": {"glow": [0.5, 0.1]}, "kitchen/floor_lamp": {"glow": [0.5, 0.08]}, "upper_bathroom/floor_lamp": {"glow": [0.5, 0.08]},
  "grandparents_bedroom/floor_lamp": {"glow": [0.5, 0.1]}, "children_bedroom/floor_lamp": {"glow": [0.5, 0.12]}, "workshop/floor_lamp": {"glow": [0.5, 0.08]},
  "kitchen/stove": {"fire": [0.55, 0.78]}, "children_bedroom/computer_desk": {"screen": [0.38, 0.25]},
+ # beds seen from the foot end (2026-12-04): where a sleeper's head rests ("pillow") and the middle of the
+ # bump under the quilt ("quilt"); FamilyArt draws the sleeper there instead of its old fixed offsets
+ "children_bedroom/bed": {"pillow": [0.5, 0.234], "quilt": [0.5, 0.447]},
+ "children_bedroom/bed:starry": {"pillow": [0.51, 0.307], "quilt": [0.51, 0.463]},
+ # double beds: one pair per side ("_l" left sleeper, "_r" right), wherever RoomLayout.bed_spot puts the sleeper
+ "parents_bedroom/double_bed": {"pillow_l": [0.368, 0.297], "pillow_r": [0.637, 0.297], "quilt_l": [0.368, 0.498], "quilt_r": [0.637, 0.498]},
+ # not painted yet: guesses from the parents' bed (same prompt layout); check them on the new image
+ "grandparents_bedroom/double_bed": {"pillow_l": [0.37, 0.3], "pillow_r": [0.63, 0.3], "quilt_l": [0.37, 0.5], "quilt_r": [0.63, 0.5]},
 }
 
 
@@ -145,7 +179,7 @@ def base_of(key):
 
 
 def out_paths(key):
-    srcs = T[key][0]
+    srcs = row(key)[0]
     return {s: f"res://assets/art/props/{base_of(key)}{'_' + s if s else ''}.png" for s in srcs}
 
 
@@ -166,7 +200,7 @@ def cut_one(src, out, scale=1.0, box=None, white=False):
 
 
 def cut(key):
-    srcs, rw, rh, lift, opt = T[key]
+    srcs, rw, rh, lift, opt = row(key)
     white = opt.get("white", False)
     paths = {s: SRC + "/" + p for s, p in srcs.items()}
     probe = os.path.join(os.environ.get("TMPDIR", "/tmp"), "props_probe.png")
@@ -183,18 +217,20 @@ def cut(key):
 
 
 def entry(key):
-    srcs, rw, rh, lift, opt = T[key]
+    srcs, rw, rh, lift, opt = row(key)
     paths = out_paths(key)
     first = paths[next(iter(srcs))]
     w, h = png_size(first.replace("res://", ROOT + "/"))
-    e = {"sprite": paths.get("", first), "anchor": [0.5, round((h - 4 + lift * PX_M) / h, 4)], "scale": 0.5}
+    foot = opt.get("foot_on") if (opt.get("ready") or "next" not in opt) else None   # old diagonal art keeps the bottom anchor
+    rise = floor_rise(*foot) if foot else 0.0
+    e = {"sprite": paths.get("", first), "anchor": [0.5, round((h - 4 + lift * PX_M - rise * PX_M) / h, 4)], "scale": 0.5}
     if "" not in paths:
         e["states"] = paths
     if key.split("/")[-1].split(":")[0] == "window":
         e["glass"] = {s: p.replace(".png", "_glass.png") for s, p in paths.items()}
     ax, ay = e["anchor"]
     at = lambda f: [round((f[0] - ax) * w * 0.5, 1), round((f[1] - ay) * h * 0.5, 1)]
-    frac = FRAC.get(key, {})
+    frac = FRAC.get(key, {}) if (opt.get("ready") or "next" not in opt) else {}
     if "glow" in frac:   # the code glow is drawn at (0, -128) × scale: scale it so it lands on the shade
         g = at(frac["glow"])
         e["effects"] = {"offset": [g[0], 0], "scale": round(-g[1] / 128.0, 3)}

@@ -15,6 +15,8 @@
 ##            mirrored for left; by the seat's direction, not a glance)
 ##   sit:     pose "sit" at the computer or eating, the seat facing away (a desk, the near side of the
 ##            table) → "sit_back" (resting in an armchair faces the chair but keeps the front pose)
+##   sit:     pose "sit" eating, the seat facing the camera, the rig has an "eat" clip (father) → "eat"
+##            (a frame-animated painted pose, 2026-12-01; rigs without it fall through to "sit")
 ##   sit:     pose "sit" in an activity with its own clip (dolls, draw, read) → that clip
 ##   tricycle: pose "tricycle"                   → "tricycle", flip = riding left (the rig un-mirrors faces_left art)
 ##   sit:     pose "sit" otherwise                → "sit" (painted seated view, facing the camera)
@@ -89,6 +91,8 @@ func choose(state: Dictionary) -> Array:
 		var seat: String = ("left" if sm.x < 0.0 else "right") if sm.length() > 0.0001 and absf(sm.normalized().x) >= TABLE_END else ""
 		if seat == "left" or seat == "right":
 			return ["sit_side", seat == "left"]
+	if pose == "sit" and activity == "eat" and rig.has_clip("eat"):
+		return ["eat", false]   # facing the camera across the table (frame-animated painting, 2026-12-01)
 	if pose == "sit" and activity != "eat" and rig.has_clip(activity):
 		# a seated activity with its own painted pose (dolls, drawing, reading); a side-on painting
 		# faces the way the seat does (2026-11-20: she painted turned away from the easel)
@@ -154,6 +158,15 @@ func current_pose() -> Dictionary:
 	return pose
 
 
+## The painted frame of the current clip (0 for clips without frames; 2026-12-01). A change of clip
+## restarts the clip time, so a frame clip begins at the first frame of its sequence; during a
+## blend or turn the target clip's frame is shown.
+func current_frame() -> int:
+	if clip.is_empty():
+		return 0
+	return rig.clip_frame(clip, _walk_phase * rig.clip_length(clip) if clip.begins_with("walk") else _time)
+
+
 ## How wide the figure is drawn (narrower through a turn between views).
 func squeeze() -> float:
 	if _turn_left <= 0.0:
@@ -162,7 +175,7 @@ func squeeze() -> float:
 
 
 func draw(canvas: CanvasItem, foot: Vector2, s: float, tint: Color = Color.WHITE) -> void:
-	rig.draw(canvas, view, current_pose(), foot, s, flip, squeeze(), tint)
+	rig.draw(canvas, view, current_pose(), foot, s, flip, squeeze(), tint, current_frame())
 
 
 ## Screen point of the head (floats, breath).

@@ -425,6 +425,115 @@
 			},
 			"px_per_m": 266.0,
 			"faces_left": false
+		},
+		"eat": {
+			"foot": [
+				204.8,
+				389.6
+			],
+			"parts": {
+				"body": {
+					"texture": "res://assets/art/characters/father/eat_body.png",
+					"origin": [
+						128.0,
+						21.2
+					],
+					"pivot": [
+						204.8,
+						240.0
+					],
+					"parent": "",
+					"z": 0,
+					"frames": [
+						{
+							"texture": "res://assets/art/characters/father/eat_body_f00.png",
+							"origin": [
+								128.0,
+								21.2
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/eat_body_f01.png",
+							"origin": [
+								127.2,
+								21.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/eat_body_f02.png",
+							"origin": [
+								120.0,
+								21.2
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/eat_body_f03.png",
+							"origin": [
+								116.4,
+								22.0
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/eat_body_f04.png",
+							"origin": [
+								122.0,
+								22.0
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/eat_body_f05.png",
+							"origin": [
+								118.8,
+								22.0
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/eat_body_f06.png",
+							"origin": [
+								120.0,
+								26.4
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/eat_body_f07.png",
+							"origin": [
+								121.2,
+								27.2
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/eat_body_f08.png",
+							"origin": [
+								118.8,
+								28.4
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/eat_body_f09.png",
+							"origin": [
+								123.6,
+								27.2
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/eat_body_f10.png",
+							"origin": [
+								127.2,
+								25.2
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/eat_body_f11.png",
+							"origin": [
+								131.2,
+								23.2
+							]
+						}
+					]
+				}
+			},
+			"px_per_m": 266.0,
+			"faces_left": false
 		}
 	},
 	"clips": {
@@ -2138,6 +2247,33 @@
 					]
 				]
 			}
+		},
+		"eat": {
+			"view": "eat",
+			"length": 3.0,
+			"loop": true,
+			"fps": 6,
+			"frames": [
+				0,
+				0,
+				1,
+				2,
+				3,
+				4,
+				4,
+				4,
+				5,
+				5,
+				5,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11
+			],
+			"tracks": {}
 		}
 	},
 	"states": {}

@@ -6,7 +6,9 @@
 ## them. Keyboard: arrows move, Enter / Space activate; the mouse moves the focus too.
 ##
 ## [br]- New Game: the existing briefing screen (`title_screen.tscn`: premise, family, controls),
-##   then the game, as before. Saves are a list, so a new game overwrites nothing.
+##   then the game; with "show the controls help at the start" off in Settings the briefing is
+##   skipped and the game starts at once (user, 2026-12-01). Saves are a list, so a new game
+##   overwrites nothing.
 ## [br]- Load Game: the saves ([SaveStore]), newest first, the autosave marked; Load starts the
 ##   game from one (skipping the briefing), Delete asks first. Empty state when there are none.
 ## [br]- Settings: [SettingsPanel] (shared with the pause menu).
@@ -126,7 +128,13 @@ func _build_buttons() -> void:
 # --- Entries -------------------------------------------------------------------------
 
 func _new_game(_from: Button) -> void:
-	get_tree().change_scene_to_file(BRIEFING_SCENE)
+	get_tree().change_scene_to_file(new_game_scene(GameSettings.load_saved()))
+
+
+## The scene New Game opens: the briefing (rules and controls), or straight into the game when
+## the player turned the start-of-game help off (2026-12-01: the briefing showed even then).
+static func new_game_scene(settings: GameSettings) -> String:
+	return BRIEFING_SCENE if settings.show_help_at_start else GAME_SCENE
 
 
 func _open_load(from: Button) -> void:

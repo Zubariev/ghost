@@ -1,0 +1,7 @@
+{"sheet":"/tmp/claude-1000/-home-ther0-Projects-my-ghost-game/4f4afadd-0daf-4739-8c26-30a0f8f3a359/scratchpad/readB.png","cols":5,"rows":2,"mode":"alpha","band":[40,440,230,60],"search":20,"name":"readB","debug_dir":"/tmp/claude-1000/-home-ther0-Projects-my-ghost-game/4f4afadd-0daf-4739-8c26-30a0f8f3a359/scratchpad/reg",
+ "ink_v":0.22,"ink_px":2,"min_piece":60,
+ "erase":[
+  {"poly":[[120,322],[202,322],[202,372],[120,372]],"keep":[[0,60,0.74,1,0,1]]},
+  {"poly":[[20,300],[57,300],[57,377],[66,377],[80,437],[85,458],[86,462],[60,462],[60,380],[20,380]],"keep":[[0,60,0.74,1,0,1]]},
+  {"poly":[[245,300],[285,300],[285,462],[236,462],[240,440],[256,380],[262,340]],"keep":[[0,60,0.74,1,0,1]]}
+ ]}

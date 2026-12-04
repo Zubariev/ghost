@@ -87,3 +87,10 @@ func test_the_load_screen_lists_saves_and_delete_asks_then_removes() -> void:
 	assert_bool(asked).is_true()
 	assert_bool(FileAccess.file_exists(path)).is_false()
 	assert_bool(store.has_any()).is_false()
+
+
+func test_new_game_skips_the_briefing_when_the_start_help_is_turned_off() -> void:
+	var settings := GameSettings.defaults()
+	assert_str(MainMenu.new_game_scene(settings)).is_equal(MainMenu.BRIEFING_SCENE)
+	settings.show_help_at_start = false
+	assert_str(MainMenu.new_game_scene(settings)).is_equal(MainMenu.GAME_SCENE)

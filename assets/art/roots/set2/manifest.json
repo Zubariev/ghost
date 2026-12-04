@@ -1,0 +1,361 @@
+{
+	"branch_scale": 0.5,
+	"branches": [
+		{
+			"end": [
+				353,
+				33.5
+			],
+			"file": "branch_01.png",
+			"size": [
+				353,
+				70
+			],
+			"start": [
+				0,
+				43.8
+			],
+			"stem": 11.0
+		},
+		{
+			"end": [
+				245,
+				57.8
+			],
+			"file": "branch_02.png",
+			"size": [
+				245,
+				127
+			],
+			"start": [
+				0,
+				83.4
+			],
+			"stem": 16.0
+		},
+		{
+			"end": [
+				207,
+				57.5
+			],
+			"file": "branch_03.png",
+			"size": [
+				207,
+				71
+			],
+			"start": [
+				0,
+				49.1
+			],
+			"stem": 8.0
+		},
+		{
+			"end": [
+				245,
+				44.0
+			],
+			"file": "branch_04.png",
+			"size": [
+				245,
+				100
+			],
+			"start": [
+				0,
+				29.9
+			],
+			"stem": 12.0
+		},
+		{
+			"end": [
+				190,
+				75.0
+			],
+			"file": "branch_05.png",
+			"size": [
+				190,
+				123
+			],
+			"start": [
+				0,
+				98.2
+			],
+			"stem": 12.0
+		},
+		{
+			"end": [
+				232,
+				53.5
+			],
+			"file": "branch_06.png",
+			"size": [
+				232,
+				165
+			],
+			"start": [
+				0,
+				114.9
+			],
+			"stem": 14.0
+		},
+		{
+			"end": [
+				194,
+				80.1
+			],
+			"file": "branch_07.png",
+			"size": [
+				194,
+				124
+			],
+			"start": [
+				0,
+				56.9
+			],
+			"stem": 15.0
+		},
+		{
+			"end": [
+				249,
+				43.1
+			],
+			"file": "branch_08.png",
+			"size": [
+				249,
+				73
+			],
+			"start": [
+				0,
+				42.0
+			],
+			"stem": 9.0
+		},
+		{
+			"end": [
+				285,
+				88.5
+			],
+			"file": "branch_09.png",
+			"size": [
+				285,
+				106
+			],
+			"start": [
+				0,
+				68.2
+			],
+			"stem": 10.0
+		},
+		{
+			"end": [
+				202,
+				27.9
+			],
+			"file": "branch_10.png",
+			"size": [
+				202,
+				114
+			],
+			"start": [
+				0,
+				69.3
+			],
+			"stem": 13.0
+		},
+		{
+			"end": [
+				317,
+				79.3
+			],
+			"file": "branch_11.png",
+			"size": [
+				317,
+				113
+			],
+			"start": [
+				0,
+				77.2
+			],
+			"stem": 11.0
+		},
+		{
+			"end": [
+				179,
+				48.0
+			],
+			"file": "branch_12.png",
+			"size": [
+				179,
+				146
+			],
+			"start": [
+				0,
+				73.6
+			],
+			"stem": 15.0
+		},
+		{
+			"end": [
+				219,
+				113.4
+			],
+			"file": "branch_13.png",
+			"size": [
+				219,
+				132
+			],
+			"start": [
+				0,
+				97.2
+			],
+			"stem": 19.0
+		}
+	],
+	"knot_scale": 0.75,
+	"knots": {
+		"amber_large": {
+			"file": "knot_amber_large.png",
+			"glow": "f6c17c",
+			"size": [
+				89,
+				89
+			]
+		},
+		"amber_medium": {
+			"file": "knot_amber_medium.png",
+			"glow": "f7c480",
+			"size": [
+				74,
+				74
+			]
+		},
+		"amber_small": {
+			"file": "knot_amber_small.png",
+			"glow": "f0b872",
+			"size": [
+				53,
+				54
+			]
+		},
+		"brown_large": {
+			"file": "knot_brown_large.png",
+			"glow": "a68c73",
+			"size": [
+				89,
+				89
+			]
+		},
+		"brown_medium": {
+			"file": "knot_brown_medium.png",
+			"glow": "aa9077",
+			"size": [
+				72,
+				72
+			]
+		},
+		"brown_small": {
+			"file": "knot_brown_small.png",
+			"glow": "ac9178",
+			"size": [
+				56,
+				56
+			]
+		},
+		"green_large": {
+			"file": "knot_green_large.png",
+			"glow": "8fac8e",
+			"size": [
+				87,
+				87
+			]
+		},
+		"green_medium": {
+			"file": "knot_green_medium.png",
+			"glow": "98b591",
+			"size": [
+				69,
+				69
+			]
+		},
+		"green_small": {
+			"file": "knot_green_small.png",
+			"glow": "99b491",
+			"size": [
+				51,
+				50
+			]
+		},
+		"mint_large": {
+			"file": "knot_mint_large.png",
+			"glow": "99c0ad",
+			"size": [
+				90,
+				89
+			]
+		},
+		"mint_medium": {
+			"file": "knot_mint_medium.png",
+			"glow": "99c1ad",
+			"size": [
+				70,
+				69
+			]
+		},
+		"mint_small": {
+			"file": "knot_mint_small.png",
+			"glow": "96bda9",
+			"size": [
+				50,
+				50
+			]
+		},
+		"pink_large": {
+			"file": "knot_pink_large.png",
+			"glow": "e7a5c5",
+			"size": [
+				88,
+				88
+			]
+		},
+		"pink_medium": {
+			"file": "knot_pink_medium.png",
+			"glow": "e8a8c6",
+			"size": [
+				74,
+				75
+			]
+		},
+		"pink_small": {
+			"file": "knot_pink_small.png",
+			"glow": "e2a0bf",
+			"size": [
+				51,
+				52
+			]
+		},
+		"violet_large": {
+			"file": "knot_violet_large.png",
+			"glow": "947695",
+			"size": [
+				89,
+				88
+			]
+		},
+		"violet_medium": {
+			"file": "knot_violet_medium.png",
+			"glow": "92778f",
+			"size": [
+				71,
+				71
+			]
+		},
+		"violet_small": {
+			"file": "knot_violet_small.png",
+			"glow": "90768d",
+			"size": [
+				55,
+				55
+			]
+		}
+	},
+	"source": "Набір гілок і вузлів дерева навичок.png"
+}

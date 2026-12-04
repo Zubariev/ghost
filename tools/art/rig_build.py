@@ -9,6 +9,9 @@ right), its pivot in canvas px, parent and draw order. Cuts every part (tools/sp
 for the background, tools/art/cut_part.gd for the part), scales it by "scale", and writes
 assets/art/characters/<id>/rig.json for the game (CharacterRig): parts with their texture,
 origin and pivot in the scaled canvas, the foot point, the art's px per metre, and the clips.
+Painted-pose frames (2026-12-01): a part with "frames": ["frames/read_00.png", ...] gets every frame
+cut like "src" and written as <view>_<part>_fNN.png; rig.json then has the part's "texture"/"origin"
+(frame 0) plus "frames": [{"texture", "origin"}, ...]. Clip "fps"/"frames" pass through untouched.
 Optional spec keys (ghost, 2026-11-21): "bg_min" — how light the flat background is at least (the
 ghost is painted on mid-grey: 0.6); "look" — visual settings passed through to rig.json untouched
 (opacity, tint, glow, hover)."""
@@ -21,6 +24,31 @@ TMP = os.environ.get("TMPDIR", "/tmp")
 def run(args):
     r = subprocess.run([GODOT, "--headless", "--path", ROOT, "-s"] + args, capture_output=True, text=True)
     return r.stdout + r.stderr
+
+
+def cut_canvas(canvases, spec, src_dir, cid, src):
+    """The cutout canvas (white background cleared) of source image `src`, cached in `canvases`."""
+    if src not in canvases:
+        path = f"{src_dir}/{src}"
+        if not os.path.isfile(path):
+            raise SystemExit(f"rig_build: missing source image {path}")
+        canvas = f"{TMP}/{cid}_{src.replace('.png', '').replace('/', '_')}_canvas.png"
+        # "white_parts": keep enclosed near-white areas (white trainers) instead of clearing them as holes
+        islands = "0" if spec.get("white_parts", False) else "1"
+        out = run(["res://tools/sprite_cutout.gd", "--", path, canvas, "0", "1", str(spec.get("bg_min", 0.86)), "0,0,1024,1024", islands])
+        if "wrote" not in out:
+            raise RuntimeError(out)
+        canvases[src] = canvas
+    return canvases[src]
+
+
+def cut(canvas, png, k, mode):
+    """Cuts one part out of `canvas` into `png`; returns (origin x, origin y, width, height)."""
+    out = run(["res://tools/art/cut_part.gd", "--", canvas, png, str(k), "4"] + mode)
+    m = re.search(r"origin ([-0-9.]+) ([-0-9.]+) size (\d+) (\d+)", out)
+    if not m:
+        raise RuntimeError(out)
+    return float(m[1]), float(m[2]), int(m[3]), int(m[4])
 
 
 def main(cid):
@@ -41,31 +69,30 @@ def main(cid):
         parts = {}
         for name, p in vdef["parts"].items():
             src = p["src"]
-            if src not in canvases:
-                canvas = f"{TMP}/{cid}_{src.replace('.png', '')}_canvas.png"
-                # "white_parts": keep enclosed near-white areas (white trainers) instead of clearing them as holes
-                islands = "0" if spec.get("white_parts", False) else "1"
-                out = run(["res://tools/sprite_cutout.gd", "--", f"{src_dir}/{src}", canvas, "0", "1", str(spec.get("bg_min", 0.86)), "0,0,1024,1024", islands])
-                if "wrote" not in out:
-                    raise RuntimeError(out)
-                canvases[src] = canvas
-            png = f"{out_dir}/{view}_{name}.png"
             mode = ["poly", ";".join(f"{x},{y}" for x, y in p["poly"])] if "poly" in p else ["comp", p.get("comp", "all")]
-            out = run(["res://tools/art/cut_part.gd", "--", canvases[src], png, str(k), "4"] + mode)
-            m = re.search(r"origin ([-0-9.]+) ([-0-9.]+) size (\d+) (\d+)", out)
-            if not m:
-                raise RuntimeError(out)
-            ox, oy, w, h = float(m[1]), float(m[2]), int(m[3]), int(m[4])
+            png = f"{out_dir}/{view}_{name}.png"
+            ox, oy, w, h = cut(cut_canvas(canvases, spec, src_dir, cid, src), png, k, mode)
+            frame_pngs = []   # painted-pose frames (2026-12-01): every frame cut like "src"
+            frames = []
+            for i, fsrc in enumerate(p.get("frames", [])):
+                fpng = f"{out_dir}/{view}_{name}_f{i:02d}.png"
+                fx, fy, fw, fh = cut(cut_canvas(canvases, spec, src_dir, cid, fsrc), fpng, k, mode)
+                frame_pngs.append(fpng)
+                frames.append({"texture": f"res://assets/art/characters/{cid}/{view}_{name}_f{i:02d}.png", "origin": [round(fx, 2), round(fy, 2)]})
             if "wash" in vdef:   # a view generated greyer than the canonical front (the ghost, 2026-11-21)
                 w = vdef["wash"]
-                run(["res://tools/art/wash.gd", "--", png, png, ",".join(str(v) for v in w[:3]), str(w[3])])
+                for target in [png] + frame_pngs:
+                    run(["res://tools/art/wash.gd", "--", target, target, ",".join(str(v) for v in w[:3]), str(w[3])])
             if "grey_to" in p:   # a colour that drifted in a generated pose (e.g. grey tights)
-                run(["res://tools/art/grey_to.gd", "--", png, png, ",".join(str(v) for v in p["grey_to"])])
+                for target in [png] + frame_pngs:
+                    run(["res://tools/art/grey_to.gd", "--", target, target, ",".join(str(v) for v in p["grey_to"])])
             pivot = p.get("pivot")
             if pivot is None:   # "top": the middle of the part's top, a little down (a shoulder, a hip)
                 pivot = [ox / k + w / k / 2, oy / k + h / k * float(p.get("pivot_down", 0.06))]
             parts[name] = {"texture": f"res://assets/art/characters/{cid}/{view}_{name}.png", "origin": [round(ox, 2), round(oy, 2)],
                            "pivot": [round(pivot[0] * k, 2), round(pivot[1] * k, 2)], "parent": p.get("parent", ""), "z": p.get("z", 0)}
+            if frames:
+                parts[name]["frames"] = frames
             print(view, name, "origin", ox, oy, "size", w, h, flush=True)
         rig["views"][view] = {"foot": [vdef["foot"][0] * k, vdef["foot"][1] * k], "parts": parts,
                               "px_per_m": float(vdef.get("px_per_m", spec["px_per_m"])) * k,

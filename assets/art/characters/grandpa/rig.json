@@ -366,15 +366,87 @@
 				"body": {
 					"texture": "res://assets/art/characters/grandpa/read_body.png",
 					"origin": [
-						112.8,
-						16.8
+						109.2,
+						18.0
 					],
 					"pivot": [
 						204.8,
 						240.0
 					],
 					"parent": "",
-					"z": 0
+					"z": 0,
+					"frames": [
+						{
+							"texture": "res://assets/art/characters/grandpa/read_body_f00.png",
+							"origin": [
+								109.2,
+								18.0
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/read_body_f01.png",
+							"origin": [
+								104.8,
+								18.0
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/read_body_f02.png",
+							"origin": [
+								104.8,
+								18.0
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/read_body_f03.png",
+							"origin": [
+								107.2,
+								17.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/read_body_f04.png",
+							"origin": [
+								109.2,
+								18.8
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/read_body_f05.png",
+							"origin": [
+								109.2,
+								25.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/read_body_f06.png",
+							"origin": [
+								111.2,
+								24.4
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/read_body_f07.png",
+							"origin": [
+								109.2,
+								24.4
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/read_body_f08.png",
+							"origin": [
+								109.2,
+								22.4
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/read_body_f09.png",
+							"origin": [
+								109.6,
+								23.6
+							]
+						}
+					]
 				}
 			},
 			"px_per_m": 366.8,
@@ -389,15 +461,73 @@
 				"body": {
 					"texture": "res://assets/art/characters/grandpa/sit_side_body.png",
 					"origin": [
-						90.4,
-						16.8
+						85.2,
+						17.6
 					],
 					"pivot": [
 						192.0,
 						240.0
 					],
 					"parent": "",
-					"z": 0
+					"z": 0,
+					"frames": [
+						{
+							"texture": "res://assets/art/characters/grandpa/sit_side_body_f00.png",
+							"origin": [
+								85.2,
+								17.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/sit_side_body_f01.png",
+							"origin": [
+								85.6,
+								17.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/sit_side_body_f02.png",
+							"origin": [
+								87.2,
+								17.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/sit_side_body_f03.png",
+							"origin": [
+								86.8,
+								17.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/sit_side_body_f04.png",
+							"origin": [
+								86.0,
+								18.8
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/sit_side_body_f05.png",
+							"origin": [
+								86.4,
+								22.4
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/sit_side_body_f06.png",
+							"origin": [
+								86.8,
+								22.4
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandpa/sit_side_body_f07.png",
+							"origin": [
+								86.8,
+								18.0
+							]
+						}
+					]
 				}
 			},
 			"px_per_m": 367.6,
@@ -1918,98 +2048,84 @@
 		},
 		"sit_side": {
 			"view": "sit_side",
-			"length": 3.0,
+			"length": 2.8333,
 			"loop": true,
-			"tracks": {
-				"body": [
-					[
-						0,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						0.7,
-						2.5,
-						0,
-						1,
-						1.005
-					],
-					[
-						1.3,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						2.2,
-						1,
-						0,
-						0.5,
-						1.008
-					],
-					[
-						3,
-						0,
-						0,
-						0,
-						1
-					]
-				]
-			}
+			"fps": 6,
+			"frames": [
+				5,
+				6,
+				7,
+				7,
+				0,
+				1,
+				2,
+				3,
+				3,
+				3,
+				3,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4
+			],
+			"tracks": {}
 		},
 		"read": {
 			"view": "read",
-			"length": 5.0,
+			"length": 7.6667,
 			"loop": true,
-			"tracks": {
-				"body": [
-					[
-						0,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						1.6,
-						0.8,
-						0,
-						-0.6,
-						1.01
-					],
-					[
-						2.4,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						3.2,
-						-0.6,
-						0,
-						0.6,
-						1
-					],
-					[
-						4.2,
-						0.4,
-						0,
-						-0.4,
-						1.008
-					],
-					[
-						5,
-						0,
-						0,
-						0,
-						1
-					]
-				]
-			}
+			"fps": 6,
+			"frames": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				1,
+				2,
+				3,
+				4,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				5,
+				6,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				7,
+				8,
+				8,
+				8,
+				8,
+				8,
+				8,
+				9,
+				0,
+				0,
+				0
+			],
+			"tracks": {}
 		}
 	},
 	"states": {}

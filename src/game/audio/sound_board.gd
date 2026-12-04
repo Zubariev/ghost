@@ -7,8 +7,11 @@
 ## no sound from other rooms, so nothing is told by sound alone). [AudioEvents] decides what;
 ## this node only plays. Loops pause while the game is paused.
 ## [codeblock]
-## var board := SoundBoard.attach(self, sim, navigator, motion, loot, hud, craft_screen)
+## var board := SoundBoard.attach(self, sim, navigator, motion, loot, hud, craft_screen, stealth)
 ## [/codeblock]
+## Added 2026-12-01: a family member catching the ghost screams (their voice, then the caught
+## sound), the ghost returning to its body sounds over the music, and a lost game ends with its
+## own music. An event's `delay_seconds` and `cooldown_seconds` (see [AudioEvents]) are honoured.
 class_name SoundBoard
 extends Node
 
@@ -33,11 +36,12 @@ var _periodic: Dictionary = {}   # event id -> seconds until it sounds again
 var _log: bool = OS.get_cmdline_user_args().has("--audio-log")
 var _poll: float = 0.0
 var _ended: bool = false
+var _last_ms: Dictionary = {}   # event id -> Time.get_ticks_msec() of its last request
 
 
 ## A sound board under [param parent], listening to the game's signals; music starts at once.
 static func attach(parent: Node, sim: HouseSim, navigator: GhostNavigator, motion: FamilyMotion,
-		loot: GhostLoot, hud: GameHud, craft_screen: CraftingScreen) -> SoundBoard:
+		loot: GhostLoot, hud: GameHud, craft_screen: CraftingScreen, stealth: StealthSystem) -> SoundBoard:
 	var board := SoundBoard.new()
 	board.name = "SoundBoard"
 	board.events = AudioEvents.new(JsonData.read(AudioEvents.DATA_PATH))
@@ -52,6 +56,9 @@ static func attach(parent: Node, sim: HouseSim, navigator: GhostNavigator, motio
 	hud.note_shown.connect(board.play.bind("ui_note_open"))
 	hud.outcome_shown.connect(board._on_outcome)
 	craft_screen.crafted.connect(board._on_crafted)
+	stealth.noticed.connect(board._on_noticed)
+	stealth.contact.connect(board._on_contact)
+	stealth.ghost_returned.connect(board.play.bind("sfx_ghost_returned"))
 	board._look()
 	return board
 
@@ -70,10 +77,36 @@ static func menu_music(parent: Node) -> SoundBoard:
 	return board
 
 
-## Plays the one-shot [param id] (nothing when it has no file).
+## Plays the one-shot [param id] (nothing when it has no file, is on cooldown, or the game has
+## ended). An event with a `delay_seconds` starts that long after the request.
 func play(id: String) -> void:
-	if not events.has(id) or _ended:
+	if _ended:
 		return
+	_request(id)
+
+
+# Checks [param id] (known, off cooldown) and starts it now or after its delay. The "ended" check
+# is made by the caller at request time, so a sound requested before the end still plays.
+func _request(id: String) -> void:
+	if id.is_empty() or not events.has(id):
+		return
+	var now: int = Time.get_ticks_msec()
+	var cooldown: float = events.cooldown_seconds(id)
+	if cooldown > 0.0 and _last_ms.has(id) and float(now - int(_last_ms[id])) < cooldown * 1000.0:
+		return
+	_last_ms[id] = now
+	var delay: float = events.delay_seconds(id)
+	if delay <= 0.0:
+		_start(id)
+		return
+	_say("queued %s (+%.2fs)" % [id, delay])
+	var wait := create_tween()   # bound to the board: dies with it
+	wait.tween_interval(delay)
+	wait.tween_callback(_start.bind(id))
+
+
+# Builds and starts the player for [param id].
+func _start(id: String) -> void:
 	_say("play " + id)
 	var e: Dictionary = events.event(id)
 	var player := _player(events, id)
@@ -82,7 +115,7 @@ func play(id: String) -> void:
 	player.pitch_scale = pitch * (1.0 + randf_range(-spread, spread))
 	add_child(player)
 	player.finished.connect(player.queue_free)
-	player.play()
+	player.play(events.start_seconds(id))
 	if e.has("max_seconds"):
 		var cut := create_tween()
 		cut.tween_interval(float(e["max_seconds"]))
@@ -263,11 +296,27 @@ func _on_crafted(upgrade: bool) -> void:
 	play("ui_craft_upgrade" if upgrade else "ui_craft")
 
 
-# The end summary: the music and every loop fade out; nothing more plays.
-func _on_outcome(_won: bool) -> void:
+# A family member noticed the ghost: they gasp in their own voice the moment their "?" appears
+# (user, 2026-12-01: the gasp on the catch came too late). No room check: the ghost is seen only in
+# the person's own room, the room on screen.
+func _on_noticed(npc_id: String) -> void:
+	_request(events.voice_for(npc_id))
+
+
+# A family member caught the ghost: the caught sound. No room check on purpose: contact always
+# happens in the ghost's room, which is the room on screen, and it fires before the respawn moves
+# the ghost; testing the motion room could wrongly silence a catch in a doorway.
+func _on_contact(_npc_id: String, _how: String) -> void:
+	_request("sfx_caught")
+
+
+# The end summary: the music and every loop fade out; the ending music plays (a loss has one, a
+# win has no file and stays silent); nothing else plays after.
+func _on_outcome(won: bool) -> void:
 	_fade_out(_music, events.end_fade_seconds())
 	_music = null
 	_music_id = ""
 	for id: String in _loops.keys():
 		_stop_loop(id)
 	_ended = true
+	_request("music_endgame_win" if won else "music_endgame_lose")

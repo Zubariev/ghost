@@ -156,3 +156,73 @@ func test_a_view_painted_facing_left_is_mirrored_the_other_way() -> void:
 	var normal: Vector2 = rig.part_point("side", {}, "body", Vector2(300, 400), 1.0, false)
 	assert_float(plain.x - 300.0).is_equal_approx(-(normal.x - 300.0), 0.01)
 	assert_float(flipped.x).is_equal_approx(normal.x, 0.01)
+
+
+# A rig with frame clips: 4 painted frames played 0,1,2,1 at 4 fps (length 1 s), and a held one-shot.
+func _frame_rig() -> CharacterRig:
+	var rig: CharacterRig = _rig()
+	rig.clips["eat"] = {"view": "front", "fps": 4.0, "frames": [0, 1, 2, 1], "length": 1.0, "loop": true, "tracks": {}}
+	rig.clips["once"] = {"view": "front", "fps": 2.0, "frames": [3, 1], "length": 1.0, "loop": false, "tracks": {}}
+	return rig
+
+
+func test_clip_frame_steps_through_the_play_order_at_fps() -> void:
+	var rig: CharacterRig = _frame_rig()
+	assert_int(rig.clip_frame("eat", 0.0)).is_equal(0)
+	assert_int(rig.clip_frame("eat", 0.26)).is_equal(1)
+	assert_int(rig.clip_frame("eat", 0.51)).is_equal(2)
+	assert_int(rig.clip_frame("eat", 0.76)).is_equal(1)   # the list is the play order, not 0..n
+
+
+func test_clip_frame_wraps_a_looping_clip() -> void:
+	var rig: CharacterRig = _frame_rig()
+	assert_int(rig.clip_frame("eat", 1.01)).is_equal(0)
+	assert_int(rig.clip_frame("eat", 1.51)).is_equal(2)
+
+
+func test_clip_frame_holds_the_last_frame_of_a_one_shot() -> void:
+	var rig: CharacterRig = _frame_rig()
+	assert_int(rig.clip_frame("once", 0.1)).is_equal(3)
+	assert_int(rig.clip_frame("once", 0.6)).is_equal(1)
+	assert_int(rig.clip_frame("once", 99.0)).is_equal(1)
+
+
+func test_clip_frame_is_zero_for_clips_without_frames() -> void:
+	var rig: CharacterRig = _frame_rig()
+	assert_int(rig.clip_frame("idle_front", 1.3)).is_equal(0)
+	assert_int(rig.clip_frame("no_such_clip", 1.3)).is_equal(0)
+
+
+func test_a_part_with_frames_shows_its_own_texture_and_origin() -> void:
+	var part: Dictionary = {"texture": "a0", "origin": [1, 2], "frames": [{"texture": "a0", "origin": [1, 2]}, {"texture": "a1", "origin": [5, 6]}]}
+	assert_str(CharacterRig.frame_of(part, 1)["texture"]).is_equal("a1")
+	assert_str(CharacterRig.frame_of(part, 3)["texture"]).is_equal("a1")   # wraps to the frame count
+	var plain: Dictionary = {"texture": "b", "origin": [0, 0]}
+	assert_str(CharacterRig.frame_of(plain, 7)["texture"]).is_equal("b")
+
+
+func test_the_animator_picks_eat_facing_the_camera_when_the_rig_has_it() -> void:
+	var anim := CharacterAnimator.new(_frame_rig(), 1.0)
+	var size := Vector2(4, 4)
+	# behind the table: seat faces the camera -> the front painted eating pose
+	assert_array(anim.choose({"pose": "sit", "activity": "eat", "seat_facing": Vector2(0, 1), "room_size": size})).is_equal(["eat", false])
+	assert_array(anim.choose({"pose": "sit", "activity": "eat", "seat_facing": Vector2(0.5, 0.55), "room_size": size})).is_equal(["eat", false])
+	# a table end still sits side-on, and a seat facing away still shows the back
+	assert_array(anim.choose({"pose": "sit", "activity": "eat", "seat_facing": Vector2(-1, 0), "room_size": size})).is_equal(["sit_side", true])
+	assert_array(anim.choose({"pose": "sit", "activity": "eat", "seat_facing": Vector2(0, -1), "room_size": size})).is_equal(["sit_back", false])
+
+
+func test_the_animator_without_an_eat_clip_sits_as_before() -> void:
+	var anim := CharacterAnimator.new(_rig(), 1.0)
+	assert_array(anim.choose({"pose": "sit", "activity": "eat", "seat_facing": Vector2(0, 1), "room_size": Vector2(4, 4)})).is_equal(["sit", false])
+
+
+func test_a_frame_clip_restarts_at_its_first_frame_when_it_begins() -> void:
+	var anim := CharacterAnimator.new(_frame_rig(), 1.0)
+	var size := Vector2(4, 4)
+	anim.update(0.6, {"pose": "stand", "uv": Vector2(0.5, 0.5), "facing": Vector2(0, 1), "room_size": size})
+	anim.update(0.0, {"pose": "sit", "activity": "eat", "uv": Vector2(0.5, 0.5), "seat_facing": Vector2(0, 1), "room_size": size})
+	assert_str(anim.clip).is_equal("eat")
+	assert_int(anim.current_frame()).is_equal(0)
+	anim.update(0.3, {"pose": "sit", "activity": "eat", "uv": Vector2(0.5, 0.5), "seat_facing": Vector2(0, 1), "room_size": size})
+	assert_int(anim.current_frame()).is_equal(1)

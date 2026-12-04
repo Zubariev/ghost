@@ -1,0 +1,39 @@
+{
+	"_source": "Painted roots and knots on the roots screen (2026-12-04; RootsArt, src/game/crafting/roots_art.gd). set: which cut sheet is drawn, set1 (smoother branches, art/roots/Ігровий набір кореневих шляхів і вузлів.png) or set2 (twiggier, art/roots/Набір гілок і вузлів дерева навичок.png); both cut by tools/art/roots_cut.gd into assets/art/roots/<set>/ with a manifest.json (branch anchors, knot glow colours). spans: the branch pieces long enough to lie along a root between two nodes (the forked Y/X pieces are left out); a root picks, of the two pieces whose painted length best fits it at the wanted thickness, one by a hash of its two node ids; a piece too long for its root is cut at the child knot (its base part is used). knots: node state -> knot colour row (brown, amber, green, mint, violet, pink). knot_sizes: trunk nodes, branch heads (parent on the trunk) and the rest -> large/medium/small piece; knot_scale: drawn diameter = RootsStyle radius x 2 x knot_scale x importance. stem_px / trunk_stem_px: wanted stem thickness on screen (px); max_girth: the most the thickness scale may differ from the length scale (1.25 = near-uniform; review 2026-12-04: 4.0 stretched the twigs into tall spikes). lit / unlit: brightness of a root whose node is owned / not owned (above 1 brightens the painted brown so it reads on the dark soil). shadow / shadow_px: a dark outline drawn under each root for contrast (alpha, px). owned_knot_scale: owned knots are drawn this much larger (they no longer get a separate ring). Review 2026-12-04 (r08, second pass): no non-uniform stretch, pieces fitted or cut to each root, toned-down tint, thin outline, roots clipped to the soil, set1 spans limited to the less twiggy 01/02/05/07/08; owned-knot ring removed.",
+	"set": "set1",
+	"sets": {
+		"set1": {
+			"dir": "res://assets/art/roots/set1",
+			"spans": ["branch_01.png", "branch_02.png", "branch_05.png", "branch_07.png", "branch_08.png"]
+		},
+		"set2": {
+			"dir": "res://assets/art/roots/set2",
+			"spans": ["branch_01.png", "branch_02.png", "branch_03.png", "branch_04.png", "branch_08.png", "branch_09.png", "branch_10.png", "branch_11.png"]
+		}
+	},
+	"knots": {
+		"locked": "brown",
+		"available": "violet",
+		"affordable": "amber",
+		"owned": "mint"
+	},
+	"knot_sizes": {
+		"trunk": "large",
+		"head": "medium",
+		"leaf": "small"
+	},
+	"importance": {
+		"trunk": 1.2,
+		"head": 1.05,
+		"leaf": 1.0
+	},
+	"knot_scale": 1.4,
+	"owned_knot_scale": 1.12,
+	"stem_px": 12.0,
+	"trunk_stem_px": 15.0,
+	"max_girth": 1.25,
+	"lit": 1.05,
+	"unlit": 0.8,
+	"shadow": 0.5,
+	"shadow_px": 1.0
+}

@@ -20,9 +20,11 @@ var _activity_periodic: Dictionary = {}
 var _walk_loop: String = ""
 var _stairs_loop: String = ""
 var _window_day_loop: String = ""
+var _scare_voices: Dictionary = {}
 
 
 func _init(data: Dictionary) -> void:
+	_scare_voices = data.get("scare_voices", {})
 	_events = data.get("events", {})
 	_music = data.get("music", {})
 	_objects = data.get("objects", {})
@@ -43,7 +45,8 @@ func has(id: String) -> bool:
 	return not id.is_empty() and _events.has(id)
 
 
-## The event's settings ({file or files, bus, volume_db, loop, pitch_var, pitch, max_seconds}), or {}.
+## The event's settings ({file or files, bus, volume_db, loop, pitch_var, pitch, max_seconds,
+## delay_seconds, cooldown_seconds, start_seconds}), or {}.
 func event(id: String) -> Dictionary:
 	return _events.get(id, {})
 
@@ -59,6 +62,30 @@ func files(id: String) -> Array:
 ## True when [param id] plays all its files at once (layers) rather than one picked at random.
 func together(id: String) -> bool:
 	return bool(event(id).get("together", false))
+
+
+## Seconds between asking for [param id] and its start (0 when the event says nothing).
+func delay_seconds(id: String) -> float:
+	return float(event(id).get("delay_seconds", 0.0))
+
+
+## Seconds into the file where [param id] starts playing, skipping a silent lead-in (2026-12-01:
+## the new sounds opened with up to 0.8 s of silence and came late); 0 when the event says nothing.
+func start_seconds(id: String) -> float:
+	return float(event(id).get("start_seconds", 0.0))
+
+
+## Seconds in which a repeat of [param id] is dropped (0 when the event says nothing: no limit).
+func cooldown_seconds(id: String) -> float:
+	return float(event(id).get("cooldown_seconds", 0.0))
+
+
+## The cry [param npc_id] makes when they catch the ghost and are startled (2026-12-01,
+## spec `production/audio/new-sfx/sfx-spec.md`): their event from "scare_voices", or "" when they
+## have none or it has no file.
+func voice_for(npc_id: String) -> String:
+	var id: String = String(_scare_voices.get(npc_id, ""))
+	return id if has(id) else ""
 
 
 ## The music event for [param room_id] (a room's own track, else the house track).

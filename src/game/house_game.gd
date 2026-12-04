@@ -105,6 +105,7 @@ var _ghost_speed: float = 0.5
 ## Ghost speed factor in a room in perfect order (1 when fully run-down).
 var _ghost_slowest: float = 1.0
 var _interact_range: float = 0.16
+var _floor_keys: FloorInputBuffer   # Space and W/S in either order change floor (2026-12-04)
 var _target: String = ""
 var _key_events: Array[String] = []
 var _stats := GhostStats.new()
@@ -130,6 +131,7 @@ func _ready() -> void:
 	_ghost_speed = float(ghost_cfg.get("speed", 0.5))
 	_ghost_slowest = float(ghost_cfg.get("slowest_in_order", 1.0))
 	_interact_range = float(ghost_cfg.get("interact_range", 0.16))
+	_floor_keys = FloorInputBuffer.new(float(ghost_cfg.get("floor_key_window_s", 0.4)))
 	var start_uv: Array = ghost_cfg.get("start_uv", [0.5, 0.7])
 	_navigator = GhostNavigator.new(_sim.house)
 	_navigator.place(String(ghost_cfg.get("start_room", "hall")), Vector2(float(start_uv[0]), float(start_uv[1])))
@@ -245,7 +247,7 @@ func _ready() -> void:
 		_hud.add_log(tr("ROOTS_UNLOCKED") % tr(String(_progression.node(id).get("name", id))))
 		_refresh_slots())
 	_connect_events()
-	_sound = SoundBoard.attach(self, _sim, _navigator, _motion, _loot, _hud, _craft_screen)
+	_sound = SoundBoard.attach(self, _sim, _navigator, _motion, _loot, _hud, _craft_screen, _stealth)
 	_update_view()
 	_hud.show_day_card(_sim.clock.day_number())
 	if not pending_load.is_empty():
@@ -274,6 +276,7 @@ func _process(delta: float) -> void:
 	_spider_eco.advance(minutes)
 	_update_spider(delta)
 	_hud.set_help_held(Input.is_action_pressed(&"help"))
+	if _floor_keys.take_unanswered_floor(Time.get_ticks_msec() / 1000.0): _hud.add_log(tr("LOG_FLOOR_HOW"))   # Space, no W/S in time
 	_hud.tick(delta)
 	if not _sim.clock.paused and not _sim.is_over():
 		var direction: Vector2 = Input.get_vector(&"ghost_left", &"ghost_right", &"ghost_up", &"ghost_down")
@@ -320,11 +323,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_stage.show_cones = not _stage.show_cones
 		else:
 			_hud.add_log(tr("LOG_NEED_MONOCLE"))
-	elif event.is_action_pressed(&"change_floor"):
-		var direction: int = GhostNavigator.floor_direction(Input.is_action_pressed(&"ghost_up"), Input.is_action_pressed(&"ghost_down"))
-		if direction == 0:
-			_hud.add_log(tr("LOG_FLOOR_HOW"))
-		else:
+	elif event.is_action_pressed(&"change_floor") or event.is_action_pressed(&"ghost_up") or event.is_action_pressed(&"ghost_down"):
+		# Space with W/S held, tapped just before or pressed just after (FloorInputBuffer); W/S still move (_process)
+		var now: float = Time.get_ticks_msec() / 1000.0
+		var direction: int = _floor_keys.press_floor(now, Input.is_action_pressed(&"ghost_up"), Input.is_action_pressed(&"ghost_down")) \
+			if event.is_action_pressed(&"change_floor") else _floor_keys.press_direction(now, 1 if event.is_action_pressed(&"ghost_up") else -1)
+		if direction != 0:
 			_casting.cancel()
 			if _navigator.change_floor(direction):
 				_hud.add_log(tr("LOG_FLOOR_UP") if direction > 0 else tr("LOG_FLOOR_DOWN"))
@@ -1236,7 +1240,7 @@ func _run_art_test(dir: String) -> void:
 	_hud._time = GameHud.HELP_FIRST_SECONDS + 1.0
 	_hud.tick(0.0)
 	# Art Phase 2: the run-down start — dirty, cold rooms (dust, stains, cobwebs, motes in the
-	# window light, frost and a draught at the open window, cold corners; breath on the cook).
+	# window light, frost at the open window, cold corners; breath on the cook).
 	await _show(dir, "00-run-down-morning-living-room", "06:30", "living_room", Vector2(0.5, 0.93))
 	await _show(dir, "00b-run-down-morning-kitchen-breath", "06:40", "kitchen", Vector2(0.5, 0.93))
 	# 21:30 — the family's evening in the living room (still daytime in the game's clock).

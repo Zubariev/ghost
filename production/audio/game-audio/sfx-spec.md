@@ -43,7 +43,8 @@ means panned by x inside the shown room, as an AudioStreamPlayer2D, and room-gat
 | `music_day` | `GameClock.phase_changed(true)` (`src/core/time/game_clock.gd:23`) | music/The_Mischievous_Ghost | Music | yes | -10 | none | no | 2 s crossfade |
 | `music_night` | `GameClock.phase_changed(false)` | music/Stone_Whisper | Music | yes | -10 | none | no | 2 s crossfade |
 | `music_attic` | `GhostNavigator.room_changed` (`src/game/ghost/ghost_navigator.gd:15`) into the spider room | music/Spidersong | Music | yes | -10 | none | no | Leaving the attic crossfades back to the day or night track |
-| `music_endgame_win` / `_lose` | `GameHud.show_outcome(won, ...)` (`game_hud.gd:796`) | no file (gap) | Music | no | - | - | no | Fades the music for now. Needs a short win stinger and a short lose stinger. |
+| `music_endgame_win` | `GameHud.outcome_shown(true)` -> `SoundBoard._on_outcome` | no file (gap) | Music | no | - | - | no | Fades the music for now. Needs a short win stinger. |
+| `music_endgame_lose` | `GameHud.outcome_shown(false)` -> `SoundBoard._on_outcome`, on **any** loss (user 2026-12-01) | game_over_lose (was game_over_loose) | Music | no | -8 | none | no | Played by the board after its end fade starts (bypasses `_ended`), `delay_seconds` 1.5. See `production/audio/new-sfx/sfx-spec.md` §3.4. |
 | `amb_window_open_day` | `HouseState.object_state_changed(id, &"open")` for kind `window` in the shown room, by day; stops on `&"closed"` or at night | window is opened day | Ambience | yes | -14 | none | no (room-wide) | About 3 min, so set a loop point. Night window ambience: no file (gap). |
 | `sfx_window_close` | `object_state_changed(id, &"closed")`, kind `window` (mother's `clean` repair) | closeWindow | SFX | no | -6 | +/-1 | yes | |
 | `sfx_window_open` | `object_state_changed(id, &"open")`, kind `window` (ghost `GHOST_OPEN_WINDOW`) | no file (gap) | SFX | no | - | - | yes | Do not reverse closeWindow without approval |
@@ -77,8 +78,11 @@ means panned by x inside the shown room, as an AudioStreamPlayer2D, and room-gat
 | `sfx_bin_discard` | `_discard_dropped()` when `gone > 0` (`house_game.gd:637`) | no file (gap) | SFX | no | - | - | yes | |
 | `sfx_noticed` | `StealthSystem.noticed(npc_id)` (`src/game/stealth/stealth_system.gd:27`) | no file (gap) | SFX | no | - | - | no | Gameplay-critical (section 5). Cooldown 2 s. |
 | `sfx_npc_search_start` | `StealthSystem.search_started` (`stealth_system.gd:28`) | no file (gap) | SFX | no | - | - | yes | |
-| `sfx_caught` | `StealthSystem.contact(npc_id, how)` (`stealth_system.gd:31`) | no file (gap) | SFX | no | - | - | no | Gameplay-critical. Ducks music. |
-| `sfx_ghost_returned` | `StealthSystem.ghost_returned` (`stealth_system.gd:33`) | no file (gap) | SFX | no | - | - | no | |
+| `sfx_caught` | `StealthSystem.contact(npc_id, how)` (`stealth_system.gd:31`) | ghost_caught (was ghost_was_cought) | SFX | no | -8 | none | no | Gameplay-critical. `delay_seconds` 0.25 after the scare voice, cooldown 1 s. Music ducking deferred (user 2026-12-01). New-sfx spec §3.2. |
+| `sfx_scare_male` | `StealthSystem.contact(npc_id, how)` -> `scare_voices[npc_id]`: father, grandpa | scare_male (was surprise-scary_male) | SFX | no | -10 | +/-4% | no | The person's cry at the FRIGHT "!" moment. Cooldown 1 s. New-sfx spec §3.1. |
+| `sfx_scare_female` | as above: mother, grandma | scare_female (was surprise-scary_female) | SFX | no | -10 | +/-4% | no | As above. |
+| `sfx_scare_child` | as above: son, daughter (one voice, no pitch difference; user 2026-12-01) | scare_child (was surprise-scary) | SFX | no | -10 | +/-4% | no | As above. |
+| `sfx_ghost_returned` | `StealthSystem.ghost_returned` (`stealth_system.gd:33`) | ghost_returned (was respowned_on_back_yard) | SFX | no | -10 | none | no | About 7 s, played in full over the music, no ducking (user 2026-12-01). `delay_seconds` 1.6. New-sfx spec §3.3. |
 | `sfx_npc_broke` | `MoraleSystem.npc_broke` (`src/sim/morale/morale_system.gd:25`) | no file (gap) | SFX | no | - | - | no | |
 | `sfx_day_card` | `GameHud.show_day_card(day)` (`game_hud.gd:701`) | no file (gap) | UI | no | - | - | no | |
 | `ui_button` | `PlaqueButton` pressed (`src/game/menu/plaque_button.gd`; hook: location to confirm) | no file (gap) | UI | no | - | - | no | |
@@ -152,7 +156,8 @@ programmer's job).
 
 | Gameplay information | Event | Visual cue today | Status |
 |---|---|---|---|
-| A person noticed the ghost | `sfx_noticed` | "!" marker plus `ghost_startle(false)` | OK; the sound is redundant |
+| A person noticed the ghost | `sfx_noticed` | "?" marker (`Phase.REACTING`; corrected 2026-12-01, it said "!") plus `ghost_startle(false)` | OK; the sound is redundant |
+| A person is startled (they caught the ghost) | `sfx_scare_male` / `_female` / `_child` | "!" marker and `fright` clip (`Phase.FRIGHT`), log line naming the person | OK; the sound is redundant |
 | A person is searching | `sfx_npc_search_start` | "?" marker | OK |
 | Caught | `sfx_caught` | log line `LOG_CONTACT_*`, `ghost_startle(true)`, recoveries counter | OK |
 | Inventory full | `sfx_inventory_full` | `flash_slots_full()` plus log | OK |
@@ -208,4 +213,7 @@ programmer's job).
    whether the menu and the day share a track.
 7. Can the many gaps in section 2 be filled? Priority order: noticed, caught, stove, computer,
    window open, hide, bin.
+   - **Partly filled 2026-12-01** (`production/audio/new-sfx/sfx-spec.md`): `sfx_caught`,
+     `sfx_ghost_returned` and `music_endgame_lose`, plus the new `sfx_scare_*` voices.
+   - **Still open:** `sfx_noticed`, `music_endgame_win`, and the rest of the list.
 8. Do you approve moving `SFX/` to `assets/audio/` and renaming the files?

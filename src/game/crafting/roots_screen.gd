@@ -1,7 +1,9 @@
 ## The roots of the old tree (sprint 002, P5, task S2-06; UX spec design/ux/roots-progression.md,
 ## approved 2026-11-27; reference art/references/sprint-002/reference_b_root_progression.png).
 ## Opened from the hollow (the "Коріння" button or R): a cross-section under the back yard where
-## the roots are the progression paths and the nodes are plain coloured circles.
+## the roots are the progression paths and the nodes are knots on them. Painted roots and knots
+## ([RootsArt], assets/data/crafting/roots_art.json, 2026-12-04) when the art is there; plain lines
+## and circles otherwise.
 ##
 ## Layout (1280 × 720): above ground 0–150 (back arrow, title, the tree and its hollow); soil
 ## 150–560 (roots and nodes; the long rooms root runs down-left to the coffin); node panel 560–720.
@@ -38,10 +40,14 @@ const SOIL_TILE: float = 256.0
 const COFFIN_PATH: String = "res://assets/art/props/roots/coffin.png"
 const COFFIN_WIDTH: float = 140.0
 const MISSING := Palette.SB_EMBER
+## An unlock's light running along a painted root: the fire colour, overbright.
+const LIGHT_GLOW := Color(Palette.SB_FIRE_CORE.r * 1.6, Palette.SB_FIRE_CORE.g * 1.6, Palette.SB_FIRE_CORE.b * 1.6)
 
 var _prog: CraftingProgression
 var _loot: GhostLoot
 var _layout: RootsLayout
+## The painted roots and knots; null = plain shapes.
+var _art: RootsArt
 var _reduced_motion: bool = false
 var _open: bool = false
 var _selected: String = ""
@@ -52,6 +58,11 @@ var _light: Dictionary = {}
 var _tween: Tween
 var _root: Control
 var _canvas: Control
+## The roots (clipped to the soil) and the knots, drawn over [member _canvas].
+var _roots_layer: Control
+var _nodes_layer: Control
+## The layer being drawn.
+var _pen: Control
 var _name: Label
 var _text: Label
 var _cost: RichTextLabel
@@ -83,6 +94,7 @@ func open(progression: CraftingProgression, loot: GhostLoot, reduced_motion: boo
 	_loot = loot
 	_reduced_motion = reduced_motion
 	_layout = RootsLayout.new({"branches": _prog.branches(), "nodes": _prog.nodes()})
+	_art = _painted()
 	_build()
 	_open = true
 	visible = true
@@ -201,7 +213,7 @@ func _process(delta: float) -> void:
 		if float(_light["t"]) >= 1.0:
 			_light = {}
 	if animating:   # with "Менше руху" and no light, redraw only on changes (_refresh, hover)
-		_canvas.queue_redraw()
+		_redraw()
 
 
 func _handled() -> void:
@@ -217,6 +229,8 @@ func _finish_close() -> void:
 		_root.queue_free()
 		_root = null
 		_canvas = null
+		_roots_layer = null
+		_nodes_layer = null
 
 
 func _first_available() -> String:
@@ -240,10 +254,22 @@ func _build() -> void:
 	_canvas.size = Vector2(SCREEN.x, PANEL_Y)
 	_canvas.mouse_filter = Control.MOUSE_FILTER_STOP
 	_canvas.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED   # the painted bark tiles along the trunk
+	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # roots and knots are drawn well below their size
 	_canvas.draw.connect(_draw_scene)
 	_canvas.gui_input.connect(_on_canvas_input)
 	_canvas.mouse_exited.connect(_on_canvas_exited)
 	_root.add_child(_canvas)
+	var soil := Control.new()   # clips the roots to the soil
+	soil.position = Vector2(0, GROUND_Y)
+	soil.size = Vector2(SCREEN.x, PANEL_Y - GROUND_Y)
+	soil.clip_contents = true
+	soil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.add_child(soil)
+	_roots_layer = _layer(_draw_roots_layer)
+	_roots_layer.position = Vector2(0, -GROUND_Y)
+	soil.add_child(_roots_layer)
+	_nodes_layer = _layer(_draw_nodes_layer)
+	_canvas.add_child(_nodes_layer)
 	var back := PlaqueButton.create("←", 64.0, 24)
 	back.focus_mode = Control.FOCUS_NONE   # the node selection is this screen's keyboard focus (see _unhandled_input)
 	back.position = Vector2(18, 14)
@@ -310,7 +336,7 @@ func _on_canvas_exited() -> void:
 	if not _hover.is_empty():
 		_hover = ""
 		_canvas.mouse_default_cursor_shape = Control.CURSOR_ARROW
-		_canvas.queue_redraw()
+		_redraw()
 
 
 func _on_canvas_input(event: InputEvent) -> void:
@@ -319,7 +345,7 @@ func _on_canvas_input(event: InputEvent) -> void:
 		var over: String = _layout.node_at(motion.position)
 		if over != _hover:
 			_hover = over
-			_canvas.queue_redraw()
+			_redraw()
 			_canvas.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not over.is_empty() else Control.CURSOR_ARROW
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
@@ -358,21 +384,32 @@ func _refresh() -> void:
 	_unlock.disabled = not _prog.can_unlock(_selected)
 	_note.visible = not owned_now
 	if _canvas != null:
-		_canvas.queue_redraw()
+		_redraw()
 
 
 # --- Drawing --------------------------------------------------------------------------------
 
+# Three layers (review 2026-12-04): the yard and soil; the roots and the coffin, clipped to the soil
+# so no twig pokes above the ground line; the knots on top.
 func _draw_scene() -> void:
+	_pen = _canvas
 	_draw_above_ground()
 	_draw_soil()
+
+
+func _draw_roots_layer() -> void:
+	_pen = _roots_layer
 	_draw_roots()
 	_draw_coffin()
+
+
+func _draw_nodes_layer() -> void:
+	_pen = _nodes_layer
 	_draw_nodes()
 
 
 func _draw_above_ground() -> void:
-	var c := _canvas
+	var c := _pen
 	c.draw_rect(Rect2(0, 0, SCREEN.x, GROUND_Y), Palette.SB_SKY_NIGHT)
 	c.draw_rect(Rect2(0, GROUND_Y * 0.45, SCREEN.x, GROUND_Y * 0.55), Color(Palette.SB_DUSK_BLUE, 0.35))
 	# the back yard's fence and shed, as dark shapes behind the tree
@@ -403,7 +440,7 @@ func _draw_above_ground() -> void:
 
 
 func _draw_soil() -> void:
-	var c := _canvas
+	var c := _pen
 	var soil: Texture2D = _texture(SOIL_PATH)
 	if soil != null:   # the painted soil, darkening with depth
 		c.draw_texture_rect(soil, Rect2(0, GROUND_Y + 4.0, SCREEN.x, PANEL_Y - GROUND_Y - 4.0), true, Color(0.8, 0.8, 0.8))
@@ -425,13 +462,20 @@ func _draw_soil() -> void:
 
 
 func _draw_roots() -> void:
-	var c := _canvas
+	var c := _pen
 	var trunk_node: String = _layout.tab_order()[0] if not _layout.tab_order().is_empty() else ""
 	if not trunk_node.is_empty():   # the trunk goes down into the soil to the first node
-		_draw_root(PackedVector2Array([TRUNK_FOOT, _layout.position(trunk_node)]), ROOT_WIDTH * 2.0, true)
+		if _art != null:
+			_draw_painted_root("trunk", trunk_node, TRUNK_FOOT, _layout.position(trunk_node), true, true, -1.0)
+		else:
+			_draw_root(PackedVector2Array([TRUNK_FOOT, _layout.position(trunk_node)]), ROOT_WIDTH * 2.0, true)
 	for id: String in _layout.tab_order():
 		var owned: bool = _prog.state(id) == CraftingProgression.NodeState.OWNED
 		for parent: String in _layout.parents(id):
+			if _art != null:
+				var lit_t: float = float(_light["t"]) if not _light.is_empty() and String(_light["id"]) == id else -1.0
+				_draw_painted_root(parent, id, _layout.position(parent), _layout.position(id), _prog.is_trunk(id), owned, lit_t)
+				continue
 			var points: PackedVector2Array = _layout.root_points(parent, id)
 			var width: float = ROOT_WIDTH * (1.4 if _prog.is_trunk(id) else 1.0)
 			_draw_root(points, width, owned)
@@ -441,9 +485,33 @@ func _draw_roots() -> void:
 				c.draw_polyline(points.slice(0, upto), Color(Palette.SB_FIRE_CORE, 0.9), width * 0.6, true)
 
 
+# A painted branch piece from [param a] (parent) to [param b]; [param light_t] 0..1 is how far an
+# unlock's light has run along it (< 0: none): that part is drawn again, overbright.
+func _draw_painted_root(from_key: String, to_key: String, a: Vector2, b: Vector2, trunk: bool, lit: bool, light_t: float) -> void:
+	var info: Dictionary = _art.piece(from_key, to_key, a.distance_to(b), trunk)
+	var tex: Texture2D = _texture(_art.piece_path(info))
+	if tex == null:
+		_draw_root(PackedVector2Array([a, b]), ROOT_WIDTH, lit)
+		return
+	var place: Dictionary = _art.placement(info, a, b, trunk)
+	var xf: Transform2D = place["xf"]
+	var region: Rect2 = place["region"]
+	var px: float = _art.shadow_px()
+	if px > 0.0 and _art.shadow().a > 0.0:   # a thin dark outline so the root reads on the soil
+		for off: Vector2 in [Vector2(px, 0), Vector2(-px, 0), Vector2(0, px), Vector2(0, -px)]:
+			_pen.draw_set_transform_matrix(Transform2D(0.0, off) * xf)
+			_pen.draw_texture_rect_region(tex, region, region, _art.shadow())
+	_pen.draw_set_transform_matrix(xf)
+	_pen.draw_texture_rect_region(tex, region, region, _art.lit() if lit else _art.unlit())
+	if light_t >= 0.0:
+		var part := Rect2(region.position, Vector2(region.size.x * clampf(light_t, 0.0, 1.0), region.size.y))
+		_pen.draw_texture_rect_region(tex, part, part, LIGHT_GLOW)
+	_pen.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
 func _draw_root(points: PackedVector2Array, width: float, lit: bool) -> void:
-	_canvas.draw_polyline(points, INK, width + 3.0, true)
-	_canvas.draw_polyline(points, Palette.SB_CANDLELIGHT.darkened(0.15) if lit else Palette.SB_WALNUT, width, true)
+	_pen.draw_polyline(points, INK, width + 3.0, true)
+	_pen.draw_polyline(points, Palette.SB_CANDLELIGHT.darkened(0.15) if lit else Palette.SB_WALNUT, width, true)
 
 
 func _draw_rootlets(points: PackedVector2Array, id: String) -> void:
@@ -452,7 +520,7 @@ func _draw_rootlets(points: PackedVector2Array, id: String) -> void:
 	for k: int in 2:
 		var from: Vector2 = points[rng.randi_range(2, points.size() - 3)]
 		var to: Vector2 = from + Vector2(rng.randf_range(-26, 26), rng.randf_range(10, 30))
-		_canvas.draw_line(from, to, Color(Palette.SB_WALNUT, 0.7), 2.0, true)
+		_pen.draw_line(from, to, Color(Palette.SB_WALNUT, 0.7), 2.0, true)
 
 
 func _draw_coffin() -> void:
@@ -460,23 +528,25 @@ func _draw_coffin() -> void:
 	if at == Vector2.ZERO:
 		return
 	var from: String = _layout.coffin_root_node()
-	if not from.is_empty():
+	if not from.is_empty() and _art != null:
+		_draw_painted_root(from, "coffin", _layout.position(from), at + Vector2(46, -8), false, false, -1.0)
+	elif not from.is_empty():
 		_draw_root(RootsLayout.curve(_layout.position(from), at + Vector2(46, -8), hash("coffin")), ROOT_WIDTH * 0.8, false)
 	# a plain old coffin lying on its side under the long root (no state, no interaction)
 	var painted: Texture2D = _texture(COFFIN_PATH)
 	if painted != null:
 		var size: Vector2 = painted.get_size() * (COFFIN_WIDTH / painted.get_size().x)
-		_canvas.draw_texture_rect(painted, Rect2(at - size * 0.5, size), false)
+		_pen.draw_texture_rect(painted, Rect2(at - size * 0.5, size), false)
 		return
 	var box := PackedVector2Array([at + Vector2(-58, -6), at + Vector2(-40, -22), at + Vector2(52, -20), at + Vector2(62, -4),
 		at + Vector2(52, 14), at + Vector2(-40, 16)])
-	_canvas.draw_colored_polygon(box, Palette.SB_WALNUT_DARK)
-	_canvas.draw_polyline(box + PackedVector2Array([box[0]]), INK, 3.0, true)
-	_canvas.draw_line(at + Vector2(-40, -3), at + Vector2(52, -2), Color(INK, 0.8), 2.0, true)
+	_pen.draw_colored_polygon(box, Palette.SB_WALNUT_DARK)
+	_pen.draw_polyline(box + PackedVector2Array([box[0]]), INK, 3.0, true)
+	_pen.draw_line(at + Vector2(-40, -3), at + Vector2(52, -2), Color(INK, 0.8), 2.0, true)
 
 
 func _draw_nodes() -> void:
-	var c := _canvas
+	var c := _pen
 	var branch_colour: Dictionary = {}
 	for b: Dictionary in _prog.branches():
 		branch_colour[String(b["id"])] = RootsStyle.branch_colour(String(b.get("colour", "")))
@@ -487,21 +557,39 @@ func _draw_nodes() -> void:
 			branch_colour.get(String(node.get("branch", "")), Palette.SB_CREAM))
 		var at: Vector2 = _layout.position(id)
 		var r: float = float(look["radius"]) * (1.12 if id == _hover else 1.0)
+		var role: String = RootsArt.knot_role(state, _prog.can_unlock(id))
+		var rank: String = RootsArt.importance(_prog.is_trunk(id), _parent_on_trunk(id))
+		var knot: Texture2D = _texture(_art.knot_path(role, rank)) if _art != null else null
+		var glow_colour: Color = _art.knot_glow(role) if knot != null else Color(look["fill"])
+		if knot != null:   # the ring, halo and selection go round the painted knot
+			r = _art.knot_diameter(r, rank) * 0.5
+			if role == "owned":   # owned: larger, steady mint halo, no extra ring (the knot has a frame)
+				r *= _art.owned_knot_scale()
 		var glow: float = float(look["glow"])
 		if bool(look["pulse"]):
 			glow = 0.5 if _reduced_motion else 0.3 + 0.25 * sin(_time * TAU / PULSE_SECONDS)
 		if glow > 0.0:
 			var halo: float = float(look["halo"])
-			c.draw_circle(at, r * halo, Color(Color(look["fill"]), glow * 0.3))
-			c.draw_circle(at, r * lerpf(1.0, halo, 0.55), Color(Color(look["fill"]), glow * 0.4))
-		c.draw_circle(at, r, look["fill"])
-		c.draw_arc(at, r, 0.0, TAU, 28, look["rim"], 2.5, true)
-		if bool(look["ring"]):
+			c.draw_circle(at, r * halo, Color(glow_colour, glow * 0.3))
+			c.draw_circle(at, r * lerpf(1.0, halo, 0.55), Color(glow_colour, glow * 0.4))
+		if knot != null:
+			c.draw_texture_rect(knot, Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false)
+		else:
+			c.draw_circle(at, r, look["fill"])
+			c.draw_arc(at, r, 0.0, TAU, 28, look["rim"], 2.5, true)
+		if bool(look["ring"]) and knot == null:   # the painted knot has its own frame (review 2026-12-04)
 			var width: float = float(look["ring_width"])
 			c.draw_arc(at, r + width * 0.5 + 1.0, 0.0, TAU, 28, Palette.SB_GOLD, width, true)
 		if bool(look["selected"]):
 			c.draw_arc(at, r + RootsStyle.SELECTED_RING, 0.0, TAU, 32, Palette.SB_CANDLELIGHT, 3.0, true)
 			c.draw_arc(at, r + RootsStyle.SELECTED_RING + 2.5, 0.0, TAU, 32, INK, 1.5, true)
+
+
+func _parent_on_trunk(id: String) -> bool:
+	for parent: String in _layout.parents(id):
+		if _prog.is_trunk(parent):
+			return true
+	return false
 
 
 func _draw_panel(panel: Control) -> void:
@@ -512,6 +600,29 @@ func _draw_panel(panel: Control) -> void:
 
 
 static var _textures: Dictionary = {}
+static var _art_loaded: bool = false
+static var _art_cache: RootsArt
+
+
+static func _painted() -> RootsArt:
+	if not _art_loaded:
+		_art_loaded = true
+		_art_cache = RootsArt.load_default()
+	return _art_cache
+
+
+func _layer(draw_with: Callable) -> Control:
+	var layer := Control.new()
+	layer.size = Vector2(SCREEN.x, PANEL_Y)
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.draw.connect(draw_with)
+	return layer
+
+
+func _redraw() -> void:
+	for layer: Control in [_canvas, _roots_layer, _nodes_layer]:
+		if layer != null:
+			layer.queue_redraw()
 
 
 static func _texture(path: String) -> Texture2D:

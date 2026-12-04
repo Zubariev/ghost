@@ -334,7 +334,7 @@
 				"body": {
 					"texture": "res://assets/art/characters/daughter/tricycle_body.png",
 					"origin": [
-						73.6,
+						81.2,
 						30.0
 					],
 					"pivot": [
@@ -342,7 +342,65 @@
 						240.0
 					],
 					"parent": "",
-					"z": 0
+					"z": 0,
+					"frames": [
+						{
+							"texture": "res://assets/art/characters/daughter/tricycle_body_f00.png",
+							"origin": [
+								81.2,
+								30.0
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/daughter/tricycle_body_f01.png",
+							"origin": [
+								82.8,
+								29.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/daughter/tricycle_body_f02.png",
+							"origin": [
+								82.4,
+								28.4
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/daughter/tricycle_body_f03.png",
+							"origin": [
+								83.6,
+								30.4
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/daughter/tricycle_body_f04.png",
+							"origin": [
+								81.2,
+								27.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/daughter/tricycle_body_f05.png",
+							"origin": [
+								82.4,
+								29.2
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/daughter/tricycle_body_f06.png",
+							"origin": [
+								82.0,
+								28.0
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/daughter/tricycle_body_f07.png",
+							"origin": [
+								83.6,
+								29.2
+							]
+						}
+					]
 				}
 			},
 			"px_per_m": 400.40000000000003,
@@ -1822,40 +1880,18 @@
 			"view": "tricycle",
 			"length": 0.8,
 			"loop": true,
-			"tracks": {
-				"root": [
-					[
-						0,
-						0,
-						0,
-						0
-					],
-					[
-						0.2,
-						0,
-						0,
-						-1.5
-					],
-					[
-						0.4,
-						0,
-						0,
-						0
-					],
-					[
-						0.6,
-						0,
-						0,
-						-1.5
-					],
-					[
-						0.8,
-						0,
-						0,
-						0
-					]
-				]
-			}
+			"fps": 10,
+			"frames": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			],
+			"tracks": {}
 		}
 	},
 	"states": {}

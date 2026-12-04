@@ -41,7 +41,10 @@ static func head_point(npc_id: String, foot: Vector2, s: float, pose: String) ->
 
 ## Draws one family member standing (or posed) at [param foot].
 ## [param pose]: "stand", "walk", "sit", "sleep", "broken", "tricycle".
-static func draw_person(canvas: CanvasItem, npc_id: String, foot: Vector2, s: float, pose: String, phase: float, facing_left: bool) -> void:
+## [param bed]: for "sleep", the painted bed's "pillow" and "quilt" points (screen px at depth 1 from the
+## bed's floor point, [method PropVisuals.effect_points]); missing ones keep the old code-bed offsets.
+static func draw_person(canvas: CanvasItem, npc_id: String, foot: Vector2, s: float, pose: String, phase: float, facing_left: bool,
+		bed: Dictionary = {}) -> void:
 	var look: Dictionary = LOOKS.get(npc_id, LOOKS["mother"])
 	if storybook:
 		look = look.duplicate()
@@ -51,7 +54,7 @@ static func draw_person(canvas: CanvasItem, npc_id: String, foot: Vector2, s: fl
 	if pose != "sleep":
 		_shadow(canvas, foot, 20 * w, 6 * s)
 	if pose == "sleep":
-		_draw_sleeping(canvas, foot, s, look)
+		_draw_sleeping(canvas, npc_id, foot, s, look, bed)
 		return
 	var sit: bool = pose in ["sit", "broken"]
 	var bob: float = absf(sin(phase)) * -2.0 * s if pose == "walk" else 0.0
@@ -145,17 +148,119 @@ static func _details_head(canvas: CanvasItem, npc_id: String, c: Vector2, s: flo
 		canvas.draw_colored_polygon(_ellipse(c + Vector2(5 + look_x, 2) * s, 1.8 * s, 2.4 * s), _ink())
 
 
-## Lying in bed: [param foot] is the bed's foot point; the head rests on the pillow and the
-## body is a bump under the blanket (matches FurnitureArt's bed shapes).
-static func _draw_sleeping(canvas: CanvasItem, foot: Vector2, s: float, look: Dictionary) -> void:
-	var bump := _ellipse(foot + Vector2(0, -78) * s, 30 * s, 22 * s)
+## Where a sleeper's head and body sit above the bed's floor point without a painted bed's points
+## (the code bed, FurnitureArt, and beds painted at an angle).
+const SLEEP_PILLOW := Vector2(0, -116)
+const SLEEP_QUILT := Vector2(0, -78)
+## How much of a painted front head (from the top) shows above the quilt: the rest — neck and
+## collar — is under the turned-down quilt edge (2026-12-04).
+const SLEEP_HEAD_SHOWN: float = 0.86
+## Each sleeper's head lies slightly tilted on the pillow (degrees, + clockwise; presentation only).
+const SLEEP_TILT: Dictionary = {"father": -6.0, "mother": 7.0, "grandma": 5.0, "grandpa": -8.0, "son": 9.0, "daughter": -7.0}
+## A touch of shade on a sleeping face, so it sits in the bed rather than on top of it.
+const SLEEP_HEAD_TINT := Color(0.9, 0.9, 0.94)
+
+## npc id -> painted sleeping head ({} when there is none), loaded once ([method sleep_head]).
+static var _sleep_heads: Dictionary = {}
+
+
+## The painted front-view head of [param npc_id]'s character rig for lying in bed: {"texture",
+## "region" (the part of the texture shown above the quilt), "neck_x" (texture px), "px_per_m"};
+## {} without a rig or head texture (the code head is drawn instead). Cached per id.
+static func sleep_head(npc_id: String) -> Dictionary:
+	if not _sleep_heads.has(npc_id):
+		var rig: CharacterRig = CharacterRig.load_for(npc_id)
+		_sleep_heads[npc_id] = sleep_head_of(rig) if rig != null else {}
+	return _sleep_heads[npc_id]
+
+
+## [method sleep_head] for [param rig]: its "front" view's "head" part, cropped to the top
+## [constant SLEEP_HEAD_SHOWN] of the texture; {} when the view, part or texture is missing.
+static func sleep_head_of(rig: CharacterRig) -> Dictionary:
+	if rig == null or not rig.views.has("front"):
+		return {}
+	var front: Dictionary = rig.views["front"]
+	var part: Dictionary = front.get("parts", {}).get("head", {})
+	var path: String = String(part.get("texture", ""))
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return {}
+	var tex: Texture2D = load(path) as Texture2D
+	if tex == null:
+		return {}
+	var size: Vector2 = tex.get_size()
+	var neck_x: float = float(part.get("pivot", [0.0, 0.0])[0]) - float(part.get("origin", [0.0, 0.0])[0])
+	return {"texture": tex, "region": Rect2(0, 0, size.x, roundf(size.y * SLEEP_HEAD_SHOWN)),
+		"neck_x": clampf(neck_x, 0.0, size.x), "px_per_m": float(front.get("px_per_m", 227.0))}
+
+
+## Lying in bed: [param foot] is the sleeper's place on the bed's floor point; the head rests on the
+## pillow and the body is a bump under the blanket, at [param bed]'s "pillow" and "quilt" points
+## (2026-12-04: beds painted from the foot end) or the code bed's offsets. On a painted bed
+## (points given) the sleeper is their own painted head, tilted on the pillow with the neck under
+## the quilt edge, over a soft shaded bump that lets the painted quilt show through; without points
+## (or without a painted head) the old code figure.
+static func _draw_sleeping(canvas: CanvasItem, npc_id: String, foot: Vector2, s: float, look: Dictionary, bed: Dictionary = {}) -> void:
+	var at: Vector2 = foot + Vector2(bed.get("pillow", SLEEP_PILLOW)) * s
+	var head: Dictionary = sleep_head(npc_id) if bed.has("pillow") else {}
+	if head.is_empty():
+		_draw_sleeping_code(canvas, foot, at, s, look, bed)
+		return
+	var quilt: Vector2 = foot + Vector2(bed.get("quilt", SLEEP_QUILT)) * s
+	_quilt_bump(canvas, quilt, 15.0 * float(look["width"]) * s, 10.0 * float(look["height"]) * s)
+	var k: float = RoomGeometry.ART_PX_PER_M * s / float(head["px_per_m"])
+	var region: Rect2 = head["region"]
+	var chin: Vector2 = at + Vector2(0, region.size.y * k * 0.5)
+	canvas.draw_set_transform(chin, deg_to_rad(float(SLEEP_TILT.get(npc_id, 0.0))), Vector2(k, k))
+	canvas.draw_texture_rect_region(head["texture"], Rect2(-float(head["neck_x"]), -region.size.y, region.size.x, region.size.y),
+		region, SLEEP_HEAD_TINT)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+	_quilt_edge(canvas, chin, maxf(region.size.x * k * 0.75, 14.0 * s), s)
+	canvas.draw_string(ThemeDB.fallback_font, at + Vector2(14, -16) * s, "z z", HORIZONTAL_ALIGNMENT_LEFT, -1, int(16 * s), Color(1, 1, 1, 0.8))
+
+
+## The code sleeper (before painted heads): a round head and a flat body oval.
+static func _draw_sleeping_code(canvas: CanvasItem, foot: Vector2, at: Vector2, s: float, look: Dictionary, bed: Dictionary) -> void:
+	var bump := _ellipse(foot + Vector2(bed.get("quilt", SLEEP_QUILT)) * s, 30 * s, 22 * s)
 	_body_fill(canvas, bump, Color(look["body"]).darkened(0.25))
 	_outline(canvas, bump)
-	var head := _ellipse(foot + Vector2(0, -116) * s, 12 * s, 10 * s)
+	var head := _ellipse(at, 12 * s, 10 * s)
 	_body_fill(canvas, head, _skin())
 	_outline(canvas, head)
-	canvas.draw_colored_polygon(_ellipse(foot + Vector2(0, -123) * s, 12 * s, 6 * s), look["hair"])
-	canvas.draw_string(ThemeDB.fallback_font, foot + Vector2(14, -132) * s, "z z", HORIZONTAL_ALIGNMENT_LEFT, -1, int(16 * s), Color(1, 1, 1, 0.8))
+	canvas.draw_colored_polygon(_ellipse(at + Vector2(0, -7) * s, 12 * s, 6 * s), look["hair"])
+	canvas.draw_string(ThemeDB.fallback_font, at + Vector2(14, -16) * s, "z z", HORIZONTAL_ALIGNMENT_LEFT, -1, int(16 * s), Color(1, 1, 1, 0.8))
+
+
+## A body under the painted quilt at [param c] (radii [param rx], [param ry]): no fill of its own —
+## layered translucent shade, darker toward the lower edge, a lighter band across the top where
+## the quilt catches the light, and a faint contour along the lower curve.
+static func _quilt_bump(canvas: CanvasItem, c: Vector2, rx: float, ry: float) -> void:
+	var shade := Color(_ink(), 0.07)
+	for i: int in 3:
+		var f: float = 1.0 - 0.15 * float(i)
+		canvas.draw_colored_polygon(_ellipse(c + Vector2(0, ry * 0.25 * float(i)), rx * f, ry * f, 24), shade)
+	var light := Color(1.0, 0.97, 0.9, 0.06)
+	for i: int in 3:
+		var f: float = 1.0 - 0.25 * float(i)
+		canvas.draw_colored_polygon(_ellipse(c + Vector2(0, -ry * 0.4), rx * 0.8 * f, ry * 0.4 * f, 20), light)
+	canvas.draw_polyline(_arc(c, rx, ry, 0.1, PI - 0.1), Color(_ink(), 0.28), maxf(1.0, ry * 0.12), true)
+
+
+## The quilt's turned-down edge across the sleeper's neck at [param chin], [param half_w] each side:
+## a soft fold shadow just below a light rim, both translucent so the painted quilt shows through.
+static func _quilt_edge(canvas: CanvasItem, chin: Vector2, half_w: float, s: float) -> void:
+	var rim: PackedVector2Array = _arc(chin + Vector2(0, -2.0 * s), half_w, 3.0 * s, 0.15, PI - 0.15)
+	canvas.draw_polyline(rim, Color(1.0, 0.97, 0.9, 0.55), 3.0 * s, true)
+	var fold: PackedVector2Array = _arc(chin + Vector2(0, 0.5 * s), half_w * 0.95, 3.0 * s, 0.2, PI - 0.2)
+	canvas.draw_polyline(fold, Color(_ink(), 0.3), 1.6 * s, true)
+
+
+## Points on the ellipse at [param c] from angle [param a0] to [param a1] (radians, y down: 0..PI is the lower half).
+static func _arc(c: Vector2, rx: float, ry: float, a0: float, a1: float, n: int = 12) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i: int in n + 1:
+		var a: float = lerpf(a0, a1, float(i) / float(n))
+		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
+	return pts
 
 
 static func _draw_tricycle(canvas: CanvasItem, foot: Vector2, s: float, phase: float) -> void:

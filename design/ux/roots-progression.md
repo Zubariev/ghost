@@ -115,6 +115,17 @@ Node states — readable without colour (size, ring, glow):
 | Selected | extra brass outer ring; shown in the node panel |
 
 Branch colours (palette keys from `progression.json`): trunk amber, rooms gold, ghost green, children mauve.
+
+**Changed 2026-12-04 at user request (painted roots art):** with the painted knots
+(`assets/data/crafting/roots_art.json`), knot colour now shows state instead of the branch colour:
+locked brown (small), can't-afford violet (no glow), affordable amber with a wide pulsing halo,
+owned mint, drawn slightly larger, with a small steady halo. The owned node's gold ring is
+dropped because the painted knot has its own frame. The selected ring is unchanged. Roots are
+drawn thicker, each one a painted piece fitted to its length and scaled about evenly (a piece too
+long is cut at the child knot, never squashed or stretched), with a thin dark outline. They are
+clipped to the soil and never cross the ground line. Owned roots are a little warmer and brighter
+than unowned ones, with no glare. The table above still describes the flat fallback
+used when the art is missing.
 The whole network is drawn from the first visit, locked parts dimmed (user choice 2026-11-27).
 
 | Screen state | Trigger | What changes |

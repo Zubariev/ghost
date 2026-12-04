@@ -148,11 +148,24 @@ body in rig poses; the outline box shares the top line and scale with its view.
 | marker `!` (FRIGHT) | `fright` (front): jolt up, arms flung out, tremble; holds |
 | marker `?` (noticing, inspecting, searching) | `anxious` (front): hunched, hands drawn together in front (wringing), looking left and right |
 | pose `broken` | `slump` (front) |
+| pose `sit`, eating, seat facing the camera, rig has an `eat` clip (father) | `eat` (front): frame-animated painted pose; rigs without it use `sit` |
 | pose `sit` (rest, eat, read, computer, draw, dolls) | `sit` — the painted seated pose, breathing |
 | pose `sleep` | not rigged yet: the code draws the sleeper in bed |
 | pose `walk` | `walk_side` (mirrored for left) / `walk_front` / `walk_back` by the facing in metres |
 | standing in an activity with a clip of that name | e.g. `cook` (back view at the stove) |
 | anything else | `idle_front` / `idle_side` / `idle_back` |
+
+**Frame-animated painted poses (2026-12-01).** A painted pose can be a sprite sheet instead of one
+picture. Source frames are cut from the sheet into
+`art/concepts/characters/family/<id>/frames/` (1024x1024, white background, like `src`). In
+`rig_src.json` the part gets `"frames": ["frames/read_00.png", ...]` (`src` stays frame 0) and the
+clip `"fps"`, `"frames": [indices into the part's frames, in play order]`, `"loop"`, with `length =
+len(frames)/fps` and usually empty `tracks`. `tools/art/rig_build.py` cuts every frame like `src` and
+writes `<view>_<part>_fNN.png`; `rig.json` gets the part's `texture` (frame 0) plus `"frames":
+[{"texture", "origin"}, ...]` (each frame is cropped to its own bounds, so has its own origin).
+`CharacterRig.clip_frame(clip, t)` maps clip time to a frame (loops wrap, others hold the last) and
+`CharacterAnimator` passes it to `draw`; a clip change restarts at the first frame. Sprite-sheet
+frames replaced grandpa `read` and `sit_side`, daughter `tricycle`, and added father `eat`.
 
 Principles used: eased keys (ease in and out); breathing and weight shift in idles; walk with body
 bob twice per stride, opposing arm swing, a lean, head counter-bob; anticipation and settle in

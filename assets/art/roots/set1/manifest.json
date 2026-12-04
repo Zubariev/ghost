@@ -1,0 +1,329 @@
+{
+	"branch_scale": 0.5,
+	"branches": [
+		{
+			"end": [
+				281,
+				50.6
+			],
+			"file": "branch_01.png",
+			"size": [
+				281,
+				84
+			],
+			"start": [
+				0,
+				48.9
+			],
+			"stem": 12.0
+		},
+		{
+			"end": [
+				229,
+				64.6
+			],
+			"file": "branch_02.png",
+			"size": [
+				229,
+				100
+			],
+			"start": [
+				0,
+				69.0
+			],
+			"stem": 11.0
+		},
+		{
+			"end": [
+				190,
+				91.3
+			],
+			"file": "branch_03.png",
+			"size": [
+				190,
+				107
+			],
+			"start": [
+				0,
+				84.1
+			],
+			"stem": 12.0
+		},
+		{
+			"end": [
+				210,
+				59.9
+			],
+			"file": "branch_04.png",
+			"size": [
+				210,
+				130
+			],
+			"start": [
+				0,
+				68.9
+			],
+			"stem": 13.0
+		},
+		{
+			"end": [
+				285,
+				77.9
+			],
+			"file": "branch_05.png",
+			"size": [
+				285,
+				95
+			],
+			"start": [
+				0,
+				68.8
+			],
+			"stem": 12.0
+		},
+		{
+			"end": [
+				168,
+				91.4
+			],
+			"file": "branch_06.png",
+			"size": [
+				168,
+				153
+			],
+			"start": [
+				0,
+				104.8
+			],
+			"stem": 13.0
+		},
+		{
+			"end": [
+				232,
+				39.1
+			],
+			"file": "branch_07.png",
+			"size": [
+				232,
+				59
+			],
+			"start": [
+				0,
+				41.9
+			],
+			"stem": 12.0
+		},
+		{
+			"end": [
+				245,
+				80.4
+			],
+			"file": "branch_08.png",
+			"size": [
+				245,
+				137
+			],
+			"start": [
+				0,
+				78.4
+			],
+			"stem": 13.0
+		},
+		{
+			"end": [
+				271,
+				78.2
+			],
+			"file": "branch_09.png",
+			"size": [
+				271,
+				100
+			],
+			"start": [
+				0,
+				80.3
+			],
+			"stem": 12.0
+		},
+		{
+			"end": [
+				174,
+				93.7
+			],
+			"file": "branch_10.png",
+			"size": [
+				174,
+				147
+			],
+			"start": [
+				0,
+				32.7
+			],
+			"stem": 17.0
+		},
+		{
+			"end": [
+				204,
+				37.3
+			],
+			"file": "branch_11.png",
+			"size": [
+				204,
+				144
+			],
+			"start": [
+				0,
+				76.3
+			],
+			"stem": 16.0
+		}
+	],
+	"knot_scale": 0.75,
+	"knots": {
+		"amber_large": {
+			"file": "knot_amber_large.png",
+			"glow": "f3c588",
+			"size": [
+				80,
+				80
+			]
+		},
+		"amber_medium": {
+			"file": "knot_amber_medium.png",
+			"glow": "f6ca8c",
+			"size": [
+				71,
+				71
+			]
+		},
+		"amber_small": {
+			"file": "knot_amber_small.png",
+			"glow": "f8cd91",
+			"size": [
+				50,
+				50
+			]
+		},
+		"brown_large": {
+			"file": "knot_brown_large.png",
+			"glow": "b0977a",
+			"size": [
+				79,
+				78
+			]
+		},
+		"brown_medium": {
+			"file": "knot_brown_medium.png",
+			"glow": "b49a7d",
+			"size": [
+				70,
+				70
+			]
+		},
+		"brown_small": {
+			"file": "knot_brown_small.png",
+			"glow": "b1977a",
+			"size": [
+				49,
+				50
+			]
+		},
+		"green_large": {
+			"file": "knot_green_large.png",
+			"glow": "757d77",
+			"size": [
+				76,
+				76
+			]
+		},
+		"green_medium": {
+			"file": "knot_green_medium.png",
+			"glow": "747d77",
+			"size": [
+				65,
+				65
+			]
+		},
+		"green_small": {
+			"file": "knot_green_small.png",
+			"glow": "757f79",
+			"size": [
+				48,
+				47
+			]
+		},
+		"mint_large": {
+			"file": "knot_mint_large.png",
+			"glow": "95b2a1",
+			"size": [
+				77,
+				77
+			]
+		},
+		"mint_medium": {
+			"file": "knot_mint_medium.png",
+			"glow": "99b6a5",
+			"size": [
+				68,
+				67
+			]
+		},
+		"mint_small": {
+			"file": "knot_mint_small.png",
+			"glow": "8eac9b",
+			"size": [
+				49,
+				49
+			]
+		},
+		"pink_large": {
+			"file": "knot_pink_large.png",
+			"glow": "cd93b0",
+			"size": [
+				79,
+				78
+			]
+		},
+		"pink_medium": {
+			"file": "knot_pink_medium.png",
+			"glow": "ce94b0",
+			"size": [
+				68,
+				68
+			]
+		},
+		"pink_small": {
+			"file": "knot_pink_small.png",
+			"glow": "c78eab",
+			"size": [
+				49,
+				48
+			]
+		},
+		"violet_large": {
+			"file": "knot_violet_large.png",
+			"glow": "927f8a",
+			"size": [
+				76,
+				76
+			]
+		},
+		"violet_medium": {
+			"file": "knot_violet_medium.png",
+			"glow": "96828e",
+			"size": [
+				65,
+				65
+			]
+		},
+		"violet_small": {
+			"file": "knot_violet_small.png",
+			"glow": "95828d",
+			"size": [
+				47,
+				47
+			]
+		}
+	},
+	"source": "Ігровий набір кореневих шляхів і вузлів.png"
+}

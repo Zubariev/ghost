@@ -874,6 +874,39 @@
 					"z": 0
 				}
 			}
+		},
+		"eat": {
+			"foot": [
+				512,
+				974
+			],
+			"faces_left": false,
+			"parts": {
+				"body": {
+					"src": "frames/eat_00.png",
+					"frames": [
+						"frames/eat_00.png",
+						"frames/eat_01.png",
+						"frames/eat_02.png",
+						"frames/eat_03.png",
+						"frames/eat_04.png",
+						"frames/eat_05.png",
+						"frames/eat_06.png",
+						"frames/eat_07.png",
+						"frames/eat_08.png",
+						"frames/eat_09.png",
+						"frames/eat_10.png",
+						"frames/eat_11.png"
+					],
+					"comp": "all",
+					"pivot": [
+						512,
+						600
+					],
+					"parent": "",
+					"z": 0
+				}
+			}
 		}
 	},
 	"clips": {
@@ -2587,6 +2620,33 @@
 					]
 				]
 			}
+		},
+		"eat": {
+			"view": "eat",
+			"length": 3.0,
+			"loop": true,
+			"fps": 6,
+			"frames": [
+				0,
+				0,
+				1,
+				2,
+				3,
+				4,
+				4,
+				4,
+				5,
+				5,
+				5,
+				5,
+				6,
+				7,
+				8,
+				9,
+				10,
+				11
+			],
+			"tracks": {}
 		}
 	}
 }

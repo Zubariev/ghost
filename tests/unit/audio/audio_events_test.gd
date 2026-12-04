@@ -12,7 +12,10 @@ const DATA := {
 		"loop_cooking": {"files": ["res://c1.mp3", "res://c2.mp3"], "bus": "Ambience", "loop": true, "together": true},
 		"amb_window": {"file": "res://w.mp3", "bus": "Ambience", "loop": true},
 		"sfx_lamp_out": {"file": "res://l.mp3", "bus": "SFX"},
+		"sfx_m": {"file": "res://m.mp3", "bus": "SFX", "delay_seconds": 0.25, "cooldown_seconds": 1.0, "start_seconds": 0.17},
+		"sfx_c": {"file": "res://c.mp3", "bus": "SFX"},
 	},
+	"scare_voices": {"father": "sfx_m", "son": "sfx_c", "mother": "sfx_missing"},
 	"music": {"default": "music_house", "rooms": {"attic": "music_attic"}, "night_offset_db": -4.0},
 	"objects": {"lamp:out": "sfx_lamp_out"},
 	"activity_loops": {"cook": "loop_cooking", "computer": "loop_missing_file"},
@@ -74,3 +77,35 @@ func test_someone_reading_makes_a_now_and_then_sound() -> void:
 func test_an_event_can_play_its_files_together() -> void:
 	assert_bool(_events().together("loop_cooking")).is_true()
 	assert_bool(_events().together("sfx_lamp_out")).is_false()
+
+
+## Scare voices (2026-12-01): a family member who catches the ghost cries out in their own voice.
+func test_a_mapped_family_member_has_a_scare_voice() -> void:
+	assert_str(_events().voice_for("father")).is_equal("sfx_m")
+	assert_str(_events().voice_for("son")).is_equal("sfx_c")
+
+
+func test_a_voice_without_an_event_or_an_unmapped_person_is_silent() -> void:
+	assert_str(_events().voice_for("mother")).is_empty()
+	assert_str(_events().voice_for("ghost")).is_empty()
+
+
+func test_delay_and_cooldown_are_read_and_default_to_zero() -> void:
+	assert_float(_events().delay_seconds("sfx_m")).is_equal(0.25)
+	assert_float(_events().cooldown_seconds("sfx_m")).is_equal(1.0)
+	assert_float(_events().delay_seconds("sfx_c")).is_equal(0.0)
+	assert_float(_events().cooldown_seconds("sfx_c")).is_equal(0.0)
+
+
+func test_the_real_data_gives_all_six_family_members_a_voice_whose_file_exists() -> void:
+	var real := AudioEvents.new(JsonData.read(AudioEvents.DATA_PATH))
+	for npc: String in ["father", "mother", "grandpa", "grandma", "son", "daughter"]:
+		var id: String = real.voice_for(npc)
+		assert_str(id).is_not_empty()
+		for path: String in real.files(id):
+			assert_bool(ResourceLoader.exists(path)).is_true()
+
+
+func test_start_seconds_skips_a_silent_lead_in_and_defaults_to_zero() -> void:
+	assert_float(_events().start_seconds("sfx_m")).is_equal_approx(0.17, 0.0001)
+	assert_float(_events().start_seconds("sfx_c")).is_equal(0.0)

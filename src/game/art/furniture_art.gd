@@ -126,9 +126,9 @@ static func _parts(kind: String, uv: Vector2, state: StringName, is_day: bool) -
 				[_rect(-20, -42, -15, 0), Palette.WOOD_DARK],
 				[_rect(15, -42, 20, 0), Palette.WOOD_DARK],
 			]
-		"sideboard", "chest", "toy_box", "crate":
-			var colors: Dictionary = {"sideboard": Palette.WOOD_DARK, "chest": Palette.WOOD, "toy_box": Palette.FABRIC_BLUE, "crate": Palette.WOOD_LIGHT}
-			var size: Dictionary = {"sideboard": Vector2(150, 80), "chest": Vector2(110, 52), "toy_box": Vector2(80, 50), "crate": Vector2(70, 56)}
+		"sideboard", "chest", "toy_box":   # crate: every crate is painted (basement/crate, 2026-12-04)
+			var colors: Dictionary = {"sideboard": Palette.WOOD_DARK, "chest": Palette.WOOD, "toy_box": Palette.FABRIC_BLUE}
+			var size: Dictionary = {"sideboard": Vector2(150, 80), "chest": Vector2(110, 52), "toy_box": Vector2(80, 50)}
 			return _box(size[kind].x, size[kind].y, 22, colors[kind], Palette.WOOD_LIGHT)
 		"rug":
 			return [
@@ -174,13 +174,6 @@ static func _parts(kind: String, uv: Vector2, state: StringName, is_day: bool) -
 					parts.append([_rect(-48 + row * 10, y + 8, -30 + row * 10, y + 40), Palette.IRON_TOP])
 					parts.append([_rect(10, y + 14, 46, y + 22), Palette.BRASS_DARK])
 				parts.append([_rect(-60, y + 38, 60, y + 44), Palette.WOOD])
-			return parts
-		"stairs":
-			var parts: Array = []
-			for step: int in 6:
-				var y: float = -float(step) * 30.0
-				parts.append([_rect(-70 + step * 4, y - 30, 70 - step * 4, y), Palette.WOOD if step % 2 == 0 else Palette.WOOD_LIGHT])
-			parts.append([_rect(-78, -190, -70, 0), Palette.WOOD_DARK])
 			return parts
 		"coat_stand":
 			return [

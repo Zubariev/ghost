@@ -737,7 +737,17 @@
 			],
 			"parts": {
 				"body": {
-					"src": "pose_tricycle.png",
+					"src": "frames/tricycle_00.png",
+					"frames": [
+						"frames/tricycle_00.png",
+						"frames/tricycle_01.png",
+						"frames/tricycle_02.png",
+						"frames/tricycle_03.png",
+						"frames/tricycle_04.png",
+						"frames/tricycle_05.png",
+						"frames/tricycle_06.png",
+						"frames/tricycle_07.png"
+					],
 					"comp": "all",
 					"pivot": [
 						514,
@@ -2222,40 +2232,18 @@
 			"view": "tricycle",
 			"length": 0.8,
 			"loop": true,
-			"tracks": {
-				"root": [
-					[
-						0,
-						0,
-						0,
-						0
-					],
-					[
-						0.2,
-						0,
-						0,
-						-1.5
-					],
-					[
-						0.4,
-						0,
-						0,
-						0
-					],
-					[
-						0.6,
-						0,
-						0,
-						-1.5
-					],
-					[
-						0.8,
-						0,
-						0,
-						0
-					]
-				]
-			}
+			"fps": 10,
+			"frames": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6,
+				7
+			],
+			"tracks": {}
 		}
 	}
 }

@@ -58,17 +58,41 @@
 			"sprite": "res://assets/art/props/children_bedroom/bed.png",
 			"anchor": [
 				0.5,
-				0.9623
+				0.6284
 			],
-			"scale": 0.5
+			"scale": 0.5,
+			"effects": {
+				"points": {
+					"pillow": [
+						0.0,
+						-54.0
+					],
+					"quilt": [
+						0.0,
+						-24.9
+					]
+				}
+			}
 		},
 		"children_bedroom/bed:starry": {
 			"sprite": "res://assets/art/props/children_bedroom/bed_starry.png",
 			"anchor": [
 				0.5,
-				0.9672
+				0.6377
 			],
-			"scale": 0.5
+			"scale": 0.5,
+			"effects": {
+				"points": {
+					"pillow": [
+						0.8,
+						-46.5
+					],
+					"quilt": [
+						0.8,
+						-24.5
+					]
+				}
+			}
 		},
 		"children_bedroom/computer_desk": {
 			"sprite": "res://assets/art/props/children_bedroom/computer_desk_working.png",
@@ -227,9 +251,29 @@
 			"sprite": "res://assets/art/props/grandparents_bedroom/double_bed.png",
 			"anchor": [
 				0.5,
-				0.9796
+				0.6741
 			],
-			"scale": 0.5
+			"scale": 0.5,
+			"effects": {
+				"points": {
+					"pillow_l": [
+						-17.1,
+						-68.1
+					],
+					"pillow_r": [
+						17.1,
+						-68.1
+					],
+					"quilt_l": [
+						-17.1,
+						-31.7
+					],
+					"quilt_r": [
+						17.1,
+						-31.7
+					]
+				}
+			}
 		},
 		"grandparents_bedroom/dresser": {
 			"sprite": "res://assets/art/props/grandparents_bedroom/dresser.png",
@@ -532,9 +576,29 @@
 			"sprite": "res://assets/art/props/parents_bedroom/double_bed.png",
 			"anchor": [
 				0.5,
-				0.9787
+				0.6453
 			],
-			"scale": 0.5
+			"scale": 0.5,
+			"effects": {
+				"points": {
+					"pillow_l": [
+						-17.4,
+						-56.1
+					],
+					"pillow_r": [
+						18.0,
+						-56.1
+					],
+					"quilt_l": [
+						-17.4,
+						-23.7
+					],
+					"quilt_r": [
+						18.0,
+						-23.7
+					]
+				}
+			}
 		},
 		"parents_bedroom/floor_lamp": {
 			"sprite": "res://assets/art/props/lamps/floor_lamp_standard_lit.png",
@@ -666,7 +730,7 @@
 			"sprite": "res://assets/art/props/upper_corridor/stairs.png",
 			"anchor": [
 				0.5,
-				0.9769
+				0.9604
 			],
 			"scale": 0.5
 		},
@@ -1086,6 +1150,22 @@
 			"anchor": [
 				0.5,
 				0.9876
+			],
+			"scale": 0.5
+		},
+		"basement/crate": {
+			"sprite": "res://assets/art/props/basement/crate.png",
+			"anchor": [
+				0.5,
+				0.9506
+			],
+			"scale": 0.5
+		},
+		"basement/stairs": {
+			"sprite": "res://assets/art/props/basement/stairs.png",
+			"anchor": [
+				0.5,
+				0.9883
 			],
 			"scale": 0.5
 		}

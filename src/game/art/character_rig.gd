@@ -10,6 +10,11 @@
 ## ("smooth", the default), or "linear" — constant speed, for a planted foot that must move back
 ## exactly as fast as the body moves on (walks, 2026-11-20).
 ##
+## Frame-animated painted poses (2026-12-01): a part may carry "frames": [{texture, origin}, ...]
+## (each frame is cropped to its own bounds, so each has its own origin); "texture"/"origin" stay
+## frame 0. A clip with "fps" and "frames" (indices into the part's frame list, in play order)
+## picks the frame to show: see [method clip_frame] and the `frame` argument of [method draw].
+##
 ## [codeblock]
 ## var rig := CharacterRig.load_for("grandma")
 ## var pose: Dictionary = rig.sample("walk_side", 0.4)
@@ -69,6 +74,20 @@ func clip_length(name: String) -> float:
 	return float(clips.get(name, {}).get("length", 1.0))
 
 
+## The painted-pose frame to show for clip [param name] at [param t] seconds (2026-12-01): the
+## clip's "frames" list (indices into the part's frames, in play order) stepped at its "fps";
+## looping clips wrap around the list, others hold its last entry. 0 for clips without frames.
+func clip_frame(name: String, t: float) -> int:
+	var clip: Dictionary = clips.get(name, {})
+	var order: Array = clip.get("frames", [])
+	if order.is_empty():
+		return 0
+	var step: int = int(floorf(maxf(0.0, t) * float(clip.get("fps", 1.0))))
+	var n: int = order.size()
+	var i: int = posmod(step, n) if bool(clip.get("loop", true)) else mini(step, n - 1)
+	return int(order[i])
+
+
 ## The pose of clip [param name] at [param t] seconds (looping clips wrap; others hold the end).
 func sample(name: String, t: float) -> Dictionary:
 	var clip: Dictionary = clips.get(name, {})
@@ -102,9 +121,10 @@ func screen_scale(view: String, s: float) -> float:
 
 ## Draws the figure in [param view] with [param pose], its foot on [param foot] at room scale
 ## [param s]; [param flip] mirrors it (facing left in the side view). [param squeeze] (0..1)
-## narrows it for a turn between views. [param tint] modulates every part.
+## narrows it for a turn between views. [param tint] modulates every part. [param frame] picks the
+## painted frame of parts that have "frames" (wrapped to their count; 2026-12-01); other parts ignore it.
 func draw(canvas: CanvasItem, view: String, pose: Dictionary, foot: Vector2, s: float, flip: bool,
-		squeeze: float = 1.0, tint: Color = Color.WHITE) -> void:
+		squeeze: float = 1.0, tint: Color = Color.WHITE, frame: int = 0) -> void:
 	if not views.has(view):
 		return
 	var v: Dictionary = views[view]
@@ -118,12 +138,22 @@ func draw(canvas: CanvasItem, view: String, pose: Dictionary, foot: Vector2, s: 
 		world[name] = _world(v["parts"], name, pose, world)
 	for name: String in _order[view]:
 		var part: Dictionary = v["parts"][name]
-		var tex: Texture2D = _texture(String(part["texture"]))
+		var shown: Dictionary = frame_of(part, frame)
+		var tex: Texture2D = _texture(String(shown["texture"]))
 		if tex == null:
 			continue
 		canvas.draw_set_transform_matrix(to_screen * world[name])
-		canvas.draw_texture(tex, Vector2(float(part["origin"][0]), float(part["origin"][1])), tint)
+		canvas.draw_texture(tex, Vector2(float(shown["origin"][0]), float(shown["origin"][1])), tint)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## The {texture, origin} of [param part] (a part dictionary) for [param frame]: its own frame
+## (wrapped to the frame count) when it has "frames", else the part itself (2026-12-01).
+static func frame_of(part: Dictionary, frame: int) -> Dictionary:
+	var frames: Array = part.get("frames", [])
+	if frames.is_empty():
+		return part
+	return frames[posmod(frame, frames.size())]
 
 
 ## Screen point of a part's pivot (e.g. "head" for a float or a breath cloud).

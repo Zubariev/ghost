@@ -828,7 +828,19 @@
 			],
 			"parts": {
 				"body": {
-					"src": "pose_read.png",
+					"src": "frames/read_00.png",
+					"frames": [
+						"frames/read_00.png",
+						"frames/read_01.png",
+						"frames/read_02.png",
+						"frames/read_03.png",
+						"frames/read_04.png",
+						"frames/read_05.png",
+						"frames/read_06.png",
+						"frames/read_07.png",
+						"frames/read_08.png",
+						"frames/read_09.png"
+					],
 					"comp": "all",
 					"pivot": [
 						512,
@@ -848,7 +860,17 @@
 			],
 			"parts": {
 				"body": {
-					"src": "pose_sit_side.png",
+					"src": "frames/sit_side_00.png",
+					"frames": [
+						"frames/sit_side_00.png",
+						"frames/sit_side_01.png",
+						"frames/sit_side_02.png",
+						"frames/sit_side_03.png",
+						"frames/sit_side_04.png",
+						"frames/sit_side_05.png",
+						"frames/sit_side_06.png",
+						"frames/sit_side_07.png"
+					],
 					"comp": "all",
 					"pivot": [
 						480,
@@ -2374,98 +2396,84 @@
 		},
 		"sit_side": {
 			"view": "sit_side",
-			"length": 3.0,
+			"length": 2.8333,
 			"loop": true,
-			"tracks": {
-				"body": [
-					[
-						0,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						0.7,
-						2.5,
-						0,
-						1,
-						1.005
-					],
-					[
-						1.3,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						2.2,
-						1,
-						0,
-						0.5,
-						1.008
-					],
-					[
-						3,
-						0,
-						0,
-						0,
-						1
-					]
-				]
-			}
+			"fps": 6,
+			"frames": [
+				5,
+				6,
+				7,
+				7,
+				0,
+				1,
+				2,
+				3,
+				3,
+				3,
+				3,
+				4,
+				4,
+				4,
+				4,
+				4,
+				4
+			],
+			"tracks": {}
 		},
 		"read": {
 			"view": "read",
-			"length": 5.0,
+			"length": 7.6667,
 			"loop": true,
-			"tracks": {
-				"body": [
-					[
-						0,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						1.6,
-						0.8,
-						0,
-						-0.6,
-						1.01
-					],
-					[
-						2.4,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						3.2,
-						-0.6,
-						0,
-						0.6,
-						1
-					],
-					[
-						4.2,
-						0.4,
-						0,
-						-0.4,
-						1.008
-					],
-					[
-						5,
-						0,
-						0,
-						0,
-						1
-					]
-				]
-			}
+			"fps": 6,
+			"frames": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				1,
+				2,
+				3,
+				4,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				5,
+				6,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				7,
+				8,
+				8,
+				8,
+				8,
+				8,
+				8,
+				9,
+				0,
+				0,
+				0
+			],
+			"tracks": {}
 		}
 	}
 }

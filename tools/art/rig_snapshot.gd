@@ -1,6 +1,7 @@
 ## Renders a rig pose to a PNG without a window (dev tool, 2026-11-20): software compositing of the
 ## parts with CharacterRig's own transforms, so a pose can be checked headless.
-## -- <npc_id> <clip> <t seconds> <out.png> [scale=1]
+## -- <npc_id> <clip> <t seconds> <out.png> [scale=1] [frame]
+## [frame] forces a painted-pose frame; by default the clip's own frame at t (2026-12-01).
 extends SceneTree
 
 
@@ -10,6 +11,7 @@ func _initialize() -> void:
 	var view: String = rig.clip_view(a[1])
 	var pose: Dictionary = rig.sample(a[1], float(a[2]))
 	var k: float = float(a[4]) if a.size() > 4 else 1.0
+	var frame: int = int(a[5]) if a.size() > 5 else rig.clip_frame(a[1], float(a[2]))
 	var v: Dictionary = rig.views[view]
 	var parts: Dictionary = v["parts"]
 	var out := Image.create(int(500 * k), int(450 * k), false, Image.FORMAT_RGBA8)
@@ -20,10 +22,11 @@ func _initialize() -> void:
 	var cache: Dictionary = {}
 	for name: String in names:
 		var p: Dictionary = parts[name]
-		var tex := Image.load_from_file(ProjectSettings.globalize_path(String(p["texture"])))
+		var shown: Dictionary = CharacterRig.frame_of(p, frame)
+		var tex := Image.load_from_file(ProjectSettings.globalize_path(String(shown["texture"])))
 		tex.convert(Image.FORMAT_RGBA8)
 		var world: Transform2D = rig._world(parts, name, pose, cache)
-		var to_out := Transform2D(0.0, Vector2(k, k), 0.0, shift) * world * Transform2D(0.0, Vector2(float(p["origin"][0]), float(p["origin"][1])))
+		var to_out := Transform2D(0.0, Vector2(k, k), 0.0, shift) * world * Transform2D(0.0, Vector2(float(shown["origin"][0]), float(shown["origin"][1])))
 		var inv: Transform2D = to_out.affine_inverse()
 		var corners := [Vector2.ZERO, Vector2(tex.get_width(), 0), Vector2(tex.get_size()), Vector2(0, tex.get_height())]
 		var box := Rect2(to_out * corners[0], Vector2.ZERO)

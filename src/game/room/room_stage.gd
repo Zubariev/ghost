@@ -25,6 +25,9 @@ const RING_WIDTH: float = 6.0
 const RING_HEIGHT: float = 150.0
 const RING_COLOR := Color(0.72, 0.9, 1.0)
 const WISP_COLOR := Color(0.75, 0.92, 1.0)
+## How far (screen px) behind the staircase piece someone on its path is sorted (strictly behind:
+## the sort is not stable on ties).
+const STAIRS_BEHIND: float = 0.5
 
 var sim: HouseSim
 var navigator: GhostNavigator
@@ -323,6 +326,7 @@ func _draw() -> void:
 		_draw_motes(room_id)
 	# Depth-sorted content: [screen y, callable]
 	var items: Array = []
+	var stairs_y: float = INF   # the staircase's sort y: people on its path are drawn behind it
 	for piece: Dictionary in layout.pieces(room_id):
 		var kind: String = String(piece["kind"])
 		if bool(piece.get("decor", false)) and not storybook and not decor_has_art(piece, visuals, surfaces, room_id):
@@ -339,6 +343,8 @@ func _draw() -> void:
 			y = -10000.0
 		elif FurnitureArt.is_wall(kind) or (storybook and StorybookArt.is_wall(kind)):
 			y = -5000.0
+		if kind == "stairs":
+			stairs_y = minf(stairs_y, y)
 		var target_key: String = object_id if not object_id.is_empty() else String(piece.get("pickup", piece.get("hide_id", "")))
 		var highlighted: bool = target_key == target_object and not target_key.is_empty()
 		items.append([y, _draw_piece.bind(piece, uv, state, highlighted, not target_key.is_empty(), storybook)])
@@ -357,17 +363,19 @@ func _draw() -> void:
 		var uv: Vector2 = placed["uv"]
 		var facing_left: bool = Vector2(placed["facing"]).x < 0.0
 		# on the stairs (sprint 003, S3-D1): raised or sunk by the lift, faded at the far end; sorted
-		# by the floor point as everyone else
+		# behind the staircase (2026-12-04), everyone else by their floor point
+		var sort_y: float = person_sort_y(uv, placed.has("climb"), stairs_y)
 		var lift: float = float(placed.get("lift", 0.0))
 		var alpha: float = float(placed.get("alpha", 1.0))
 		var foot: Vector2 = RoomGeometry.project(uv, lift)
 		if alpha <= 0.01:
 			continue
 		if _animators.has(i) and String(placed["pose"]) != "sleep":
-			items.append([RoomGeometry.to_screen(uv).y, _draw_rigged.bind(i, foot, RoomGeometry.scale_at(uv.y), alpha, absf(lift) < 0.05)])
+			items.append([sort_y, _draw_rigged.bind(i, foot, RoomGeometry.scale_at(uv.y), alpha, absf(lift) < 0.05)])
 		elif alpha > 0.5:   # fallback for anyone without a painted rig: no tint, shown once half faded in
-			items.append([RoomGeometry.to_screen(uv).y, FamilyArt.draw_person.bind(self, routine.schedule.npc_id,
-				foot, RoomGeometry.scale_at(uv.y), String(placed["pose"]), _walk_phase, facing_left)])
+			items.append([sort_y, FamilyArt.draw_person.bind(self, routine.schedule.npc_id,
+				foot, RoomGeometry.scale_at(uv.y), String(placed["pose"]), _walk_phase, facing_left,
+				_bed_points(room_id, uv) if String(placed["pose"]) == "sleep" else {})])
 		if placed.has("marker"):
 			markers.append([foot + Vector2(-6, -150 * RoomGeometry.scale_at(uv.y)), String(placed["marker"])])
 	var ghost_uv: Vector2 = navigator.uv
@@ -517,6 +525,47 @@ func _head_point(index: int, npc_id: String, foot: Vector2, s: float, pose: Stri
 
 
 # --- The painted ghost (Phase 3, 2026-11-21; docs/art/characters/GHOST.md §7) ------------------
+
+## Where a sleeper at [param uv] lies on the painted bed nearest it in [param room_id] (2026-12-04: beds
+## painted from the foot end): its "pillow" and "quilt" points, in screen px at depth 1 from the sleeper's
+## own floor point. A double bed has a pair per side ("pillow_l"/"quilt_l", "_r"), chosen by which side
+## of the bed's floor point the sleeper lies. Empty without a painting or points (old offsets).
+func _bed_points(room_id: String, uv: Vector2) -> Dictionary:
+	if visuals == null:
+		return {}
+	var best: Dictionary = {}
+	var best_d: float = INF
+	for piece: Dictionary in layout.pieces(room_id):
+		var kind: String = String(piece["kind"])
+		var d: float = uv.distance_to(Vector2(float(piece["u"]), float(piece["v"])))
+		if (kind == "bed" or kind == "double_bed") and d < best_d:
+			best_d = d
+			best = piece
+	if best.is_empty():
+		return {}
+	var points: Dictionary = visuals.effect_points(String(best["kind"]), String(best.get("variant", "")), room_id)
+	var bed_uv := Vector2(float(best["u"]), float(best["v"]))
+	var side: String = "_l" if uv.x < bed_uv.x else "_r"
+	var shift: Vector2 = (RoomGeometry.to_screen(uv) - RoomGeometry.to_screen(bed_uv)) / RoomGeometry.scale_at(uv.y)
+	var out: Dictionary = {}
+	for name: String in ["pillow", "quilt"]:
+		var key: String = name + side if points.has(name + side) else name
+		if points.has(key):
+			out[name] = Vector2(points[key]) - shift
+	return out
+
+
+## Where a family member at floor point [param uv] sorts among furniture and people (user,
+## 2026-12-04: people on the stairs went over the staircase; the balustrade and steps must cover
+## them). Off the stairs ([param on_stairs] false): by their floor point, as before. On a staircase
+## path: just behind the room's staircase piece, whose sort y is [param stairs_y] (INF: no
+## staircase in the room, sorted by the floor point).
+static func person_sort_y(uv: Vector2, on_stairs: bool, stairs_y: float) -> float:
+	var y: float = RoomGeometry.to_screen(uv).y
+	if on_stairs and stairs_y < INF:
+		return minf(y, stairs_y - STAIRS_BEHIND)
+	return y
+
 
 ## Where the ghost sorts among furniture and people: by his floor point, like everyone else; inside
 ## a wall (off the floor) he is drawn over the room.
@@ -813,23 +862,8 @@ func _draw_storybook_light(room_id: String) -> void:
 			var beam := PackedVector2Array([sill + Vector2(-52, -60), sill + Vector2(52, -60), patch + Vector2(110, 0), patch + Vector2(-90, 0)])
 			draw_colored_polygon(beam, Color(light, light.a * 0.45))
 			_floor_glow(patch, Vector2(130, 34), light)
-			if sim.house.get_object_state(String(piece.get("object", ""))) == &"open":
-				_draw_draught(uv)
-
-
-## Art Phase 2: a cold draught spreading over the floor from an open window — pale wavy
-## streaks drifting into the room.
-func _draw_draught(window_uv: Vector2) -> void:
-	for k: int in 4:
-		var points := PackedVector2Array()
-		var drift: float = fposmod(_time * 0.12 + float(k) * 0.25, 1.0)
-		for i: int in 14:
-			var t: float = float(i) / 13.0
-			var v: float = 0.03 + t * 0.3
-			var u: float = window_uv.x + (float(k) - 1.5) * 0.045 * (1.0 + t) + sin(t * 7.0 + _time * 1.6 + float(k)) * 0.012
-			points.append(RoomGeometry.to_screen(Vector2(u, v)))
-		var fade: float = sin(drift * PI)
-		draw_polyline(points, Color(Palette.SB_MOON, 0.22 * fade), 2.0, true)
+			# An open window's cold air is not drawn here: the wavy draught lines were removed
+			# (2026-12-04); a sprite animation of the window opening will show it (PropVisuals).
 
 
 func _floor_glow(centre: Vector2, radius: Vector2, color: Color) -> void:

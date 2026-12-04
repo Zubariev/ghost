@@ -1,5 +1,5 @@
 {
-	"_source": "Game audio (2026-11-29, /team-audio; spec production/audio/game-audio/sfx-spec.md; user decisions: The Mischievous Ghost on the menu and in the house, Spidersong in the attic, Stone Whisper in the basement, music fades under the end summary; festing = the family meal; inventoryFull cut to its first hit; only the room on screen is heard). events: id -> file (or files: one picked at random), bus (Music, SFX, Ambience, UI: default_bus_layout.tres), volume_db, loop, pitch_var (+/- share of pitch for one-shots), pitch (fixed pitch scale), max_seconds (stop and fade after this long), credit (the file's source, for the credits). music: which event plays in a room (rooms overrides default), night_offset_db, crossfade_seconds, end_fade_seconds. objects: kind:new_state -> one-shot. activity_loops: activity animation -> loop while someone in the room on screen does it. walk_loop / stairs_loop: while someone in the room on screen walks / is on stairs. activity_periodic: animation -> {event, every [min, max] real seconds}: a one-shot now and then while someone in the room on screen does it (reading: a page turns). An event with together: true plays all its files at once (layers) instead of one picked at random. window_day_loop: while a window in the room on screen is open by day. Events the game has but no file covers stay silent (spec section 2 lists the gaps). All values provisional; tune by ear. Tuning 2026-11-29 (user listening): doors quieter (-8 -> -18 dB), footsteps louder (-14 -> -9), the son's keyboard louder and on SFX (-14 -> -7), page turns while reading. Cooking (user 2026-11-29): cooking_1 + cooking_2 layered together; foodPrep3 removed at the user's request.",
+	"_source": "Game audio (2026-11-29, /team-audio; spec production/audio/game-audio/sfx-spec.md; user decisions: The Mischievous Ghost on the menu and in the house, Spidersong in the attic, Stone Whisper in the basement, music fades under the end summary; festing = the family meal; inventoryFull cut to its first hit; only the room on screen is heard). events: id -> file (or files: one picked at random), bus (Music, SFX, Ambience, UI: default_bus_layout.tres), volume_db, loop, pitch_var (+/- share of pitch for one-shots), pitch (fixed pitch scale), max_seconds (stop and fade after this long), credit (the file's source, for the credits). music: which event plays in a room (rooms overrides default), night_offset_db, crossfade_seconds, end_fade_seconds. objects: kind:new_state -> one-shot. activity_loops: activity animation -> loop while someone in the room on screen does it. walk_loop / stairs_loop: while someone in the room on screen walks / is on stairs. activity_periodic: animation -> {event, every [min, max] real seconds}: a one-shot now and then while someone in the room on screen does it (reading: a page turns). An event with together: true plays all its files at once (layers) instead of one picked at random. window_day_loop: while a window in the room on screen is open by day. Events the game has but no file covers stay silent (spec section 2 lists the gaps). All values provisional; tune by ear. Tuning 2026-11-29 (user listening): doors quieter (-8 -> -18 dB), footsteps louder (-14 -> -9), the son's keyboard louder and on SFX (-14 -> -7), page turns while reading. Cooking (user 2026-11-29): cooking_1 + cooking_2 layered together; foodPrep3 removed at the user's request. 2026-12-01 (/team-audio new-sfx; spec production/audio/new-sfx/sfx-spec.md; user decisions): when a family member catches the ghost (StealthSystem.contact, the FRIGHT '!' moment) they cry out in their own voice: scare_voices maps npc id -> event (adults by gender: male / female; son and daughter share the kids' voice, no pitch difference); a person not in the map stays silent. sfx_caught follows the cry after delay_seconds; sfx_ghost_returned plays in full (about 7 s, user: no cut, no ducking) once the ghost is back at its return point; music_endgame_lose plays on any loss as the end summary shows (the board plays it after the end; a win stays silent, no file). New optional event fields: delay_seconds (wait between the request and the start, default 0), cooldown_seconds (a repeat of the same id within this window is dropped, default 0). Levels unmeasured (no LUFS meter): starting points, tune by ear. Credits: source to confirm for all six files. Tuning 2026-12-01 (user listening: the new sounds came late): the files open with silence (measured: caught 0.79 s, returned 0.57 s, scares 0.11-0.2 s), so new optional field start_seconds (play from this point, skipping the silent lead-in); sfx_caught now sounds with the cry (no delay), sfx_ghost_returned 0.5 s after the catch (was 1.6), music_endgame_lose as the summary shows (was 1.5). Tuning 2026-12-01 (user listening, second pass): the cry moved from the catch to the moment the person notices the ghost (StealthSystem.noticed, their '?' appears); the catch keeps sfx_caught only.",
 	"events": {
 		"music_menu": {
 			"file": "res://assets/audio/music/mischievous_ghost.mp3",
@@ -135,7 +135,64 @@
 			"volume_db": -10.0,
 			"pitch_var": 0.08,
 			"credit": "floraphonic, handle paper foley 172688"
+		},
+		"sfx_scare_male": {
+			"file": "res://assets/audio/sfx/scare_male.mp3",
+			"bus": "SFX",
+			"volume_db": -10.0,
+			"pitch_var": 0.04,
+			"cooldown_seconds": 1.0,
+			"credit": "surprise-scary_male (source to confirm)",
+			"start_seconds": 0.17
+		},
+		"sfx_scare_female": {
+			"file": "res://assets/audio/sfx/scare_female.mp3",
+			"bus": "SFX",
+			"volume_db": -10.0,
+			"pitch_var": 0.04,
+			"cooldown_seconds": 1.0,
+			"credit": "surprise-scary_female (source to confirm)",
+			"start_seconds": 0.08
+		},
+		"sfx_scare_child": {
+			"file": "res://assets/audio/sfx/scare_child.mp3",
+			"bus": "SFX",
+			"volume_db": -10.0,
+			"pitch_var": 0.04,
+			"cooldown_seconds": 1.0,
+			"credit": "surprise-scary (source to confirm)",
+			"start_seconds": 0.13
+		},
+		"sfx_caught": {
+			"file": "res://assets/audio/sfx/ghost_caught.mp3",
+			"bus": "SFX",
+			"volume_db": -8.0,
+			"cooldown_seconds": 1.0,
+			"credit": "ghost_was_cought (source to confirm)",
+			"start_seconds": 0.75
+		},
+		"sfx_ghost_returned": {
+			"file": "res://assets/audio/sfx/ghost_returned.mp3",
+			"bus": "SFX",
+			"volume_db": -10.0,
+			"delay_seconds": 0.5,
+			"credit": "respowned_on_back_yard (source to confirm)",
+			"start_seconds": 0.52
+		},
+		"music_endgame_lose": {
+			"file": "res://assets/audio/sfx/game_over_lose.mp3",
+			"bus": "Music",
+			"volume_db": -8.0,
+			"credit": "game_over_loose (source to confirm)"
 		}
+	},
+	"scare_voices": {
+		"father": "sfx_scare_male",
+		"grandpa": "sfx_scare_male",
+		"mother": "sfx_scare_female",
+		"grandma": "sfx_scare_female",
+		"son": "sfx_scare_child",
+		"daughter": "sfx_scare_child"
 	},
 	"music": {
 		"default": "music_house",

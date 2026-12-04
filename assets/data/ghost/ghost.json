@@ -9,5 +9,7 @@
 	"respawn_room": "back_yard",
 	"respawn_uv": [0.5, 0.82],
 	"_max_respawns": "Sprint 003 (S3-B2, user decision D1 2026-11-28): recoveries after a catch. Catches 1..max return the ghost; the next catch ends the game (GhostRespawns).",
-	"max_respawns": 3
+	"max_respawns": 3,
+	"_floor_key_window_s": "User request 2026-12-04 (FloorInputBuffer): changing floor works with Space and W/S in either order — held together, pressed together, or one tapped after the other within this many real seconds. Provisional tuning.",
+	"floor_key_window_s": 0.4
 }
