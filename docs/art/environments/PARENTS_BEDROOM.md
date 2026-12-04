@@ -45,7 +45,7 @@ The bed and the wardrobe are large hiding spots; the wardrobe blocks sight and h
 | | Cozy | Haunted |
 |---|---|---|
 | Lamp | Lit: warm bedside light | Out: dark, moonlight from the window |
-| Window | Closed | Open: draught, frost; the sleepers get cold (breath is not shown while asleep) |
+| Window | Closed | Open: the sashes swing open (code), frost; the sleepers get cold (breath is not shown while asleep) |
 
 Room wear (every room, `ENVIRONMENT_GUIDELINES.md` §4): dust, stains and cobwebs when dirty, a sheen when
 clean, breath and cold corners when cold — drawn by the code over the painting, never painted in.
@@ -73,7 +73,7 @@ the back wall (depth 1); paint at 2× (SPRITE_SPEC §2). Cut out with `tools/spr
 
 | Kind | Images | Height guide | Subject (after the preamble) |
 |---|---|---|---|
-| window | Wall piece. Two images: `closed`, `open` (sash swung in, curtains drawn aside). Frost, draught and curtain sway are code. | ~150 px | a sash window with lace under heavy dusty-rose curtains |
+| window | Wall piece. Two images: `closed`, `open` (sash swung in, curtains drawn aside). Frost, the opening swing (WindowSwing, 2026-12-04) and curtain sway are code. | ~150 px | a sash window with lace under heavy dusty-rose curtains |
 | double_bed | One image, made bed; a sleeping person is drawn over it by the code. | ~95 px | a carved wooden double bed with a patchwork quilt and two pillows |
 | wardrobe | One image (doors shut). Blocks sight. | ~185 px | a tall walnut wardrobe with two doors and a hat box on top |
 | rug | Flat piece laid in the floor's perspective — keep code-drawn (perspective rug) or paint already projected (like the shell surfaces, LIVING_ROOM §8). | — | a soft rectangular rug, muted blue |

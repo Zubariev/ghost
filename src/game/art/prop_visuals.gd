@@ -29,6 +29,10 @@ var _night_lights: Dictionary = {}
 var _wear: Dictionary = {}
 ## room id -> side-wall portraits (art Phase 1): [{wall, v: [from, to], h: [from, to], variant}]
 var _wall_portraits: Dictionary = {}
+## room id -> its stairwell going down (2026-12-04, [StairWell]): {kind, size_m, sprite?}
+var _stair_wells: Dictionary = {}
+## A window's opening and closing ([WindowSwing]): visual_style.json "window_swing".
+var _window_swing: Dictionary = {}
 ## Loads a texture by path; injectable for tests. Default: ResourceLoader when the file exists.
 var _loader: Callable
 var _cache: Dictionary = {}
@@ -40,6 +44,8 @@ func _init(config: Dictionary, loader: Callable = Callable()) -> void:
 	_wall_portraits = config.get("wall_portraits", {})
 	_wear = config.get("wear", {})
 	_night_lights = config.get("night_lights", {})
+	_stair_wells = config.get("stair_wells", {})
+	_window_swing = config.get("window_swing", {})
 	_loader = loader if loader.is_valid() else _load_texture
 
 
@@ -60,11 +66,40 @@ func wear_config() -> Dictionary:
 	return _wear
 
 
+## The window swing's numbers ([WindowSwing]), from visual_style.json "window_swing".
+func window_swing_config() -> Dictionary:
+	return _window_swing
+
+
 ## Framed portraits hung on the side walls of [param room_id] (art config only: never furniture,
 ## never an obstacle). Each: wall "left"/"right", v [from, to] along the wall (0 back .. 1 front),
 ## h [from, to] up the wall (0 floor .. 1 top), variant.
 func wall_portraits(room_id: String) -> Array:
 	return _wall_portraits.get(room_id, [])
+
+
+## The stairwell of [param room_id] (user decision 2026-12-04: a floor opening drawn under people,
+## the staircase sprite as its railing; [StairWell]): {kind, size_m: Vector2, color (the flat hole
+## until the well is painted)}, empty when the room has
+## none. Its people are cut at the opening's front edge whether or not the well image exists yet.
+func stair_well(room_id: String) -> Dictionary:
+	var well: Dictionary = _stair_wells.get(room_id, {})
+	if well.is_empty():
+		return {}
+	var size: Array = well.get("size_m", [1.0, 1.0])
+	return {"kind": String(well.get("kind", "stairs")), "size_m": Vector2(float(size[0]), float(size[1])),
+		"color": Color(String(well.get("color", "000000"))), "cut_height_m": float(well.get("cut_height_m", 0.0))}
+
+
+## The painted well (the opening and its top treads, painted straight from above as a floor
+## texture) of [param room_id], or null: no well, or not painted yet ([code]tools/art/props.py[/code] adds its "sprite" once the image exists).
+func stair_well_texture(room_id: String) -> Texture2D:
+	var path: String = String((_stair_wells.get(room_id, {}) as Dictionary).get("sprite", ""))
+	if path.is_empty():
+		return null
+	if not _cache.has(path):
+		_cache[path] = _loader.call(path)
+	return _cache[path]
 
 
 ## The image path for a prop: the state's own image if given, else the prop's image; "" when

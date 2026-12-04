@@ -6,6 +6,9 @@ extends GdUnitTestSuite
 
 ## 20 frames per game minute: the coarsest the game runs (×3 at 60 fps).
 const FRAMES_PER_MINUTE: int = 20
+## An adult's height and head (m), for how much of a figure shows above the stairwell's cut line.
+const ADULT_M: float = 1.7
+const HEAD_M: float = 0.3
 
 var _sim: HouseSim
 var _layout: RoomLayout
@@ -61,19 +64,61 @@ func test_a_real_day_goes_up_and_down_by_the_stairs_only() -> void:
 				assert_float(float(placed.get("lift", 0.0))).override_failure_message("lifted off the stairs").is_equal(0.0)
 
 
+func test_the_corridor_flight_sinks_inside_its_stairwell_from_the_left() -> void:
+	# user 2026-12-04 (two-layer stairwell, UPPER_CORRIDOR.md §6): in at the left end, down to the
+	# right; every point below floor level lies inside the opening (it is cut at the opening's front
+	# edge on screen, so a point outside it would show the figure cut on bare floor)
+	var stairs: Vector2 = _layout.kind_uv("upper_corridor", "stairs")
+	var half: Vector2 = _layout.to_uv("upper_corridor", _footprint())
+	var opening := Rect2(stairs - half, half * 2.0)
+	var path: Array = _movement["stairs"]["upper_corridor"]["path"]
+	assert_float(float(path[0][0])).override_failure_message("the flight is entered at the left end").is_less(opening.position.x)
+	var last_u: float = -1.0
+	for point: Array in path:
+		if float(point[2]) < 0.0:
+			var uv := Vector2(float(point[0]), float(point[1]))
+			assert_bool(opening.has_point(uv)).override_failure_message("%s: below the floor outside the opening %s" % [point, opening]).is_true()
+			assert_float(uv.x).override_failure_message("%s: the flight goes down to the right" % [point]).is_greater(last_u)
+			last_u = uv.x
+
+
+func test_the_corridor_stairwell_matches_the_stairs_footprint() -> void:
+	# the art config's opening (visual_style.json stair_wells) is the gameplay footprint, never its own size
+	var visuals := PropVisuals.new(JsonData.read(PropVisuals.STYLE_PATH))
+	var well: Dictionary = visuals.stair_well("upper_corridor")
+	assert_str(String(well.get("kind", ""))).is_equal("stairs")
+	assert_vector(well["size_m"]).is_equal_approx(_footprint() * 2.0, Vector2(0.001, 0.001))
+
+
+func test_going_down_the_corridor_people_visibly_sink_below_the_rail() -> void:
+	# st05/st06 (2026-12-04): the parents walked behind the rail at nearly full height. With the
+	# shipped cut line (visual_style.json stair_wells cut_height_m), on the first step down an
+	# adult's feet are already cut; by the last fully visible point no more than their head shows;
+	# and they are wholly below the cut before they fade (nobody fades out standing tall).
+	var size_m := Vector2.ONE / _layout.to_uv("upper_corridor", Vector2.ONE)
+	RoomGeometry.set_room(size_m)
+	var well: Dictionary = PropVisuals.new(JsonData.read(PropVisuals.STYLE_PATH)).stair_well("upper_corridor")
+	var stairs: Vector2 = _layout.kind_uv("upper_corridor", "stairs")
+	var cut: float = StairWell.cut_line_y(stairs, well["size_m"], float(well["cut_height_m"]))
+	var below: Array = (_movement["stairs"]["upper_corridor"]["path"] as Array).filter(func(p: Array) -> bool: return float(p[2]) < 0.0)
+	var first: Array = below[0]
+	assert_float(RoomGeometry.project(Vector2(float(first[0]), float(first[1])), float(first[2])).y).override_failure_message(
+		"%s: the first step down still shows the feet above the rail" % [first]).is_greater(cut)
+	var visible: Array = below.filter(func(p: Array) -> bool: return float(p[3]) >= 1.0)
+	var deepest: Array = visible[visible.size() - 1]
+	var deepest_uv := Vector2(float(deepest[0]), float(deepest[1]))
+	assert_float(RoomGeometry.project(deepest_uv, float(deepest[2]) + ADULT_M - HEAD_M).y).override_failure_message(
+		"%s: more than an adult's head still shows above the rail" % [deepest]).is_greater(cut)
+	for point: Array in below:
+		if float(point[3]) < 1.0:
+			assert_float(RoomGeometry.project(Vector2(float(point[0]), float(point[1])), float(point[2]) + ADULT_M).y).override_failure_message(
+				"%s: fading while still above the rail" % [point]).is_greater(cut)
+
+
+func _footprint() -> Vector2:
+	var half: Array = _movement["footprints"]["stairs"]
+	return Vector2(float(half[0]), float(half[1]))
+
+
 func after() -> void:
 	RoomView.reset()
-
-
-func test_behind_the_corridor_railing_the_feet_stay_above_its_base() -> void:
-	# a point behind the balustrade (nearer the back wall than the railing) must not put the feet
-	# lower on screen than the railing's base, or the legs show in front of it (capture 2026-11-28)
-	RoomGeometry.set_room(_sim.house.rooms["upper_corridor"].size_m)
-	var railing: Vector2 = _layout.kind_uv("upper_corridor", "stairs")
-	var base_y: float = RoomGeometry.to_screen(railing).y
-	for point: Array in _movement["stairs"]["upper_corridor"]["path"]:
-		var uv := Vector2(float(point[0]), float(point[1]))
-		if uv.y >= railing.y:
-			continue   # in front of the railing: on the open floor
-		var foot_y: float = RoomGeometry.project(uv, float(point[2])).y
-		assert_float(foot_y).override_failure_message("%s: feet at y %.0f, below the railing's base %.0f" % [point, foot_y, base_y]).is_less_equal(base_y)

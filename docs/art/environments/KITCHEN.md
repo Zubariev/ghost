@@ -89,7 +89,7 @@ the prop text below.
 | 2 | `basket` | `basket_available.png`, then `basket_hidden.png` | 1.4 : 1 | ~125 × 90 | *A round wicker basket full of groceries: carrots, onions, potatoes, a round loaf of bread.* Second: *the same wicker basket, empty.* |
 | 3 | `counter` | `counter.png` | 1.5 : 1 | ~290 × 200 | *A long wooden kitchen counter with cupboard doors below; on top, glass jars, stoneware crocks, a bread board and two copper pots.* |
 | 4 | `kitchen_table` | `kitchen_table.png` | 2 : 1 | ~255 × 130 | *A low scrubbed pine kitchen table with turned legs, a mixing bowl and a rolling pin on it.* |
-| 5 | `window` | `window_kitchen_closed.png`, then `window_kitchen_open.png` (key `kitchen/window`) | 1.1 : 1 | ~340 × 300 | *A white-painted wooden sash window with small panes, checked red-and-cream gingham curtains on a rod, a sill with a small herb pot.* Second: *the same window, sash swung open inward, curtains pushed aside.* Frost, draught and curtain sway stay code. |
+| 5 | `window` | `window_kitchen_closed.png`, then `window_kitchen_open.png` (key `kitchen/window`) | 1.1 : 1 | ~340 × 300 | *A white-painted wooden sash window with small panes, checked red-and-cream gingham curtains on a rod, a sill with a small herb pot.* Second: *the same window, sash swung open inward, curtains pushed aside.* Frost, the opening swing (WindowSwing, 2026-12-04) and curtain sway stay code. |
 | 6 | `floor_lamp` | `floor_lamp.png` (house-wide key, proposed — §7) | ~1 : 2.4 | ~140 × 340 | *A brass floor lamp with a fringed fabric shade, unlit, on a round weighted base.* The lit glow is code (`effects`), so lit and out share the image. |
 
 Final sizes come from the on-screen widths in §2 divided by each piece's depth (`0.78 + 0.34 × v`) and

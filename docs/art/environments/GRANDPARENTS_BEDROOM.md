@@ -46,7 +46,7 @@ The bed (object `grandparents_bed`, free / occupied) and the wardrobe (diary pag
 | | Cozy | Haunted |
 |---|---|---|
 | Lamp | Lit | Out: moonlight from the window (back left) |
-| Window | Closed | Open: draught, frost; the old folk feel the cold most |
+| Window | Closed | Open: the sashes swing open (code), frost; the old folk feel the cold most |
 
 Room wear (every room, `ENVIRONMENT_GUIDELINES.md` §4): dust, stains and cobwebs when dirty, a sheen when
 clean, breath and cold corners when cold — drawn by the code over the painting, never painted in.
@@ -74,7 +74,7 @@ the back wall (depth 1); paint at 2× (SPRITE_SPEC §2). Cut out with `tools/spr
 
 | Kind | Images | Height guide | Subject (after the preamble) |
 |---|---|---|---|
-| window | Wall piece. Two images: `closed`, `open` (sash swung in, curtains drawn aside). Frost, draught and curtain sway are code. | ~150 px | a small window with lace curtains |
+| window | Wall piece. Two images: `closed`, `open` (sash swung in, curtains drawn aside). Frost, the opening swing (WindowSwing, 2026-12-04) and curtain sway are code. | ~150 px | a small window with lace curtains |
 | double_bed | One image, made bed; a sleeping person is drawn over it by the code. | ~95 px | a high iron-and-brass double bed with a lace bedspread (`grandparents_bedroom/double_bed`) |
 | wardrobe | One image (doors shut). Blocks sight. | ~185 px | a heavy dark wardrobe with a mirror door |
 | rocking_chair | One image; the rocking is not animated. | ~90 px | a wooden rocking chair with a knitted blanket and knitting |

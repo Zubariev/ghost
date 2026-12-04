@@ -87,3 +87,44 @@ A steep old wooden cellar staircase seen from the side, standing against a wall:
 ```text
 An old rough wooden storage crate standing on the floor, a little wider than tall, made of grey-brown slatted planks with dark gaps between them, iron corner brackets, a loose plank lid sitting slightly askew, a few wisps of old straw at the edges, dusty and a little damp. Nothing inside it showing and nothing on top. Seen from straight in front and a little above, the front face square to the viewer and the top just visible, not turned to the side, no side faces visible. A single object, centred, on a plain pure white background, no shadow on the ground, no floor, no wall behind it, no barrels, no other crates, no lamp, no other objects, no text, no frame.  Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.
 ```
+
+
+## D — Upper corridor stairwell, two layers (2026-12-04, user decision)
+
+The single-image stairwell (#5) read as a cot. User approved: two layers (floor opening under people, railing over
+them) and the flight goes **in at the left, down to the right** (the hall flight below arrives at its left end).
+
+### 8. `upper_corridor/stairs_well.png`
+- **Attach:** `art/concepts/props/hall/stairs.png` (oak, nosings and colours only)
+- **Save as:** `art/concepts/props/upper_corridor/stairs_well.png`
+
+```text
+A rectangular opening cut into old oak floorboards at the top of a staircase, seen from in front and above at about 35 degrees, so the opening appears as a wide flat trapezoid lying on the floor, narrower at the back. The far long edge is straight, as if against a wall. Inside the opening, at the LEFT end, the top three or four honey-oak treads with worn nosings step down toward the RIGHT, each lower and darker than the last, fading into deep warm brown-black shadow at the right end (warm near-black, never blue or grey); a plain oak stringer runs along the far side. The cut edge of the floor shows the board ends and their thickness. A thin border of floorboards around the opening, nothing else. No railing, no balusters, no posts. Wide landscape format, about two and a half times as wide as tall. Plain pure white background outside the floorboard border, no wall, no shadow, no rug, no lamp, no chest, no other objects, no people, no text, no frame. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.
+```
+
+### 9. `upper_corridor/stairs_rail.png`
+- **Attach:** `art/concepts/props/hall/stairs.png` (balusters, newels, finials and handrail only)
+- **Save as:** `art/concepts/props/upper_corridor/stairs_rail.png`
+
+```text
+An old honey-oak landing balustrade, seen from in front and a little above: a long straight run of turned oak balusters under a smooth rounded handrail, a square carved newel post with a round ball finial at each end, and at the RIGHT end a short return of three balusters going back away from the viewer to a third smaller newel; the LEFT end is open (no return there). About as tall as a man's hip. The bottom ends on a thin oak floor-edge strip, no step, no plinth, no box. The gaps between the balusters show only the plain white background, nothing painted behind them. Wide landscape format, about two and a half times as wide as tall. A single object, centred, on a plain pure white background, no shadow, no floor, no wall, no stairs, no lamp, no chest, no other objects, no people, no text, no frame. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.
+```
+
+
+### 8b. `upper_corridor/stairs_well_top.png` (replaces 8, 2026-12-04)
+The first #8 came back as a straight-on framed rectangle with a blue void and a loose baluster: the model cannot
+paint the floor's 35° projection. Instead it paints the well straight from above, edge to edge like a floor
+texture, and the game projects it onto the footprint (as the floors are drawn).
+- **Attach:** `art/concepts/props/hall/stairs.png`
+- **Save as:** `art/concepts/props/upper_corridor/stairs_well_top.png`
+
+```text
+Looking straight down from directly above into a narrow wooden stairwell: a straight flight of old honey-oak stairs going down from left to right. At the LEFT edge the top tread is level with the viewer and fully lit; each next tread to the right is a step lower and darker, worn nosings shown as soft lighter stripes running from the top edge to the bottom edge of the image, and the right third fades into deep warm brown-black shadow (warm near-black, never blue, never grey). A plain oak stringer along the top edge and the bottom edge. Seen straight from above, perfectly flat with no perspective, filling the whole image edge to edge, no border, no frame around it, no floorboards around it, no railing, no balusters, no posts, no background, no other objects, no people, no text. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.
+```
+
+#9 (`stairs_rail.png`) came back with the return at the LEFT end; it is mirrored to
+`stairs_rail_right_return.png` (tools/art/mirror.gd), which is used.
+
+**Outcome (2026-12-04, user decision):** #8 and #8b both failed (#8b: converging perspective with white
+corners, blue-grey void, white streaks, stray boards); kept as `*_rejected.png`. The stairwell uses only #9
+(the mirrored rail) over the code-drawn warm near-black opening (`visual_style.json` `stair_wells`, colour 1f1611).

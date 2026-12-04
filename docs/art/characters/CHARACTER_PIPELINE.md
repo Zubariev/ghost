@@ -148,7 +148,7 @@ body in rig poses; the outline box shares the top line and scale with its view.
 | marker `!` (FRIGHT) | `fright` (front): jolt up, arms flung out, tremble; holds |
 | marker `?` (noticing, inspecting, searching) | `anxious` (front): hunched, hands drawn together in front (wringing), looking left and right |
 | pose `broken` | `slump` (front) |
-| pose `sit`, eating, seat facing the camera, rig has an `eat` clip (father) | `eat` (front): frame-animated painted pose; rigs without it use `sit` |
+| pose `sit`, eating, seat facing the camera, rig has an `eat` clip (father, mother) | `eat` (front): frame-animated painted pose; rigs without it use `sit` |
 | pose `sit` (rest, eat, read, computer, draw, dolls) | `sit` — the painted seated pose, breathing |
 | pose `sleep` | not rigged yet: the code draws the sleeper in bed |
 | pose `walk` | `walk_side` (mirrored for left) / `walk_front` / `walk_back` by the facing in metres |
@@ -166,6 +166,13 @@ writes `<view>_<part>_fNN.png`; `rig.json` gets the part's `texture` (frame 0) p
 `CharacterRig.clip_frame(clip, t)` maps clip time to a frame (loops wrap, others hold the last) and
 `CharacterAnimator` passes it to `draw`; a clip change restarts at the first frame. Sprite-sheet
 frames replaced grandpa `read` and `sit_side`, daughter `tricycle`, and added father `eat`.
+2026-12-04: mother `eat` (front), grandma `cook` (back, at the stove), daughter `dolls` and `draw`
+(jobs in `tools/art/jobs/sprite-frames-2026-12-04/`). Uneven or partly unusable sheets are first
+re-gridded into a one-row `sheets/<clip>_regrid.png` (only the good cells, each figure lifted out by
+its own connected pieces, a row that came out at a different size rescaled to match, cells pre-shifted
+so the feet line up); the job then cuts that. Frames whose hand-held item vanishes (mother's bowl,
+the daughter's doll or brush) are cut but left out of the clip's play order. An `erase` zone's
+`"frames"` list now works (JSON numbers are floats; `sheet_frames.gd` compared them with ints).
 
 Principles used: eased keys (ease in and out); breathing and weight shift in idles; walk with body
 bob twice per stride, opposing arm swing, a lean, head counter-bob; anticipation and settle in

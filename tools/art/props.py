@@ -9,7 +9,7 @@ tools/sprite_cutout.gd to fit that box at ART_PX_PER_M × 2 (art is 2×, drawn a
 prop's states share one crop box so it never jumps. merge writes each prop's entry (sprite,
 states, anchor, scale, window glass masks, lamp glow, moving-part points) into
 assets/art/visual_style.json -> sprites, keeping entries not in this table (the fireplace)."""
-import json, os, re, struct, subprocess, sys
+import json, os, re, shutil, struct, subprocess, sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
 GODOT = os.environ.get("GODOT", "/home/ther0/Games/godot")
 SRC = ROOT + "/art/concepts/props"
@@ -74,13 +74,14 @@ T = {
  "workshop/crate": ({"": "workshop/crate.png"}, 0.65, 0.55, 0, {}),
  "basement/crate": ({"": "basement/crate.png"}, 0.66, 0.56, 0, {}),   # 2026-12-04: replaces the code-drawn box
  "basement/stairs": ({"": "basement/stairs.png"}, 2.1, 2.9, 0, {}),   # 2026-12-04: side-on cellar flight, bottom step right; replaces the code-drawn steps
- "upper_corridor/stairs": ({"": "upper_corridor/stairs_v2.png"}, 2.1, 1.1, 0, {}),   # 2026-12-04 (INSPECTION A): low balustrade round the stairwell, dark opening left; the image is 3.45:1 so the box's width wins (2.1 x 0.61 m)
+ "upper_corridor/stairs": ({"": "upper_corridor/stairs_v2.png"}, 2.1, 1.1, 0,   # 2026-12-04 (INSPECTION A): low balustrade round the stairwell, dark opening left; the image is 3.45:1 so the box's width wins (2.1 x 0.61 m)
+    {"next": ("upper_corridor/stairs_rail_right_return.png", 2.1, 1.0), "foot_on": (0.45, 0.2, 2.5)}),   # user 2026-12-04 (PROMPTS #9): two layers; the rail (#9 mirrored: return at the right) stands on the opening's front edge; the well is WELLS
  "upper_corridor/chest": ({"": "upper_corridor/chest.png"}, 0.95, 0.65, 0, {}),
  "parents_bedroom/double_bed": ({"": "parents_bedroom/double_bed.png"}, 1.7, 1.2, 0,
     {"next": ("parents_bedroom/double_bed_v2.png", 1.7, 2.4), "foot_on": (1.05, 0.2444, 4.5)}),
  "parents_bedroom/wardrobe": ({"": "parents_bedroom/wardrobe.png"}, 1.1, 2.1, 0, {}),
  "grandparents_bedroom/double_bed": ({"": "grandparents_bedroom/double_bed.png"}, 1.7, 1.25, 0,
-    {"next": ("grandparents_bedroom/double_bed_v2.png", 1.7, 2.4), "foot_on": (1.05, 0.275, 4.0)}),
+    {"next": ("grandparents_bedroom/double_bed_v2.png", 1.7, 2.4), "foot_on": (1.05, 0.275, 4.0)}),   # after cutting: pillows and lace restored from a "white": True cut with tools/art/patch_rect.gd -- <cut> <white cut> <out> 0.22 0.268 0.78 0.87 (2026-12-04)
  "grandparents_bedroom/wardrobe": ({"": "grandparents_bedroom/wardrobe.png"}, 1.0, 2.1, 0, {}),
  "grandparents_bedroom/rocking_chair": ({"": "grandparents_bedroom/rocking_chair.png"}, 0.75, 1.1, 0, {}),
  "grandparents_bedroom/dresser": ({"": "grandparents_bedroom/dresser.png"}, 0.95, 1.65, 0, {}),
@@ -142,6 +143,29 @@ def row(key):
     if nxt and os.path.exists(SRC + "/" + nxt[0]):
         return {"": nxt[0]}, nxt[1], nxt[2], lift, dict(opt, ready=True)
     return srcs, rw, rh, lift, opt
+
+
+# Stairwells going down (user 2026-12-04; src/game/room/stair_well.gd): room -> (staircase key in T, well
+# source). The well is painted straight from above, edge to edge like a floor texture, and projected onto
+# the opening (visual_style.json stair_wells: size_m) under people, so it is copied as it is, not cut
+# out; merge adds its "sprite" once the copy exists (until then the game fills the opening with the flat
+# "color"). Cut with the staircase's key: `props.py cut upper_corridor/stairs`.
+WELLS = {"upper_corridor": ("upper_corridor/stairs", "upper_corridor/stairs_well_top.png")}
+
+
+def well_out(room):
+    return f"res://assets/art/props/{room}/stairs_well_top.png"
+
+
+def cut_well(room):
+    src = SRC + "/" + WELLS[room][1]
+    if not os.path.exists(src):
+        print(room, "well: no", WELLS[room][1], "yet (the opening stays a flat dark quad)", flush=True)
+        return
+    out = well_out(room).replace("res://", ROOT + "/")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    shutil.copyfile(src, out)
+    print(room, "well copied", flush=True)
 
 
 # A bed painted from its foot end (2026-12-04, INSPECTION C) stands with its foot at the image's
@@ -245,6 +269,14 @@ def merge():
     style = json.load(open(p))
     for key in T:
         style["sprites"][key] = entry(key)
+    for room in WELLS:
+        well = style.get("stair_wells", {}).get(room)
+        if well is None:
+            continue   # the opening's size and colour are hand-set in visual_style.json
+        if os.path.exists(well_out(room).replace("res://", ROOT + "/")):
+            well["sprite"] = well_out(room)
+        else:
+            well.pop("sprite", None)
     open(p, "w").write(json.dumps(style, indent="\t", ensure_ascii=False) + "\n")
     print(len(style["sprites"]), "sprite entries")
 
@@ -257,4 +289,7 @@ if __name__ == "__main__":
         keys = [k for k in args if k != "cut"] or list(T)
         for k in keys:
             cut(k)
+            for room, w in WELLS.items():
+                if w[0] == k:
+                    cut_well(room)
         merge()

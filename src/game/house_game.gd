@@ -1077,7 +1077,7 @@ func _run_capture(dir: String) -> void:
 		get_tree().quit()
 		return
 	if OS.get_cmdline_user_args().has("--props-test"):
-		await _run_props_test(dir)
+		await PropsCaptures.new(self).run_props_test(dir)   # moved out with the window swing frames (2026-12-04)
 		get_tree().quit()
 		return
 	if OS.get_cmdline_user_args().has("--art-test") or OS.get_cmdline_args().has("--art-test"):
@@ -1681,30 +1681,6 @@ func _frames(dir: String, shot_name: String, seconds: float, minutes_per_frame: 
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(dir.path_join(shot_name + ".png"))
 	print("captured ", shot_name)
-
-
-## Painted props in every room (art Phase 4, 2026-11-20): each room by day with everything in
-## its cozy state (lamps lit, windows shut, stove working, groceries in, computer on, the meal
-## laid), then at night with every object in its haunted state.
-func _run_props_test(dir: String) -> void:
-	_hud._time = GameHud.HELP_FIRST_SECONDS + 1.0
-	_hud.tick(0.0)
-	const COZY: Dictionary = {"lamp": &"lit", "window": &"closed", "stove": &"working", "grocery_basket": &"available",
-		"computer": &"working", "meal_food": &"ready"}
-	const HAUNTED: Dictionary = {"lamp": &"out", "window": &"open", "stove": &"broken", "grocery_basket": &"hidden",
-		"computer": &"broken", "meal_food": &"none"}
-	var rooms: Array = _sim.house.rooms.keys()
-	rooms.sort()
-	for pass_states: Array in [[COZY, "10:00", "day"], [HAUNTED, "22:10", "night"]]:
-		var target: int = GameClock.parse_time(pass_states[1])
-		while _sim.clock.minute_of_day() != target and not _sim.is_over():
-			_sim.advance(1.0)   # first, so the family cannot undo the states set below
-		for i: int in rooms.size():
-			for object: ObjectState in _sim.house.objects.values():
-				var key: String = object.kind if (pass_states[0] as Dictionary).has(object.kind) else object.id
-				if (pass_states[0] as Dictionary).has(key):
-					_sim.house.set_object_state(object.id, pass_states[0][key])
-			await _show(dir, "%s-%02d-%s" % [pass_states[2], i + 1, rooms[i]], pass_states[1], rooms[i], Vector2(0.5, 0.95))
 
 
 ## Sprint 001 phase D (2026-11-26): the crafting tree in the back yard and its hollow — the

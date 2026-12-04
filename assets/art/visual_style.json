@@ -730,7 +730,7 @@
 			"sprite": "res://assets/art/props/upper_corridor/stairs.png",
 			"anchor": [
 				0.5,
-				0.9604
+				0.5014
 			],
 			"scale": 0.5
 		},
@@ -1234,12 +1234,37 @@
 		"hop_px": 4.0,
 		"wobbles": 3.0
 	},
+	"_window_swing": "2026-12-04 (user decision): a painted window opening or closing, drawn in code from its two approved paintings (WindowSwing, RoomStage), presentation only. seconds: how long one full swing takes, both ways; open_light_gain: the window's beam and floor patch at fully open, times the closed brightness (follows the swing); forget_after: a window not drawn for this long (another room shown) is shown settled, never replaying a swing.",
+	"window_swing": {
+		"seconds": 0.6,
+		"open_light_gain": 1.3,
+		"forget_after": 0.5
+	},
 	"_nest_burst": "Sprint 003 (S3-F1): the short show when a spider nest dirties a room, presentation only (NestBurst, RoomStage). seconds: how long it plays (at most 1.5); reduced_seconds: the brief fade with reduced motion; spiders: how many run out (6-8); scatter_m: how far they run (metres).",
 	"nest_burst": {
 		"seconds": 1.4,
 		"reduced_seconds": 0.6,
 		"spiders": 7,
 		"scatter_m": 1.6
+	},
+	"_spider": "The attic spider's painted sprite (user approval 2026-12-04, art/concepts/props/spider/spider_design.png; replaces the B2 body + code legs; SpiderArt, SpiderPose; docs/art/SPRITE_SPEC.md §7). sprite: the cut image (tools/sprite_cutout.gd, crop_top 176, resize 0.5: sprite px = (source px - (126, 176)) * 0.5 + 4). Points in sprite px: attach (where the code thread meets the body: the spinnerets' tip), abdomen (sits on the pose's body point), head (the cephalothorax centre; the abdomen-head distance sets the drawn scale, = SpiderPose.HEAD_OFFSET x size x depth), eyes (the two painted eyes, lit red by code when hostile), eye_radius. clip_for: the pose animation -> clip (the hostile spider plays idle, faster, with red eyes). clips: per clip fps, loop and frames (res:// paths of cut frame images, in play order; empty = the still sprite with code motion); a clip whose frames sit on another canvas (sheet_frames.gd writes 1024 canvases) overrides attach, abdomen, head and eyes for them. motion (code transforms, only while a clip has no frames): telegraph squash follows the pose's raised head; feed_chew: the feeding body pulse (fraction), feed_chew_speed (radians per second).",
+	"spider": {
+		"sprite": "res://assets/art/props/attic/spider/spider.png",
+		"attach": [198, 4],
+		"abdomen": [197.5, 76],
+		"head": [197.5, 178.5],
+		"eyes": [[186, 202], [208.5, 202]],
+		"eye_radius": 7,
+		"clip_for": {"hostile": "idle"},
+		"clips": {
+			"idle": {"fps": 8, "loop": true, "frames": []},
+			"feed": {"fps": 10, "loop": true, "frames": []},
+			"telegraph": {"fps": 10, "loop": false, "frames": []}
+		},
+		"motion": {
+			"feed_chew": 0.03,
+			"feed_chew_speed": 14.0
+		}
 	},
 	"_sight_light": "Sprint 003 (S3-B3, user decision D3 2026-11-28): the monocle's sight light, presentation only. glow_factor: how much further than the detection range the soft glow reaches (the bright core ends exactly at the range); colour: the warm light; strength: opacity multiplier per room light level (dark, dim, bright), so the light reads by day and through the night colour grade; halo_m: the warm pool at the person's feet (radius in metres).",
 	"sight_light": {
@@ -1523,5 +1548,17 @@
 	"night_lights": {
 		"swing_oak": "res://assets/art/props/front_yard/swing_oak_lights.png",
 		"lantern_hanging": "res://assets/art/props/attic/lantern_hanging_lights.png"
+	},
+	"_stair_wells": "2026-12-04 (user decision; docs/art/environments/UPPER_CORRIDOR.md §6): rooms whose staircase goes DOWN through the floor (StairWell). kind: the staircase piece (its sprite is the railing, depth-sorted); size_m: the opening (the stairs footprint in movement.json times two; tests/unit/room/stair_well_test.gd keeps them equal); color: the flat warm near-black hole drawn until the well is painted (provisional, art-director to confirm); sprite: the well texture painted straight from above (art/concepts/props/upper_corridor/stairs_well_top.png), projected onto the opening, added by tools/art/props.py once it exists. People going down are cut at the opening's front edge. 2026-12-04 (st03-st06 review): color is the hole at its LEFT (entry, top tread) end, fading to near black at the right, with 3 faint tread lines near the left (StairWell.draw_flat_well; shades derived from color in code); cut_height_m: the cut line is this many metres above the front edge, inside the rail's handrail (sprite upper_corridor/stairs: handrail 0.49-0.54 m), so only what rises above the rail shows and the balusters frame the dark hole instead of legs.",
+	"stair_wells": {
+		"upper_corridor": {
+			"kind": "stairs",
+			"size_m": [
+				2.1,
+				0.9
+			],
+			"color": "1f1611",
+			"cut_height_m": 0.5
+		}
 	}
 }

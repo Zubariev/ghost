@@ -141,3 +141,44 @@ footprint (below), which made windows huge beside small furniture.
 - Walls, floor and doors: feasibility written up in `environments/LIVING_ROOM.md` §8
   (recommended: per-surface images painted in the box's projection; not built).
 - Character sprites (frames per pose and walk cycle) — character phase.
+
+## 7. The attic spider (APPROVED 2026-12-04)
+
+**Decision (APPROVED, user, 2026-12-04):** the spider is the painted design
+`art/concepts/props/spider/spider_design.png` — a watercolour spider hanging on its thread,
+rust-and-violet mottled abdomen above a smaller cephalothorax, two round eyes centre-low on the
+cephalothorax, dark fangs, eight banded orange-and-black legs, on white. It replaces the sprint-002
+rig.
+
+**Superseded:** user brief **B2** (2026-11-27) — the painted body `assets/art/props/attic/spider_body.png`
+with eight legs drawn in code from the pose's hip/knee/foot points. Those code-drawn legs and that
+body image are no longer drawn (the image is unused and can be deleted). Do not reintroduce them.
+
+As built (`SpiderArt`, `SpiderPose`; data `assets/art/visual_style.json → spider`):
+
+- **Sprite** `assets/art/props/attic/spider/spider.png`, 395 × 395, cut with
+  `tools/sprite_cutout.gd -- art/concepts/props/spider/spider_design.png <out> 176 0.5`:
+  `crop_top 176` removes the painted thread (it ends at source y 175, x 514); sprite px =
+  (source px − (126, 176)) × 0.5 + 4.
+- **Thread** stays code-drawn (cream, 1.5 px) from the pose's thread top to the sprite's
+  **attach** point (198, 4) — the spinnerets' tip at the top of the abdomen.
+- **Placement and size:** the abdomen centre (197.5, 76) sits on the pose's body point; the
+  sprite is scaled so its head (197.5, 178.5) lies `SpiderPose.HEAD_OFFSET` (36 px) × size ×
+  depth below — about 140 px tall at size 1 and depth 1, 224 px at the grown size 1.6. The body rest
+  point is 225 px above the floor point so a size-1 spider's feet end ~110 px up, as before.
+- **Hostile:** red glow drawn by code on the painted eyes (186, 202) and (208.5, 202); the pose's
+  sway and bob run faster and wider.
+- **Code motion (until frame sheets exist):** idle sway/bob and the drop on the thread from the pose;
+  **telegraph** squashes the sprite toward its attach point (wider as it shortens) so the head lands
+  on the pose's raised head (8 px × size); **feed** pulses it (`motion.feed_chew`).
+- **Web** ball and floor mark stay code-drawn; the web leaves from the pose's mouth (the fangs, 20 px
+  × size below the head).
+
+**Frame sheets (prepared, not built):** each pose animation maps to a clip (`clip_for`: hostile →
+idle); a clip with a non-empty `frames` list (res:// paths, in play order, stepped at `fps`,
+`loop` or hold the last) plays those images instead of the code squash/pulse. Sheets
+`art/concepts/props/spider/spider_idle_sheet.png`, `spider_feed_sheet.png`,
+`spider_telegraph_sheet.png` would be cut with `tools/art/sheet_frames.gd` (transparent
+`debug_dir` frames); frames on another canvas (sheet_frames writes 1024 canvases) give the clip its
+own `attach`, `abdomen`, `head` and `eyes` points. Every frame of a clip must share one canvas and
+registration (use the cephalothorax as the job's `band`).

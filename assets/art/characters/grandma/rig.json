@@ -288,15 +288,59 @@
 				"body": {
 					"texture": "res://assets/art/characters/grandma/cook_body.png",
 					"origin": [
-						119.2,
-						26.0
+						114.0,
+						26.8
 					],
 					"pivot": [
 						212.0,
 						256.0
 					],
 					"parent": "",
-					"z": 0
+					"z": 0,
+					"frames": [
+						{
+							"texture": "res://assets/art/characters/grandma/cook_body_f00.png",
+							"origin": [
+								114.0,
+								26.8
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandma/cook_body_f01.png",
+							"origin": [
+								118.0,
+								26.0
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandma/cook_body_f02.png",
+							"origin": [
+								117.6,
+								25.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandma/cook_body_f03.png",
+							"origin": [
+								117.2,
+								26.8
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandma/cook_body_f04.png",
+							"origin": [
+								123.6,
+								26.0
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandma/cook_body_f05.png",
+							"origin": [
+								118.8,
+								26.8
+							]
+						}
+					]
 				}
 			},
 			"px_per_m": 298.8,
@@ -1336,79 +1380,26 @@
 		},
 		"cook": {
 			"view": "cook",
-			"length": 1.6,
+			"length": 3.5,
 			"loop": true,
-			"tracks": {
-				"body": [
-					[
-						0,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						0.4,
-						-2.2,
-						0,
-						2,
-						0.99
-					],
-					[
-						0.8,
-						0,
-						0,
-						3,
-						0.985
-					],
-					[
-						1.2,
-						2.2,
-						0,
-						2,
-						0.99
-					],
-					[
-						1.6,
-						0,
-						0,
-						0,
-						1
-					]
-				],
-				"root": [
-					[
-						0,
-						0,
-						0,
-						0
-					],
-					[
-						0.4,
-						0,
-						-2.5,
-						0
-					],
-					[
-						0.8,
-						0,
-						0,
-						1
-					],
-					[
-						1.2,
-						0,
-						2.5,
-						0
-					],
-					[
-						1.6,
-						0,
-						0,
-						0
-					]
-				]
-			}
+			"fps": 4,
+			"frames": [
+				0,
+				1,
+				0,
+				2,
+				0,
+				1,
+				0,
+				2,
+				4,
+				3,
+				5,
+				5,
+				3,
+				4
+			],
+			"tracks": {}
 		},
 		"anxious": {
 			"view": "front",

@@ -45,7 +45,7 @@ The tool rack blocks sight along the back wall. The workbench and the crate are 
 | | Cozy | Haunted |
 |---|---|---|
 | Lamp | Lit: hard warm light on the bench | Out: grey daylight or darkness |
-| Window | Closed | Open: draught, frost (code) |
+| Window | Closed | Open: the sashes swing open, frost (code) |
 
 Room wear (every room, `ENVIRONMENT_GUIDELINES.md` §4): dust, stains and cobwebs when dirty, a sheen when
 clean, breath and cold corners when cold — drawn by the code over the painting, never painted in.
@@ -73,7 +73,7 @@ the back wall (depth 1); paint at 2× (SPRITE_SPEC §2). Cut out with `tools/spr
 
 | Kind | Images | Height guide | Subject (after the preamble) |
 |---|---|---|---|
-| window | Wall piece. Two images: `closed`, `open` (sash swung in, curtains drawn aside). Frost, draught and curtain sway are code. | ~150 px | a small four-pane window with no curtains, a cracked pane |
+| window | Wall piece. Two images: `closed`, `open` (sash swung in, curtains drawn aside). Frost, the opening swing (WindowSwing, 2026-12-04) and curtain sway are code. | ~150 px | a small four-pane window with no curtains, a cracked pane |
 | tool_rack | Back-wall piece; one image (tools hanging on pegs). Blocks sight. | ~120 px | a back-wall rack of hanging hand tools: saws, hammers, chisels, a coil of rope |
 | workbench | One image (vice, planks, shavings). | ~90 px | a heavy wooden workbench with a vice, a plank, wood shavings and a tin of nails |
 | crate | One image (lid on). | ~55 px | a battered wooden crate with a lid and stencilled letters |

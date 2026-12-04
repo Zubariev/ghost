@@ -94,7 +94,7 @@ of `materials_lines_lighting_sheet.jpeg`, the kitchen day/night pair in `primary
     bookshelves and wardrobes; dust motes drifting in the window, lamp and fire light.
   - **Clean:** a faint sheen in bands across the floor. **Normal** shows neither.
   - **Cold:** breath puffs in front of each person's face (not while asleep); in storybook rooms
-    frost on an open window and a pale draught creeping over the floor from it.
+    frost on an open window (the code-drawn draught lines were removed 2026-12-04; opening a window plays the WindowSwing sash animation).
   - **Cold or dark:** dusk-blue shadow gathering in the floor and ceiling corners (with the
     room's warmth).
   - **Fire out:** embers glowing in the grate and fading over about 25 s, plus the smoke curl.

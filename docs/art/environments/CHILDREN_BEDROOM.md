@@ -47,7 +47,7 @@ The computer (`computer`, working / broken) is the ghost's target here. The seco
 | | Cozy | Haunted |
 |---|---|---|
 | Lamp | Lit: warm | Out: dark, the screen glow if working |
-| Window | Closed | Open: draught, frost; the children feel cold |
+| Window | Closed | Open: the sashes swing open (code), frost; the children feel cold |
 | Computer | Working | Broken: cracked screen |
 
 Room wear (every room, `ENVIRONMENT_GUIDELINES.md` §4): dust, stains and cobwebs when dirty, a sheen when
@@ -76,7 +76,7 @@ the back wall (depth 1); paint at 2× (SPRITE_SPEC §2). Cut out with `tools/spr
 
 | Kind | Images | Height guide | Subject (after the preamble) |
 |---|---|---|---|
-| window | Wall piece. Two images: `closed`, `open` (sash swung in, curtains drawn aside). Frost, draught and curtain sway are code. | ~150 px | a window with yellow curtains with small stars |
+| window | Wall piece. Two images: `closed`, `open` (sash swung in, curtains drawn aside). Frost, the opening swing (WindowSwing, 2026-12-04) and curtain sway are code. | ~150 px | a window with yellow curtains with small stars |
 | bed | One image, child's bed; a sleeping child is drawn over it. | ~85 px | a small wooden child's bed with a patchwork quilt and a stuffed toy |
 | computer_desk | Two images: `working` (screen on, neutral), `broken` (cracked screen). Screen glow, if any, is code. | ~95 px | a wooden desk with an old beige computer, keyboard and chair; second image: the screen cracked |
 | toy_box | One image (lid shut). | ~50 px | a painted wooden toy box with the lid shut |

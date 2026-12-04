@@ -28,6 +28,8 @@ const WISP_COLOR := Color(0.75, 0.92, 1.0)
 ## How far (screen px) behind the staircase piece someone on its path is sorted (strictly behind:
 ## the sort is not stable on ties).
 const STAIRS_BEHIND: float = 0.5
+## Sort slot of a stairwell's floor opening (2026-12-04): after rugs (-10000), before the sight cones (-9000).
+const WELL_SORT_Y: float = -9600.0
 
 var sim: HouseSim
 var navigator: GhostNavigator
@@ -62,6 +64,8 @@ var _burst_room: String = ""
 ## The trash bin's shake when something goes in (sprint 003, S3-E2); set up from visual_style.json "bin_shake".
 var bin_shake: BinShake = BinShake.new({})
 var _shaking_now: bool = false
+## Windows opening and closing between their two paintings (2026-12-04); see [method _window_t].
+var _swing: WindowSwing
 ## Which rooms are storybook, and painted sprites replacing code-drawn props; may be null.
 var visuals: PropVisuals
 ## Painted walls, floors, rugs and cobwebs (2026-11-20); may be null.
@@ -243,6 +247,7 @@ func settle_mood() -> void:
 	_dirt = RoomWear.dirt_target(room)
 	_polish = RoomWear.polish_target(room)
 	_cold = RoomWear.cold_target(room)
+	_swing_model().settle()   # windows shown as they are, no swing replayed on entering
 
 
 ## Notices the fire on screen going out (embers then fade); called every frame, and by captures.
@@ -327,6 +332,8 @@ func _draw() -> void:
 	# Depth-sorted content: [screen y, callable]
 	var items: Array = []
 	var stairs_y: float = INF   # the staircase's sort y: people on its path are drawn behind it
+	var well: Dictionary = visuals.stair_well(room_id) if visuals != null else {}
+	var well_edge_y: float = INF   # a stairwell's cut line (2026-12-04): people going down are cut there (StairWell.cut_line_y)
 	for piece: Dictionary in layout.pieces(room_id):
 		var kind: String = String(piece["kind"])
 		if bool(piece.get("decor", false)) and not storybook and not decor_has_art(piece, visuals, surfaces, room_id):
@@ -345,6 +352,9 @@ func _draw() -> void:
 			y = -5000.0
 		if kind == "stairs":
 			stairs_y = minf(stairs_y, y)
+		if not well.is_empty() and kind == String(well["kind"]):   # the opening: on the floor, under everyone
+			well_edge_y = StairWell.cut_line_y(uv, well["size_m"], float(well["cut_height_m"]))
+			items.append([WELL_SORT_Y, StairWell.draw_well.bind(self, uv, well["size_m"], visuals.stair_well_texture(room_id), well["color"])])
 		var target_key: String = object_id if not object_id.is_empty() else String(piece.get("pickup", piece.get("hide_id", "")))
 		var highlighted: bool = target_key == target_object and not target_key.is_empty()
 		items.append([y, _draw_piece.bind(piece, uv, state, highlighted, not target_key.is_empty(), storybook)])
@@ -371,7 +381,8 @@ func _draw() -> void:
 		if alpha <= 0.01:
 			continue
 		if _animators.has(i) and String(placed["pose"]) != "sleep":
-			items.append([sort_y, _draw_rigged.bind(i, foot, RoomGeometry.scale_at(uv.y), alpha, absf(lift) < 0.05)])
+			items.append([sort_y, _draw_rigged.bind(i, foot, RoomGeometry.scale_at(uv.y), alpha, absf(lift) < 0.05,
+				StairWell.clip_y(placed.has("climb"), lift, well_edge_y))])
 		elif alpha > 0.5:   # fallback for anyone without a painted rig: no tint, shown once half faded in
 			items.append([sort_y, FamilyArt.draw_person.bind(self, routine.schedule.npc_id,
 				foot, RoomGeometry.scale_at(uv.y), String(placed["pose"]), _walk_phase, facing_left,
@@ -455,6 +466,13 @@ func _draw_piece(piece: Dictionary, uv: Vector2, state: StringName, highlighted:
 		# wall pieces hang on the back wall: its depth (perspective, 2026-11-20; was 1.0)
 		var depth: float = RoomGeometry.scale_at(0.0) if wall else RoomGeometry.scale_at(uv.y)
 		var room: String = navigator.room_id
+		if kind == "window" and (state == &"open" or state == &"closed"):
+			var t: float = _window_t(piece, state)
+			if _swing_model().draw_between(self, visuals.texture_for(kind, variant, &"closed", room), visuals.texture_for(kind, variant, &"open", room), visuals.glass_mask(kind, variant, &"closed", room),
+					visuals.glass_mask(kind, variant, &"open", room), visuals.sprite_rect(kind, variant, &"closed", hearth, depth, room),
+					t, sim.house.is_day, highlighted, reduced_motion):
+				return
+			state = &"open" if t >= 0.5 else &"closed"   # the picture lags the state by the swing
 		var glass: Texture2D = visuals.glass_mask(kind, variant, state, room)
 		if glass != null:
 			StorybookArt.draw_painted_glass(self, glass, visuals.sprite_rect(kind, variant, state, hearth, depth, room), state, sim.house.is_day)
@@ -509,12 +527,16 @@ func _update_animators(delta: float) -> void:
 
 
 ## [param alpha] fades the figure (the far end of a staircase); [param on_floor] false: no floor shadow.
-func _draw_rigged(index: int, foot: Vector2, s: float, alpha: float = 1.0, on_floor: bool = true) -> void:
+## [param cut_y] < INF: going down a stairwell, the figure is cut at that screen y ([StairWell]).
+func _draw_rigged(index: int, foot: Vector2, s: float, alpha: float = 1.0, on_floor: bool = true, cut_y: float = INF) -> void:
 	var anim: CharacterAnimator = _animators[index]
 	if on_floor:
 		var shadow := Color(Palette.SB_CONTOUR if FamilyArt.storybook else Palette.INK, 0.22 * alpha)
 		draw_colored_polygon(Ink.ellipse(foot, 26.0 * s, 7.0 * s, 20), shadow)
-	anim.draw(self, foot, s, Color(1, 1, 1, alpha))
+	if cut_y < INF:
+		StairWell.draw_cut(self, anim, foot, s, Color(1, 1, 1, alpha), cut_y)
+	else:
+		anim.draw(self, foot, s, Color(1, 1, 1, alpha))
 
 
 ## The head of person [param index]: from their rig when painted, else the code figure's.
@@ -639,6 +661,17 @@ func _draw_effect_layer(layer: Dictionary, at: Vector2, depth: float) -> void:
 
 func _wear_config() -> Dictionary:
 	return visuals.wear_config() if visuals != null else {}
+
+
+## A window's swing progress now (0 closed .. 1 open), following [param state] (WindowSwing).
+func _window_t(piece: Dictionary, state: StringName) -> float:
+	return _swing_model().progress(navigator.room_id + "/" + String(piece.get("object", "")), state == &"open", _time)
+
+
+func _swing_model() -> WindowSwing:
+	if _swing == null:
+		_swing = WindowSwing.new(visuals.window_swing_config() if visuals != null else {})
+	return _swing
 
 
 func _wear_model() -> RoomWear:
@@ -859,11 +892,13 @@ func _draw_storybook_light(room_id: String) -> void:
 			var sill: Vector2 = RoomGeometry.to_screen(uv)
 			var patch: Vector2 = RoomGeometry.to_screen(uv + Vector2(0.04, 0.3))
 			var light: Color = Color(Palette.SB_MOON, 0.10 + 0.12 * (1.0 - _warmth)) if not sim.house.is_day else Color(Palette.SB_CREAM, 0.12)
+			var object_id: String = String(piece.get("object", ""))
+			if not object_id.is_empty():   # brighter as it swings open (WindowSwing.light_gain)
+				light.a *= _swing_model().light_gain(_window_t(piece, sim.house.get_object_state(object_id)))
 			var beam := PackedVector2Array([sill + Vector2(-52, -60), sill + Vector2(52, -60), patch + Vector2(110, 0), patch + Vector2(-90, 0)])
 			draw_colored_polygon(beam, Color(light, light.a * 0.45))
 			_floor_glow(patch, Vector2(130, 34), light)
-			# An open window's cold air is not drawn here: the wavy draught lines were removed
-			# (2026-12-04); a sprite animation of the window opening will show it (PropVisuals).
+			# An open window's cold air is shown by its opening (WindowSwing in _draw_piece), not drawn here.
 
 
 func _floor_glow(centre: Vector2, radius: Vector2, color: Color) -> void:

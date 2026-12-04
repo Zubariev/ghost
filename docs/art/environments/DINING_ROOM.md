@@ -48,7 +48,7 @@ The table is both the meal and a small hiding spot under the tablecloth. Only tw
 | | Cozy | Haunted |
 |---|---|---|
 | Lamp | Lit: warm light over the table | Out: the table in shadow |
-| Window | Closed, curtains tied back | Open: cold draught across the floor, frost (code) |
+| Window | Closed, curtains tied back | Open: the sashes swing open, frost (code) |
 | Meal | Laid: plates, a tureen, bread | Not laid / missed: a bare cloth |
 
 Room wear (every room, `ENVIRONMENT_GUIDELINES.md` §4): dust, stains and cobwebs when dirty, a sheen when
@@ -77,7 +77,7 @@ the back wall (depth 1); paint at 2× (SPRITE_SPEC §2). Cut out with `tools/spr
 
 | Kind | Images | Height guide | Subject (after the preamble) |
 |---|---|---|---|
-| window | Wall piece. Two images: `closed`, `open` (sash swung in, curtains drawn aside). Frost, draught and curtain sway are code. | ~150 px | a tall sash window with heavy plum curtains tied back |
+| window | Wall piece. Two images: `closed`, `open` (sash swung in, curtains drawn aside). Frost, the opening swing (WindowSwing, 2026-12-04) and curtain sway are code. | ~150 px | a tall sash window with heavy plum curtains tied back |
 | sideboard | One image (closed doors). | ~100 px | a tall carved walnut sideboard with glazed upper doors, blue-and-white china, two brass candlesticks (unlit) |
 | rug | Flat piece laid in the floor's perspective — keep code-drawn (perspective rug) or paint already projected (like the shell surfaces, LIVING_ROOM §8). | — | a large rectangular rug, faded red and gold |
 | dining_table | Two images or one plus a layer: the empty table, and the meal laid (`meal_food` none / ready) — preferred: the table once, the laid meal as an `effects.states.ready` layer. | ~75 px | a long walnut table with a white cloth, seen from the front; layer: a tureen, bread, plates and cups (the laid meal) |

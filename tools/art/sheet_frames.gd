@@ -211,11 +211,11 @@ func _erase(img: Image, off: Vector2, n: int) -> void:
 	var h: int = img.get_height()
 	var zones: Array = []
 	for z: Dictionary in job.get("erase", []):
-		if not z.has("frames") or z["frames"].has(n):
+		if not z.has("frames") or z["frames"].has(float(n)):
 			zones.append([_poly(z["poly"]), z.get("keep", [])])
 	var fills: Array = []
 	for z: Dictionary in job.get("fill", []):
-		if not z.has("frames") or z["frames"].has(n):
+		if not z.has("frames") or z["frames"].has(float(n)):
 			fills.append(_poly(z["poly"]))
 	if zones.is_empty() and fills.is_empty():
 		return

@@ -356,3 +356,8 @@ An animation sprite sheet of this exact spider hanging head-down as if from a th
    rig (the animator already prefers `eat` there), which is an EXPERIMENTAL-pipeline change like the father's.
 6. **Spider restyle** replaces the approved-by-use code-drawn legs (user brief B2, 2026-11-27) with painted frames.
    This needs your go-ahead before Claude rewires `spider_art.gd`.
+
+**#1 outcome (2026-12-04, user decision):** the generated window sheet was rejected (frames re-close, sashes
+appear and vanish, a missing curtain, an object on the sill); kept as `window/living_room_window_open_sheet_rejected.png`.
+The opening is animated in code from each room's approved `window_closed` / `window_open` paintings instead
+(sashes swing toward their hinges with a short blend), for all rooms at once. Do not run #1 again.

@@ -1,5 +1,5 @@
 {
-	"_source": "Daughter's cutout rig (2026-11-20; docs/art/characters/DAUGHTER.md). Checked for generator mistakes before use: the star clip drifted onto the back of her head (removed in turn_back / turn_side), the side and back hair came out darker (recoloured to match), a table and stool in sit_back (erased), the side arm painted 2× big (fitted). Like grandma's skirt, her dress hides the thighs: lower legs only, pivoting under the hem. Every part cut from the full paintings; side view from the straight profile, mirrored to face right. Scale 1001 px per metre (875 px figure, drawn ratio 0.76 for 1.15 m); poses by head width: dolls ×1.17, sit_back ×1.01, draw and tricycle as standing. Build: python3 tools/art/rig_build.py daughter. Seated from behind raised 0.15 m (anchor 115 px below the soles; user review: she sat lower than the chair — a 6-year-old's legs dangle above the floor). Her seat in her room is beside the easel, facing it (user review: she painted away from the easel).",
+	"_source": "Daughter's cutout rig (2026-11-20; docs/art/characters/DAUGHTER.md). Checked for generator mistakes before use: the star clip drifted onto the back of her head (removed in turn_back / turn_side), the side and back hair came out darker (recoloured to match), a table and stool in sit_back (erased), the side arm painted 2× big (fitted). Like grandma's skirt, her dress hides the thighs: lower legs only, pivoting under the hem. Every part cut from the full paintings; side view from the straight profile, mirrored to face right. Scale 1001 px per metre (875 px figure, drawn ratio 0.76 for 1.15 m); poses by head width: dolls ×1.17, sit_back ×1.01, draw and tricycle as standing. Build: python3 tools/art/rig_build.py daughter. Seated from behind raised 0.15 m (anchor 115 px below the soles; user review: she sat lower than the chair — a 6-year-old's legs dangle above the floor). Her seat in her room is beside the easel, facing it (user review: she painted away from the easel). Dolls and easel (2026-12-04): `dolls` frame-animated from the seated cells of sheets/dolls_sheet.png (re-gridded to sheets/dolls_regrid.png, row 1 scaled 0.957/0.93 to match; dolls_03 = sheet cell 6 and dolls_06 = cell 9 (no doll) cut but not played); `draw` (side, at the easel) from sheets/draw_sheet.png without the broken cells 3-4 (sheets/draw_regrid.png, row 2 scaled 0.987 vertically; draw_02 = cell 5, brush gone, cut but not played). Jobs: tools/art/jobs/sprite-frames-2026-12-04/dolls.json, draw.json.",
 	"height_m": 1.15,
 	"px_per_m": 1001.0,
 	"stride_m": 0.55,
@@ -680,7 +680,14 @@
 			],
 			"parts": {
 				"body": {
-					"src": "pose_dolls.png",
+					"src": "frames/dolls_00.png",
+					"frames": [
+						"frames/dolls_00.png",
+						"frames/dolls_01.png",
+						"frames/dolls_02.png",
+						"frames/dolls_04.png",
+						"frames/dolls_05.png"
+					],
 					"comp": "all",
 					"pivot": [
 						512,
@@ -718,7 +725,14 @@
 			],
 			"parts": {
 				"body": {
-					"src": "pose_draw.png",
+					"src": "frames/draw_00.png",
+					"frames": [
+						"frames/draw_00.png",
+						"frames/draw_01.png",
+						"frames/draw_03.png",
+						"frames/draw_04.png",
+						"frames/draw_05.png"
+					],
 					"comp": "all",
 					"pivot": [
 						530,
@@ -2054,47 +2068,20 @@
 		},
 		"dolls": {
 			"view": "dolls",
-			"length": 2.6,
+			"length": 2.6667,
 			"loop": true,
-			"tracks": {
-				"body": [
-					[
-						0,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						0.65,
-						-2.5,
-						0,
-						-1,
-						1.01
-					],
-					[
-						1.3,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						1.95,
-						2.5,
-						0,
-						-1,
-						1.01
-					],
-					[
-						2.6,
-						0,
-						0,
-						0,
-						1
-					]
-				]
-			}
+			"fps": 3,
+			"frames": [
+				0,
+				1,
+				3,
+				4,
+				2,
+				4,
+				3,
+				1
+			],
+			"tracks": {}
 		},
 		"sit": {
 			"view": "dolls",
@@ -2186,47 +2173,20 @@
 		},
 		"draw": {
 			"view": "draw",
-			"length": 1.6,
+			"length": 2.0,
 			"loop": true,
-			"tracks": {
-				"body": [
-					[
-						0,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						0.4,
-						-1.5,
-						-2,
-						0,
-						1
-					],
-					[
-						0.8,
-						0,
-						0,
-						-1,
-						1.005
-					],
-					[
-						1.2,
-						1.5,
-						2,
-						0,
-						1
-					],
-					[
-						1.6,
-						0,
-						0,
-						0,
-						1
-					]
-				]
-			}
+			"fps": 4,
+			"frames": [
+				1,
+				4,
+				2,
+				3,
+				2,
+				4,
+				1,
+				0
+			],
+			"tracks": {}
 		},
 		"tricycle": {
 			"view": "tricycle",
