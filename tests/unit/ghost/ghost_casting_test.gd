@@ -95,15 +95,15 @@ func test_too_little_energy_cannot_start_harm() -> void:
 
 
 func test_energy_lost_meanwhile_makes_the_harm_fail_unpaid() -> void:
-	# Arrange: just enough for the stove, then noticed while acting
-	_setup(Ex.DEAR_COST)
+	# Arrange: just over the cost (an action may not spend the last energy), then noticed while acting
+	_setup(Ex.DEAR_COST + 1.0)
 	_casting.start("basket")
 	_energy.penalize("peripheral")
 	# Act
 	_casting.update(Ex.DEAR_MINUTES)
 	# Assert
 	assert_str(String(_house.get_object_state("basket"))).is_equal("available")
-	assert_float(_energy.value).is_equal(Ex.DEAR_COST - Ex.PERIPHERAL)
+	assert_float(_energy.value).is_equal(Ex.DEAR_COST + 1.0 - Ex.PERIPHERAL)
 	assert_array(_events).contains_exactly(["failed basket " + GhostCasting.NOT_ENOUGH_ENERGY])
 
 

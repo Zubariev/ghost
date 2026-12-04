@@ -117,8 +117,11 @@ func action_minutes(key: String) -> float:
 	return _mod("energy.action_minutes", float(_actions.get(key, {}).get("minutes", 0)), {"room": room_id, "action": key})
 
 
+## True when the ghost has MORE energy than the action costs: an action can never spend the last
+## of it, so the ghost cannot vaporise himself (user decision 2026-12-04; only being noticed,
+## caught or webbed can bring energy to 0).
 func can_afford(key: String) -> bool:
-	return value >= action_cost(key)
+	return value > action_cost(key)
 
 
 ## Pays for a completed action and starts the no-refill pause; false (nothing spent) when

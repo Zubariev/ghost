@@ -45,10 +45,19 @@ func test_energy_left_above_zero_is_not_depleted() -> void:
 	assert_int(_depleted).is_equal(0)
 
 
-func test_an_action_that_spends_the_last_energy_is_depleting() -> void:
+## User decision 2026-12-04: an action may never spend the last energy.
+func test_an_action_costing_all_the_energy_left_is_refused_and_does_not_deplete() -> void:
 	var energy: GhostEnergy = _energy(Ex.CHEAP_COST)
+	assert_bool(energy.spend_action("lamp")).is_false()
+	assert_float(energy.value).is_equal(Ex.CHEAP_COST)
+	assert_int(_depleted).is_equal(0)
+
+
+func test_an_action_with_energy_to_spare_is_paid_and_leaves_some() -> void:
+	var energy: GhostEnergy = _energy(Ex.CHEAP_COST + 1.0)
 	assert_bool(energy.spend_action("lamp")).is_true()
-	assert_int(_depleted).is_equal(1)
+	assert_float(energy.value).is_greater(0.0)
+	assert_int(_depleted).is_equal(0)
 
 
 func test_a_refused_action_spends_nothing_and_does_not_deplete() -> void:
