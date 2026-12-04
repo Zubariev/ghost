@@ -98,6 +98,8 @@ func test_one_press_unlocks_an_affordable_node_and_says_so() -> void:
 	assert_int(_prog.state("T1")).is_equal(CraftingProgression.NodeState.OWNED)
 	assert_int(_loot.count("bone")).is_equal(0)
 	assert_int(said.size()).is_equal(1)
+	# the message names the node even when the line has no translation loaded (2026-12-05 fix)
+	assert_str(said[0]).contains(screen.tr(String(_prog.node("T1").get("name", "T1"))))
 
 
 func test_arrows_and_tab_move_the_selection() -> void:

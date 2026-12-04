@@ -166,10 +166,19 @@ func unlock_selected() -> bool:
 		return false
 	if not _reduced_motion:
 		_light = {"id": id, "t": 0.0}
-	message.emit(tr("ROOTS_UNLOCKED") % tr(String(_prog.node(id).get("name", id))))
+	message.emit(_with_name(tr("ROOTS_UNLOCKED"), tr(String(_prog.node(id).get("name", id)))))
 	node_unlocked.emit(id)
 	_refresh()
 	return true
+
+
+## Fills the node's name into a line with "%s"; a line without one (an untranslated key, a
+## translation that dropped it) gets the name appended, so the message never loses it and no
+## formatting error is raised (fixed 2026-12-05).
+static func _with_name(line: String, node_name: String) -> String:
+	if line.contains("%s"):
+		return line.replace("%s", node_name)
+	return "%s: %s" % [line, node_name]
 
 
 func _unhandled_input(event: InputEvent) -> void:

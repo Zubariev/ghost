@@ -150,7 +150,7 @@ rust-and-violet mottled abdomen above a smaller cephalothorax, two round eyes ce
 cephalothorax, dark fangs, eight banded orange-and-black legs, on white. It replaces the sprint-002
 rig.
 
-**Superseded:** user brief **B2** (2026-11-27) — the painted body `assets/art/props/attic/spider_body.png`
+**Superseded:** user brief **B2** (2026-11-27) — the painted body (`assets/art/props/attic/spider_body.png`, deleted 2026-12-05)
 with eight legs drawn in code from the pose's hip/knee/foot points. Those code-drawn legs and that
 body image are no longer drawn (the image is unused and can be deleted). Do not reintroduce them.
 
