@@ -28,19 +28,21 @@ Saves: tier 1 loads as T1, tier 2 as T1 + T2.
 
 ## Room-Specific Anomalies (long left branch; ends at the coffin)
 Each node is **Room bond: <room>**: while the ghost is in that room, its action energy cost ×0.7 and its energy regeneration ×1.5.
+**2026-12-05 (user decision):** some room bonds also unlock that room's anomaly, a new ghost action; see `design/anomalies.md`.
+This is a new mechanic, an approved exception to the "no new mechanics" rule above.
 A new room is one data entry.
 | # | Room | Requires | Also | Cost |
 |---|---|---|---|---|
 | R1 | living_room | T1 | – | S |
-| R2 | hall | R1 | – | S |
-| R3 | dining_room | R2 | – | S |
-| R4 | kitchen | R3 | stove and grocery_basket actions −1 game minute | M |
+| R2 | hall | R1 | anomalies: the tricycle rides alone; the girl at the stairs | S |
+| R3 | dining_room | R2 | anomalies: the wake; all heads turn | S |
+| R4 | kitchen | R3 | stove and grocery_basket actions −1 game minute; anomaly: the tower | M |
 | R5 | library | R2 | – | S |
-| R6 | workshop | R1 | – | M |
+| R6 | workshop | R1 | anomaly: the figure in the flicker | M |
 | R7 | upper_corridor | R2 | the upper fork starts here | M |
-| R8 | parents_bedroom | R7 | – | M |
+| R8 | parents_bedroom | R7 | anomaly: the puddle | M |
 | R9 | grandparents_bedroom | R7 | – | M |
-| R10 | children_bedroom | R7 | – | M |
+| R10 | children_bedroom | R7 | anomalies: the tea party; the woman in the screen | M |
 | R11 | upper_bathroom | R8 | – | L |
 | – | Coffin | after R11 | no node, no effect, no change of look | – |
 Excluded: basement, attic, both yards (the family never goes there; a bond would affect nothing).

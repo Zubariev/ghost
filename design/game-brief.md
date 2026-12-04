@@ -12,6 +12,13 @@ unresolved questions. Do not implement unspecified mechanics without asking. Wor
 incrementally." — project rules, 2026-11-12. Design: `ghost_house_game_design_document_uk.md`
 and `demo_specification_ghost_house_uk.md`.
 
+"I need my team to decide what anomalies will be unlocked by user when roots upgraded and the circle became
+active. My variant: 'blood puddle' in the middle of parents' bedroom appears and growing out of nowhere. Mother
+and father wake up scared. Next: 'chucky doll' — cursed doll became alive and scares a daughter when she plays
+with it in her bedroom. 'The call woman' — a woman with long black hair covering her face appears in the
+computer monitor and passes the screen to the room a little; scares the son when he is playing games on the
+computer." — user, 2026-12-04. Decided 2026-12-05: `design/anomalies.md`.
+
 **Pitch:** You are the ghost of a big old house; learn a family's daily routines and sabotage the things they depend on until all six give up at once.
 
 **Genre:** schedule-driven house simulation with stealth (colony-sim moods and priorities + stealth routines).
@@ -59,6 +66,7 @@ Day 1 is for learning: an undisturbed day leaves everyone at full morale, and th
 - [ ] Family members walk continuously inside and between rooms (planned)
 - [ ] Ghost energy system (ledger already records penalties)
 - [ ] Full 3-day scenario as one polished slice
+- [ ] Room anomalies unlocked by roots room bonds (`design/anomalies.md`, approved 2026-12-05)
 
 ## Your systems
 - schedules and activities · in the slice
@@ -67,8 +75,9 @@ Day 1 is for learning: an undisturbed day leaves everyone at full morale, and th
 - ghost movement and sabotage actions · in the slice
 - stealth: detection, hiding, search · in the slice
 - family movement inside and between rooms · thin stand-in
-- ghost energy · thin stand-in
-- crafting and resources · later
+- ghost energy · in the slice (0 energy = vaporised, 2026-12-04)
+- crafting and resources · in the slice (roots tree, sprints 002–003)
+- room anomalies · next (`design/anomalies.md`)
 - family adaptation to repeated sabotage · later
 
 ## Keep
@@ -83,7 +92,6 @@ Day 1 is for learning: an undisturbed day leaves everyone at full morale, and th
 ## Out of scope
 - Several houses, families or campaigns: later.
 - Several playable ghosts and specialisations (GDD §12.3): later.
-- Crafting tree and resource economy (GDD §11): later.
 - Complex adaptation of the family to repeated sabotage (GDD §10.3): later.
 - Save and load, meta-progression: later.
 

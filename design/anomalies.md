@@ -1,0 +1,55 @@
+# Room anomalies
+
+**Status: APPROVED by the user, 2026-12-05** (team brainstorm: creative, game, narrative, art, systems,
+technical art). The anomaly list and the rules are approved; every number is a provisional balance value.
+Not built yet.
+
+## Idea
+- Owning a roots **room-bond** knot (`design/crafting-progression-catalog.md`, R1–R11) also unlocks that
+  room's anomaly: one big, visible, horror-film scare the family clearly reacts to.
+- Most anomalies are the ghost's era breaking into the modern home; together they hint at his story
+  (around 1901 his little daughter died of fever and the house never left mourning). Never told outright.
+- Tone: storybook-painted (`docs/art/ART_DIRECTION.md` §10). No gore: red stays ambiguous.
+- Originality: nods to horror films are allowed as easter eggs; no film character's name, signature
+  props or recreated shots.
+
+## Anomalies
+| Knot | Room | Anomaly | Target, condition | Hit |
+|---|---|---|---|---|
+| R8 | parents_bedroom | **The puddle.** A dark wine-red pool with a faint ghost-cyan rim spreads from nowhere in the middle of the room; blood or old claret, never said. No splatter, drips or footprints. They wake up scared. | father + mother, asleep | −10 each; replaces that night's sleep penalty (no stacking) |
+| R10 | children_bedroom | **The tea party.** The ghost's dead daughter's porcelain doll in a black mourning sash comes alive, quietly sets a tea party for two, pours her a cup and waits. It never attacks. | daughter, playing dolls | −15 |
+| R10 | children_bedroom | **The woman in the screen** (easter egg: *The Ring*). A yūrei-style woman, long black hair over her face, white gown, appears in the monitor and comes a little through the screen. No name, no well, no videotape, no "seven days", no film shot recreated. | son, at the computer | −15 |
+| R4 | kitchen | **The tower.** While grandma's back is turned, every chair is stacked into a teetering tower on the table and every cupboard door hangs open (nod: *Poltergeist*). She drops the ladle and backs out. | grandma, cooking | −15 |
+| R6 | workshop | **The figure in the flicker.** The hanging bulb flickers; a tall dark silhouette is seen first outside the window, then inside the room, closer with each flash, until it is right behind him (nod: *Lights Out*). He spins round, drops the hammer and runs. | father, at the workbench | −15 |
+| R3 | dining_room | **The wake.** Mid-meal the tablecloth slowly rises in the shape of a small child lying among the plates (c. 1900 the dead were laid out on the dining table). Grandma crosses herself; father yanks the cloth off: nothing. | family, at a meal | −10 each diner |
+| R3 | dining_room | **All heads turn.** Everyone except the daughter freezes mid-bite and slowly turns to the empty end of the table, then snaps back eating, remembering nothing. Only she screams. | daughter, at a meal | −15 |
+| R2 | hall | **The tricycle rides alone.** Her empty tricycle rolls down the hall by itself, bell ringing, and stops at the foot of the stairs. | daughter, tricycle time (14–17) | −15 |
+| R2 | hall | **The girl at the stairs.** A pale girl in an old dress stands at the foot of the stairs, holding out her hand (nod: *The Shining*, no twins, no carpet). | whoever passes | −15 |
+
+No anomaly (bond only): living_room (R1), library (R5), upper_corridor (R7), grandparents_bedroom (R9),
+upper_bathroom (R11).
+
+## Rules
+1. An anomaly is a new ghost action on its room, offered only when the room's knot is owned and its target
+   is present doing the listed activity (from the schedules).
+2. **Cost** 28 energy (bond rooms only). The action rule "energy must be above the cost" applies: an anomaly
+   can never take the last energy, so it can never vaporise the ghost.
+3. **Cast** 4–8 game minutes. Spotted during the cast → it fails, the energy is spent, the usual detection
+   penalty applies.
+4. **At meals** (dining room) the ghost casts from a hide spot (under the table, behind the sideboard),
+   where a diner may glance over (small chance per minute), or casts into the empty room just before the meal.
+5. **Hit** to resolve: −15 one target, −10 each when several are hit; only people in the room.
+6. **Once per day per anomaly**; a room with two anomalies has one limit each.
+7. The family reacts with the existing fright clip; sleepers in the puddle scene wake (new sit-up clip later;
+   until then they stand and play fright).
+
+## Open (decide at build or balancing)
+- Haunted-room aftermath (a room avoided for a while), father investigating, mother cleaning the puddle:
+  proposed, not decided.
+- Exact cast minutes per anomaly; whether the hall's passer-by must stay for the whole cast.
+- Asset generation per anomaly (single objects on white; frame sheets only where needed).
+
+## Build order (technical artist)
+Anomaly framework first (data table + `src/game/house/anomalies.gd`; `house_game.gd` is at its line cap, one
+hook line only; each anomaly draws from its own helper like `StairWell`) → cheapest visuals → the woman in the
+screen → the puddle → the doll (its own small cutout rig, cut out of the daughter's dolls frames) last.
