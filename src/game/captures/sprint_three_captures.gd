@@ -172,3 +172,8 @@ func run_stairs_test(dir: String) -> void:
 	g._navigator.place("upper_corridor", aside)
 	for i: int in 5:
 		await g._frames(dir, "st%02d-corridor-coming-up" % (i + 24), 0.25, 0.04)
+	# 2026-12-04: the morning trip again, followed long enough to see people step into the stairwell
+	# at the left and sink below the rail (StairWell); the first five frames above end before that.
+	await g._show(dir, "sw00-corridor-setting-off-again", "07:03", "upper_corridor", aside, "07:01")
+	for i: int in 12:
+		await g._frames(dir, "sw%02d-corridor-into-the-well" % (i + 1), 0.5, 0.04)
