@@ -45,6 +45,7 @@ Day 1 is for learning: an undisturbed day leaves everyone at full morale, and th
 ## Goal & fail state
 - Win: all six family members have morale ≤10 at the same moment — the family leaves the house.
 - Lose: the third day ends without that. A summary of key events is shown either way.
+- Lose (user decision 2026-12-04): the ghost's energy reaches 0 — "you have been vaporised", same summary. The ghost grows more transparent as energy falls (Demo Spec §8.10).
 
 ## Features
 - [x] Game clock: 1 game minute = 1 real second, ×1/×2/×4, pause, day/night

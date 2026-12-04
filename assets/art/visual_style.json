@@ -1247,7 +1247,7 @@
 		"spiders": 7,
 		"scatter_m": 1.6
 	},
-	"_spider": "The attic spider's painted sprite (user approval 2026-12-04, art/concepts/props/spider/spider_design.png; replaces the B2 body + code legs; SpiderArt, SpiderPose; docs/art/SPRITE_SPEC.md §7). sprite: the cut image (tools/sprite_cutout.gd, crop_top 176, resize 0.5: sprite px = (source px - (126, 176)) * 0.5 + 4). Points in sprite px: attach (where the code thread meets the body: the spinnerets' tip), abdomen (sits on the pose's body point), head (the cephalothorax centre; the abdomen-head distance sets the drawn scale, = SpiderPose.HEAD_OFFSET x size x depth), eyes (the two painted eyes, lit red by code when hostile), eye_radius. clip_for: the pose animation -> clip (the hostile spider plays idle, faster, with red eyes). clips: per clip fps, loop and frames (res:// paths of cut frame images, in play order; empty = the still sprite with code motion); a clip whose frames sit on another canvas (sheet_frames.gd writes 1024 canvases) overrides attach, abdomen, head and eyes for them. motion (code transforms, only while a clip has no frames): telegraph squash follows the pose's raised head; feed_chew: the feeding body pulse (fraction), feed_chew_speed (radians per second).",
+	"_spider": "The attic spider (user approval 2026-12-04, art/concepts/props/spider/spider_design.png; SpiderArt, SpiderAnimator, SpiderPose; docs/art/SPRITE_SPEC.md §7). Animated as a cutout rig (user decision 2026-12-04; AI frame sheets dropped): rig names assets/art/characters/<rig>/rig.json (built by tools/art/rig_build.py spider from art/concepts/props/spider/rig_src.json; its points place the thread, abdomen, head and eyes). clip_for: the pose animation -> rig clip (hostile plays idle); hostile: speed (clip time x) and amount (motion x) of the hostile idle; blend_seconds: blend between clips; the telegraph clip is stretched to web.telegraph_seconds (assets/data/ghost/spider.json) so its snap open lands as the web leaves; halo_px: the target halo size in rig/sprite px. eye_radius: the hostile red eye glow, in rig/sprite px (both at scale 0.5). Fallback without the rig — sprite: the still cut image (tools/sprite_cutout.gd, crop_top 176, resize 0.5: sprite px = (source px - (126, 176)) * 0.5 + 4), points in sprite px: attach (the spinnerets' tip, where the code thread meets it), abdomen (on the pose's body point), head (abdomen-head distance = SpiderPose.HEAD_OFFSET x size x depth), eyes. Without either the spider is drawn in code.",
 	"spider": {
 		"sprite": "res://assets/art/props/attic/spider/spider.png",
 		"attach": [198, 4],
@@ -1255,16 +1255,11 @@
 		"head": [197.5, 178.5],
 		"eyes": [[186, 202], [208.5, 202]],
 		"eye_radius": 7,
+		"rig": "spider",
 		"clip_for": {"hostile": "idle"},
-		"clips": {
-			"idle": {"fps": 8, "loop": true, "frames": []},
-			"feed": {"fps": 10, "loop": true, "frames": []},
-			"telegraph": {"fps": 10, "loop": false, "frames": []}
-		},
-		"motion": {
-			"feed_chew": 0.03,
-			"feed_chew_speed": 14.0
-		}
+		"hostile": {"speed": 2.0, "amount": 1.6},
+		"blend_seconds": 0.25,
+		"halo_px": [395, 395]
 	},
 	"_sight_light": "Sprint 003 (S3-B3, user decision D3 2026-11-28): the monocle's sight light, presentation only. glow_factor: how much further than the detection range the soft glow reaches (the bright core ends exactly at the range); colour: the warm light; strength: opacity multiplier per room light level (dark, dim, bright), so the light reads by day and through the night colour grade; halo_m: the warm pool at the person's feet (radius in metres).",
 	"sight_light": {

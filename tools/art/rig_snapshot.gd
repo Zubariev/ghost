@@ -23,6 +23,8 @@ func _initialize() -> void:
 	for name: String in names:
 		var p: Dictionary = parts[name]
 		var shown: Dictionary = CharacterRig.frame_of(p, frame)
+		if String(shown["texture"]).is_empty():
+			continue   # a part without an image (the spider's "hang", 2026-12-04)
 		var tex := Image.load_from_file(ProjectSettings.globalize_path(String(shown["texture"])))
 		tex.convert(Image.FORMAT_RGBA8)
 		var world: Transform2D = rig._world(parts, name, pose, cache)

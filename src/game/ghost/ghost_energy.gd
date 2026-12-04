@@ -7,6 +7,8 @@
 ## [br]- Ghost actions cost energy by how much harm they do; at too little energy they cannot
 ##   be done. Moving and hiding never cost energy and are never blocked.
 ## [br]- Being noticed (peripheral) and full contact (deep) cost energy; never below 0.
+## [br]- Reaching 0 emits [signal depleted]: the game is lost ("vaporised", user decision
+##   2026-12-04).
 ##
 ## [codeblock]
 ## var energy := GhostEnergy.new(JsonData.read(GhostEnergy.ENERGY_PATH))
@@ -22,6 +24,9 @@ const ENERGY_PATH: String = "res://assets/data/ghost/energy.json"
 signal lost(amount: float, reason: String)
 ## Energy has just fallen to the low-warning level or below.
 signal low_warning()
+## Energy has just reached 0 (or a save was loaded at 0): the ghost is vaporised and the game
+## is lost (user decision 2026-12-04). Once per fall to 0.
+signal depleted()
 
 ## Current energy, 0..[method max_value].
 var value: float = 0.0
@@ -164,6 +169,8 @@ func _take(amount: float, reason: String) -> float:
 		lost.emit(taken, reason)
 	if not was_low and is_low():
 		low_warning.emit()
+	if taken > 0.0 and value <= 0.0:
+		depleted.emit()
 	return taken
 
 
@@ -174,10 +181,13 @@ func save_state() -> Dictionary:
 	return {"value": value, "pause_left": _pause_left}
 
 
-## Restores [method save_state]'s data, without emitting signals.
+## Restores [method save_state]'s data. Emits only [signal depleted], for a save at 0 energy
+## (one from before the 2026-12-04 rule): such a game is lost as soon as it loads.
 func load_state(data: Dictionary) -> void:
 	value = clampf(float(data["value"]), 0.0, max_value())
 	_pause_left = float(data["pause_left"])
+	if value <= 0.0:
+		depleted.emit()
 
 
 ## [param base] after the owned nodes' changes (unchanged without [member modifiers]).

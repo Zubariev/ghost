@@ -171,6 +171,20 @@ func part_point(view: String, pose: Dictionary, part: String, foot: Vector2, s: 
 	return foot + Vector2((p.x - foot_art.x) * (-1.0 if flip else 1.0), p.y - foot_art.y) * k
 
 
+## Screen point of [param at] (rig canvas px, as painted) on [param part] as the pose moves it, the
+## figure drawn like [method draw] (the spider's thread attach and eyes, 2026-12-04).
+func point_on(view: String, pose: Dictionary, part: String, at: Vector2, foot: Vector2, s: float, flip: bool) -> Vector2:
+	var v: Dictionary = views.get(view, {})
+	if v.is_empty() or not v["parts"].has(part):
+		return foot
+	if bool(v.get("faces_left", false)):
+		flip = not flip
+	var k: float = screen_scale(view, s)
+	var foot_art := Vector2(float(v["foot"][0]), float(v["foot"][1]))
+	var p: Vector2 = _world(v["parts"], part, pose, {}) * at
+	return foot + Vector2((p.x - foot_art.x) * (-1.0 if flip else 1.0), p.y - foot_art.y) * k
+
+
 # A part's transform in the rig canvas: its parent's, then its own rotation and stretch about its
 # pivot and its offset; parts without a parent follow "root".
 func _world(parts: Dictionary, name: String, pose: Dictionary, cache: Dictionary) -> Transform2D:

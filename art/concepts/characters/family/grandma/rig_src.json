@@ -754,7 +754,15 @@
 			],
 			"parts": {
 				"body": {
-					"src": "pose_sit_side.png",
+					"src": "frames/sit_side_01.png",
+					"frames": [
+						"frames/sit_side_01.png",
+						"frames/sit_side_02.png",
+						"frames/sit_side_03.png",
+						"frames/sit_side_05.png",
+						"frames/sit_side_06.png",
+						"frames/sit_side_07.png"
+					],
 					"comp": "all",
 					"pivot": [
 						560,
@@ -2114,47 +2122,26 @@
 		},
 		"sit_side": {
 			"view": "sit_side",
-			"length": 3.2,
+			"length": 3.5,
 			"loop": true,
-			"tracks": {
-				"body": [
-					[
-						0,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						0.8,
-						-2.5,
-						0,
-						1,
-						1.005
-					],
-					[
-						1.4,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						2.4,
-						-1,
-						0,
-						0.5,
-						1.008
-					],
-					[
-						3.2,
-						0,
-						0,
-						0,
-						1
-					]
-				]
-			}
+			"tracks": {},
+			"fps": 4,
+			"frames": [
+				0,
+				0,
+				0,
+				1,
+				5,
+				2,
+				2,
+				2,
+				2,
+				5,
+				3,
+				4,
+				4,
+				0
+			]
 		}
 	},
 	"_clips_units": "rot degrees (clockwise), dx/dy rig px (about 2.3 px per cm), sy vertical stretch; keys [t, rot, dx, dy, sy]. Walk clips last one stride (1.1 m) and advance by the metres walked.",

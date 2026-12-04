@@ -154,31 +154,42 @@ rig.
 with eight legs drawn in code from the pose's hip/knee/foot points. Those code-drawn legs and that
 body image are no longer drawn (the image is unused and can be deleted). Do not reintroduce them.
 
-As built (`SpiderArt`, `SpiderPose`; data `assets/art/visual_style.json → spider`):
+**Animated as a cutout rig (user decision 2026-12-04).** Generated spider animation sheets
+hallucinate (legs and markings change between frames), so the spider is animated the way the
+family's walks are: the approved painting cut into parts that the code moves with eased keyed
+tracks (`docs/art/characters/CHARACTER_PIPELINE.md` §2–§6). The frame-sheet plan and the code
+squash/pulse are dropped; `tools/art/jobs/sprite-frames-2026-12-04/PROMPTS.md` #11–#12c are not to be run.
 
-- **Sprite** `assets/art/props/attic/spider/spider.png`, 395 × 395, cut with
-  `tools/sprite_cutout.gd -- art/concepts/props/spider/spider_design.png <out> 176 0.5`:
-  `crop_top 176` removes the painted thread (it ends at source y 175, x 514); sprite px =
-  (source px − (126, 176)) × 0.5 + 4.
-- **Thread** stays code-drawn (cream, 1.5 px) from the pose's thread top to the sprite's
-  **attach** point (198, 4) — the spinnerets' tip at the top of the abdomen.
-- **Placement and size:** the abdomen centre (197.5, 76) sits on the pose's body point; the
-  sprite is scaled so its head (197.5, 178.5) lies `SpiderPose.HEAD_OFFSET` (36 px) × size ×
-  depth below — about 140 px tall at size 1 and depth 1, 224 px at the grown size 1.6. The body rest
-  point is 225 px above the floor point so a size-1 spider's feet end ~110 px up, as before.
-- **Hostile:** red glow drawn by code on the painted eyes (186, 202) and (208.5, 202); the pose's
-  sway and bob run faster and wider.
-- **Code motion (until frame sheets exist):** idle sway/bob and the drop on the thread from the pose;
-  **telegraph** squashes the sprite toward its attach point (wider as it shortens) so the head lands
-  on the pose's raised head (8 px × size); **feed** pulses it (`motion.feed_chew`).
-- **Web** ball and floor mark stay code-drawn; the web leaves from the pose's mouth (the fangs, 20 px
-  × size below the head).
+As built (`SpiderArt`, `SpiderAnimator`, `SpiderPose`; data `assets/art/visual_style.json → spider`):
 
-**Frame sheets (prepared, not built):** each pose animation maps to a clip (`clip_for`: hostile →
-idle); a clip with a non-empty `frames` list (res:// paths, in play order, stepped at `fps`,
-`loop` or hold the last) plays those images instead of the code squash/pulse. Sheets
-`art/concepts/props/spider/spider_idle_sheet.png`, `spider_feed_sheet.png`,
-`spider_telegraph_sheet.png` would be cut with `tools/art/sheet_frames.gd` (transparent
-`debug_dir` frames); frames on another canvas (sheet_frames writes 1024 canvases) give the clip its
-own `attach`, `abdomen`, `head` and `eyes` points. Every frame of a clip must share one canvas and
-registration (use the cephalothorax as the job's `band`).
+- **Parts** (`tools/art/spider_rig_cut.gd` → `art/concepts/props/spider/rig/`, regions in
+  `art/concepts/props/spider/rig_src.json → cut`): abdomen, cephalothorax (`ceph`, with the eyes),
+  `fang_l`/`fang_r`, `palp_l`/`palp_r`, and eight legs, each split at its knee into `leg_<l|r><1-4>`
+  and `…_lo` (1 = top pair, 4 = the front pair beside the fangs). Hidden areas: legs and palps carry
+  a stub of the painting under the cephalothorax, the abdomen reaches under it past the waist, the
+  cephalothorax keeps the paint under the fangs, and each lower leg reaches back under its upper.
+  Pivots: legs at their root on the body, lowers at the knee, fangs and palps at their top, abdomen
+  and cephalothorax at the waist; an image-less `hang` part pivots at the spinnerets and swings the
+  whole spider on its thread.
+- **Build:** `python3 tools/art/rig_build.py spider` → `assets/art/characters/spider/` (rig.json + part
+  PNGs, scale 0.5) with named `points`: attach (spinnerets), abdomen, head, eye_l/eye_r, mouth.
+- **Placement and size:** unchanged — the rig's abdomen point sits on the pose's body point, scaled so
+  its head lies `SpiderPose.HEAD_OFFSET` (36 px) × size × depth below; growth scales it by size.
+- **Thread** stays code-drawn (cream, 1.5 px) from the pose's thread top to the rig's attach point as
+  the rig moves; **hostile** red glow on the rig's eye points.
+- **Clips** (`rig_src.json → clips`, eased keys; `SpiderAnimator` restarts a clip on a change and
+  blends 0.25 s): `idle` — swing on the thread, the abdomen breathes, legs flex in a staggered wave
+  with the lower segments lagging (follow-through); `hostile` plays idle × `hostile.speed`, motion ×
+  `hostile.amount`; `feed` — leg pair 4 pulls in to the fangs and works, fangs chew alternately,
+  palps work, the abdomen pulses; `telegraph` — anticipation (legs draw in and up, the body rises,
+  the abdomen gathers, a tremble), then a quick snap open as the web leaves; it is stretched to
+  `web.telegraph_seconds` (`assets/data/ghost/spider.json`) so the snap lands when the web fires;
+  `drop` — legs splay and paddle, blended in by the drop amount.
+- **Fallbacks:** without the rig, the still sprite `assets/art/props/attic/spider/spider.png` (395 × 395,
+  cut with `tools/sprite_cutout.gd -- art/concepts/props/spider/spider_design.png <out> 176 0.5`;
+  sprite px = (source px − (126, 176)) × 0.5 + 4; points attach (198, 4), abdomen (197.5, 76), head
+  (197.5, 178.5), eyes (186, 202) and (208.5, 202)), placed the same way; without that, the code spider.
+- **Web** ball and floor mark stay code-drawn; the web leaves from the pose's mouth (20 px × size
+  below the pose's head, which the telegraph raises 8 px × size — the rig's rise matches it).
+- **Evidence:** `production/qa/evidence/spider-rig-2026-12-04/` (poses per clip; joints zoomed at the
+  wind-up's widest rotation). Rebuild: cut → build → `bash tools/play.sh spider-test` for in-game captures.

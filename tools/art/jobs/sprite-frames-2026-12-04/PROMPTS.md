@@ -82,7 +82,8 @@ object anywhere; white background without floor, shadow or text.
 | 7 | Father fixing | TO DO |
 | 8 | Mother cleaning | TO DO |
 | 9 | Son reading comics | TO DO |
-| 10-12 | Spider | TO DO |
+| 10 | Spider design | DONE (approved 2026-12-04) |
+| 11-12c | Spider sheets | **DO NOT RUN** — user decision 2026-12-04: AI sheets hallucinate; the spider is a cutout rig (SPRITE_SPEC §7) |
 
 None of the nine was already done. The frame animations that exist are father `eat`, grandpa `read` and
 `sit_side` (soup), and daughter `tricycle`. The nine above still use one still painting each, or none.
@@ -288,6 +289,9 @@ painted frames also means replacing the code-drawn legs in `spider_art.gd`, whic
 ```text
 A character design of a big old attic spider, a whimsical gothic storybook creature, slightly creepy but charming, hanging head-down as if from a thread above it (the thread is NOT painted), seen from the front and slightly from above, symmetrical pose, centred. A large rounded pear-shaped abdomen at the top with a soft velvety texture in warm charcoal-brown and dusty plum with a muted rust-orange hourglass marking and a few pale dusty-grey speckles; a smaller head below it with a cluster of eight shiny round dark eyes, the two big front eyes with a warm amber highlight, small curved fangs. Eight long jointed legs spreading out to both sides in a clear readable fan, each leg tapering, with a knee bend and fine pale hairs, warm charcoal with rust-coloured joint bands. A strong clear silhouette that still reads when small, about a hundred pixels tall: the legs well apart from each other and from the body, no leg crossing another. Even neutral light, no cast shadows. Plain flat pure white background, no web, no thread, no ceiling, no beam, no floor, no shadow, no other objects, no text, no frame. Whimsical gothic storybook illustration: hand-painted 2D, organic dark-brown ink contours of varying thickness (never black), gouache and watercolour textures with subtle paper grain, muted autumn colours, expressive, natural asymmetry. Not photorealistic, not 3D, not anime, not flat vector, not a cute cartoon bug.
 ```
+
+> **Do not run #11–#12c (user decision 2026-12-04).** Generated spider sheets hallucinate, so the spider is
+> animated as a cutout rig cut from `spider_design.png` (`docs/art/SPRITE_SPEC.md` §7). Kept for the record only.
 
 ### 11. `spider/spider_crawl_sheet.png` (8-frame crawl, as asked)
 - **Attach:** `art/concepts/props/spider/spider_design.png` (the chosen result of 10)

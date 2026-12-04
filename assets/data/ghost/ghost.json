@@ -11,5 +11,7 @@
 	"_max_respawns": "Sprint 003 (S3-B2, user decision D1 2026-11-28): recoveries after a catch. Catches 1..max return the ghost; the next catch ends the game (GhostRespawns).",
 	"max_respawns": 3,
 	"_floor_key_window_s": "User request 2026-12-04 (FloorInputBuffer): changing floor works with Space and W/S in either order — held together, pressed together, or one tapped after the other within this many real seconds. Provisional tuning.",
-	"floor_key_window_s": 0.4
+	"floor_key_window_s": 0.4,
+	"_energy_opacity": "User decision 2026-12-04 (GhostEnergyFade): the less energy, the more transparent the ghost. A multiplier on the rig look's opacity and glow: min_alpha at 0 energy (he stays readable), 1 at full; exponent shapes the curve between (1: linear, above 1: fades sooner). Provisional tuning.",
+	"energy_opacity": {"min_alpha": 0.25, "exponent": 1.0}
 }

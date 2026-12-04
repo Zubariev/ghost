@@ -315,3 +315,4 @@ SET_VOL_MASTER,Загальна гучність
 SET_VOL_MUSIC,Музика
 SET_VOL_SOUNDS,Звуки
 SET_VOL_AMBIENCE,Атмосфера
+LOSS_VAPORISED_TITLE,"Вас розвіяло: енергії не лишилося. Поразка."

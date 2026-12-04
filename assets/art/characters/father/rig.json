@@ -389,15 +389,59 @@
 				"body": {
 					"texture": "res://assets/art/characters/father/repair_body.png",
 					"origin": [
-						51.6,
-						60.0
+						50.0,
+						60.8
 					],
 					"pivot": [
 						222.4,
 						280.0
 					],
 					"parent": "",
-					"z": 0
+					"z": 0,
+					"frames": [
+						{
+							"texture": "res://assets/art/characters/father/repair_body_f00.png",
+							"origin": [
+								50.0,
+								60.8
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/repair_body_f01.png",
+							"origin": [
+								34.8,
+								56.0
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/repair_body_f02.png",
+							"origin": [
+								44.8,
+								59.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/repair_body_f03.png",
+							"origin": [
+								49.6,
+								59.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/repair_body_f04.png",
+							"origin": [
+								59.2,
+								66.4
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/father/repair_body_f05.png",
+							"origin": [
+								49.6,
+								60.4
+							]
+						}
+					]
 				}
 			},
 			"px_per_m": 417.6,
@@ -2094,81 +2138,33 @@
 		},
 		"repair": {
 			"view": "repair",
-			"length": 1.8,
+			"length": 5.25,
 			"loop": true,
-			"tracks": {
-				"body": [
-					[
-						0,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						0.3,
-						2.2,
-						0,
-						2,
-						0.99
-					],
-					[
-						0.6,
-						-0.6,
-						0,
-						0,
-						1
-					],
-					[
-						0.9,
-						2.2,
-						0,
-						2,
-						0.99
-					],
-					[
-						1.2,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						1.5,
-						-1.2,
-						0,
-						-1,
-						1.005
-					],
-					[
-						1.8,
-						0,
-						0,
-						0,
-						1
-					]
-				],
-				"root": [
-					[
-						0,
-						0,
-						0,
-						0
-					],
-					[
-						0.9,
-						0,
-						2,
-						0
-					],
-					[
-						1.8,
-						0,
-						0,
-						0
-					]
-				]
-			}
+			"tracks": {},
+			"fps": 4,
+			"frames": [
+				0,
+				3,
+				5,
+				3,
+				0,
+				3,
+				5,
+				3,
+				1,
+				2,
+				2,
+				2,
+				1,
+				0,
+				3,
+				5,
+				4,
+				4,
+				4,
+				4,
+				0
+			]
 		},
 		"tools": {
 			"view": "tools",

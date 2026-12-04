@@ -33,10 +33,13 @@ const OUTCOME_LOST: String = "lost"
 ## last recovery.
 const LOSS_DAYS: String = "days"
 const LOSS_CAUGHT: String = "caught"
+## The ghost's energy reached 0 (user decision 2026-12-04).
+const LOSS_VAPORISED: String = "vaporised"
 
 ## "" while the scenario runs, then [constant OUTCOME_WON] or [constant OUTCOME_LOST].
 var outcome: String = ""
-## For a lost game: [constant LOSS_DAYS] or [constant LOSS_CAUGHT]; "" otherwise.
+## For a lost game: [constant LOSS_DAYS], [constant LOSS_CAUGHT] or [constant LOSS_VAPORISED];
+## "" otherwise.
 var loss_reason: String = ""
 
 var _rules: Dictionary

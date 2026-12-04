@@ -83,6 +83,8 @@ var ghost_rig: CharacterRig:
 ## The ghost's animation and its offscreen compositing (visual only).
 var _ghost_anim: GhostAnimator
 var _ghost_visual: GhostVisual
+## He fades as his energy (read through [member casting]) falls (user decision 2026-12-04).
+var _ghost_fade: GhostEnergyFade
 var _ghost_last_uv := Vector2(-99, -99)
 var _ghost_last_room: String = ""
 ## Paper grain material used in storybook rooms; may be null.
@@ -617,6 +619,7 @@ func _setup_ghost() -> void:
 	_ghost_anim = GhostAnimator.new(ghost_rig)
 	_ghost_visual = GhostVisual.new(ghost_rig, _ghost_anim)
 	add_child(_ghost_visual)
+	_ghost_fade = GhostEnergyFade.new(JsonData.read(GhostEnergyFade.GHOST_PATH))
 
 
 ## Feeds the ghost's animator how he really moved this frame (from the navigator), whether he is
@@ -641,6 +644,7 @@ func _draw_painted_ghost(uv: Vector2, over_floor: bool) -> void:
 	var s: float = RoomGeometry.scale_at(uv.y)
 	var room: RoomState = sim.house.rooms[navigator.room_id]
 	var dark: float = 1.0 if room.light == RoomState.Light.DARK else (0.4 if room.light == RoomState.Light.DIM else 0.0)
+	_ghost_visual.energy_alpha = _ghost_fade.alpha(GhostEnergyFade.fraction_of(casting.get_energy() if casting != null else null))
 	_ghost_visual.draw_on(self, foot, s, dark, over_floor)   # inside a wall: no floor for a shadow
 
 

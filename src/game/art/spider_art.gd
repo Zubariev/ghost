@@ -1,155 +1,211 @@
 ## Draws the attic spider from its [SpiderPose] (sprint 002, P4, task S2-05), and the hostile
 ## spider's web: the marked spot on the floor during the wind-up and the web in flight.
-## The look (user approval 2026-12-04, art/concepts/props/spider/spider_design.png): one painted
-## sprite, body and legs together, hanging abdomen up from the code-drawn thread, which meets it at
-## the sprite's "attach" point; it replaces the B2 rig's painted body with code-drawn legs
-## (superseded). Its points and clips are data: [code]visual_style.json → spider[/code].
-## Motion until frame sheets exist: the pose's sway and bob place it; the wind-up squashes it so its
-## head lands on the pose's raised head; feeding pulses it; a hostile spider's painted eyes glow red.
-## A clip with "frames" plays those images instead of the squash and pulse (like [CharacterRig]'s
-## frame clips). Without the sprite the whole spider is drawn in code.
+## The look (user approval 2026-12-04, art/concepts/props/spider/spider_design.png) hangs abdomen up
+## from the code-drawn thread. It is animated as a cutout rig (user decision 2026-12-04, like the
+## family's walks; AI frame sheets dropped): the painting cut into abdomen, cephalothorax, fangs,
+## pedipalps and eight two-segment legs ([code]assets/art/characters/spider/rig.json[/code], built by
+## tools/art/rig_build.py), its clips (idle, feed, telegraph, drop) picked and timed by
+## [SpiderAnimator]. The rig's abdomen sits on the pose's body point, scaled so its head lies
+## [constant SpiderPose.HEAD_OFFSET] × size below; the thread meets the rig's spinnerets and a hostile
+## spider's eyes glow red where the rig carries them. Fallbacks: without the rig, the single painted
+## sprite (still, placed the same way); without that, the spider drawn in code.
+## Settings are data: [code]visual_style.json → spider[/code].
 class_name SpiderArt
 extends RefCounted
 
 const LEG_WIDTH: float = 4.5
 const INK_EXTRA: float = 2.5
 const STYLE_PATH: String = "res://assets/art/visual_style.json"
+## The web's wind-up length (web.telegraph_seconds) stretches the telegraph clip to match.
+const SPIDER_DATA_PATH: String = "res://assets/data/ghost/spider.json"
+const RIG_DIR: String = "res://assets/art/characters"
+const VIEW: String = "front"
 
 static var _cfg: Dictionary = {}
 static var _cfg_loaded: bool = false
 static var _textures: Dictionary = {}
+static var _rig: CharacterRig = null
+static var _points: Dictionary = {}
+static var _rig_loaded: bool = false
+static var _animator: SpiderAnimator = SpiderAnimator.new()
 
 
 ## Sets the spider's art settings (the [code]visual_style.json → spider[/code] entry); tests pass
-## their own. Clears the loaded images.
+## their own. Clears the loaded images, rig and animation.
 static func configure(cfg: Dictionary) -> void:
 	_cfg = cfg
 	_cfg_loaded = true
-	_textures.clear()
+	_forget()
 
 
-## Forgets the set or loaded settings and images: the next use reads [constant STYLE_PATH] again.
+## Forgets the set or loaded settings, images and rig: the next use reads [constant STYLE_PATH] again.
 static func reset() -> void:
 	_cfg = {}
 	_cfg_loaded = false
+	_forget()
+
+
+static func _forget() -> void:
 	_textures.clear()
+	_rig = null
+	_points = {}
+	_rig_loaded = false
+	_animator = SpiderAnimator.new()
 
 
-## The spider's art settings, read from [constant STYLE_PATH] the first time when none were set.
+## The spider's art settings, read from [constant STYLE_PATH] the first time when none were set
+## (with the telegraph clip stretched to the web's wind-up from [constant SPIDER_DATA_PATH]).
 static func config() -> Dictionary:
 	if not _cfg_loaded:
 		_cfg_loaded = true
 		var style: Variant = JSON.parse_string(FileAccess.get_file_as_string(STYLE_PATH)) if FileAccess.file_exists(STYLE_PATH) else null
-		_cfg = (style as Dictionary).get("spider", {}) if style is Dictionary else {}
+		_cfg = ((style as Dictionary).get("spider", {}) as Dictionary).duplicate(true) if style is Dictionary else {}
+		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SPIDER_DATA_PATH)) if FileAccess.file_exists(SPIDER_DATA_PATH) else null
+		var wind_up: float = float((data as Dictionary).get("web", {}).get("telegraph_seconds", 0.0)) if data is Dictionary else 0.0
+		if wind_up > 0.0:
+			var seconds: Dictionary = _cfg.get("clip_seconds", {})
+			seconds["telegraph"] = wind_up
+			_cfg["clip_seconds"] = seconds
 	return _cfg
+
+
+## The spider's cutout rig ("rig" in the settings names it under [constant RIG_DIR]), or null when
+## it has none or it is missing (the sprite or the code spider draws then).
+static func rig() -> CharacterRig:
+	if not _rig_loaded:
+		_rig_loaded = true
+		var id: String = String(config().get("rig", ""))
+		var path: String = "%s/%s/rig.json" % [RIG_DIR, id]
+		if not id.is_empty() and FileAccess.file_exists(path):
+			var data: Dictionary = JsonData.read(path)
+			_rig = CharacterRig.new(data)
+			_points = data.get("points", {})
+	return _rig
+
+
+## Uses rig [param r] with its named [param points] ({name: {part, at}}, as in rig.json) instead of
+## loading one (tests; null forces the sprite fallback).
+static func use_rig(r: CharacterRig, points: Dictionary) -> void:
+	_rig = r
+	_points = points
+	_rig_loaded = true
+	_animator = SpiderAnimator.new()
 
 
 ## The clip pose animation [param anim] plays ("hostile" → "idle" by default; "clip_for" in the data).
 static func clip_name(anim: String) -> String:
-	return String(config().get("clip_for", {}).get(anim, anim))
+	return SpiderAnimator.clip_name(anim, config())
 
 
-## The image for animation [param anim] at [param t] seconds: the clip's frame (its "frames" stepped
-## at "fps"; looping clips wrap, others hold the last) or the still sprite; null when neither loads.
-static func texture_for(anim: String, t: float) -> Texture2D:
-	var frames: Array = clip(anim).get("frames", [])
-	if frames.is_empty():
-		return _load(String(config().get("sprite", "")))
-	var c: Dictionary = clip(anim)
-	var step: int = int(floorf(maxf(0.0, t) * float(c.get("fps", 8.0))))
-	var i: int = posmod(step, frames.size()) if bool(c.get("loop", true)) else mini(step, frames.size() - 1)
-	var tex: Texture2D = _load(String(frames[i]))
-	return tex if tex != null else _load(String(config().get("sprite", "")))
+## The still painted sprite (the fallback without the rig), or null when it does not load.
+static func sprite() -> Texture2D:
+	return _load(String(config().get("sprite", "")))
 
 
-## The clip settings for animation [param anim] ({} when it has none).
-static func clip(anim: String) -> Dictionary:
-	return config().get("clips", {}).get(clip_name(anim), {})
-
-
-## True when [param anim]'s clip plays painted frames (no code squash or pulse then).
-static func has_frames(anim: String) -> bool:
-	return not (clip(anim).get("frames", []) as Array).is_empty()
-
-
-## Point [param key] ("attach", "abdomen", "head") in the image's px for [param anim]: the clip's
-## own when its frames sit on another canvas, else the sprite's.
-static func point(anim: String, key: String) -> Vector2:
-	var c: Dictionary = clip(anim)
-	var v: Array = c.get(key, []) if has_frames(anim) and c.has(key) else config().get(key, [0, 0])
+## Sprite point [param key] ("attach", "abdomen", "head") in the sprite's px.
+static func point(key: String) -> Vector2:
+	var v: Array = config().get(key, [0, 0])
 	return Vector2(float(v[0]), float(v[1]))
 
 
-## The painted eyes in the image's px for [param anim].
-static func eyes(anim: String) -> Array[Vector2]:
-	var c: Dictionary = clip(anim)
-	var raw: Array = c.get("eyes", []) if has_frames(anim) and c.has("eyes") else config().get("eyes", [])
+## The sprite's painted eyes in its px.
+static func eyes() -> Array[Vector2]:
 	var out: Array[Vector2] = []
-	for e: Array in raw:
+	for e: Array in config().get("eyes", []):
 		out.append(Vector2(float(e[0]), float(e[1])))
 	return out
 
 
-## Where the image goes, unsquashed: its abdomen on the pose's body point, scaled so its head lies
+## Where the sprite goes: its abdomen on the pose's body point, scaled so its head lies
 ## [constant SpiderPose.HEAD_OFFSET] × [param size] below at [param depth].
 static func body_rect(pose: Dictionary, size: float, depth: float, foot: Vector2, tex_size: Vector2) -> Rect2:
-	var anim: String = String(pose.get("anim", "idle"))
-	var abdomen_px: Vector2 = point(anim, "abdomen")
-	var k: float = absf(SpiderPose.HEAD_OFFSET) * size * depth / maxf(1.0, abdomen_px.distance_to(point(anim, "head")))
+	var abdomen_px: Vector2 = point("abdomen")
+	var k: float = absf(SpiderPose.HEAD_OFFSET) * size * depth / maxf(1.0, abdomen_px.distance_to(point("head")))
 	var abdomen: Vector2 = foot + Vector2(pose["body"]) * depth
 	return Rect2(abdomen - abdomen_px * k, tex_size * k)
 
 
-## [param rect] after the code motion for the pose: the wind-up squashes it toward its attach point
-## so the head lands on the pose's (raised) head, wider as it shortens; feeding pulses it. Unchanged
-## when the clip has frames.
-static func moved_rect(rect: Rect2, pose: Dictionary, size: float, depth: float, foot: Vector2, tex_size: Vector2) -> Rect2:
-	var anim: String = String(pose.get("anim", "idle"))
-	if has_frames(anim):
-		return rect
-	var k: Vector2 = rect.size / tex_size
-	var attach: Vector2 = rect.position + point(anim, "attach") * k
-	var head_y: float = rect.position.y + point(anim, "head").y * k.y
-	var sy: float = 1.0
-	if anim == "telegraph":
-		var target_y: float = foot.y + Vector2(pose["head"]).y * depth
-		sy = clampf((target_y - attach.y) / maxf(1.0, head_y - attach.y), 0.6, 1.0)
-	elif anim == "feed":
-		var m: Dictionary = config().get("motion", {})
-		sy = 1.0 + float(m.get("feed_chew", 0.03)) * sin(float(pose.get("t", 0.0)) * float(m.get("feed_chew_speed", 14.0)))
-	var sx: float = 1.0 - (sy - 1.0) * 0.5
-	var size_v := Vector2(rect.size.x * sx, rect.size.y * sy)
-	var pos := Vector2(attach.x - (attach.x - rect.position.x) * sx, attach.y - (attach.y - rect.position.y) * sy)
-	return Rect2(pos, size_v)
+## A rig point ("attach", "abdomen", "head", "eye_l", "eye_r", "mouth") as painted: {part, at}.
+static func rig_point(name: String) -> Dictionary:
+	rig()
+	var p: Dictionary = _points.get(name, {})
+	var at: Array = p.get("at", [0, 0])
+	return {"part": String(p.get("part", "")), "at": Vector2(float(at[0]), float(at[1]))}
+
+
+## Where the rig is drawn for [param pose]: {foot (screen point for [method CharacterRig.draw]),
+## s (its room scale), k (screen px per rig px)} — its painted abdomen on the pose's body point,
+## its head [constant SpiderPose.HEAD_OFFSET] × [param size] × [param depth] below.
+static func rig_place(r: CharacterRig, pose: Dictionary, size: float, depth: float, foot: Vector2) -> Dictionary:
+	var abdomen: Vector2 = rig_point("abdomen")["at"]
+	var k: float = absf(SpiderPose.HEAD_OFFSET) * size * depth / maxf(1.0, abdomen.distance_to(rig_point("head")["at"]))
+	var f: Array = r.views[VIEW]["foot"]
+	var body: Vector2 = foot + Vector2(pose["body"]) * depth
+	return {"foot": body + (Vector2(float(f[0]), float(f[1])) - abdomen) * k, "s": k / r.screen_scale(VIEW, 1.0), "k": k}
+
+
+## Screen point of rig point [param name] in rig pose [param rig_pose] at [param place] ([method rig_place]).
+static func rig_screen(r: CharacterRig, rig_pose: Dictionary, name: String, place: Dictionary) -> Vector2:
+	var p: Dictionary = rig_point(name)
+	return r.point_on(VIEW, rig_pose, String(p["part"]), p["at"], place["foot"], float(place["s"]), false)
+
+
+## The rig pose for [param pose] (its anim, t and drop) from the spider's animator.
+static func rig_pose(r: CharacterRig, pose: Dictionary) -> Dictionary:
+	return _animator.pose(r, String(pose.get("anim", "idle")), float(pose.get("t", 0.0)), float(pose.get("drop", 0.0)), config())
 
 
 ## The spider at floor point [param foot] and [param depth], in [param pose], scaled by [param size].
 ## [param hostile] lights its eyes red; [param highlighted] adds the ghost's target halo.
 static func draw(canvas: CanvasItem, foot: Vector2, depth: float, pose: Dictionary, size: float, hostile: bool, highlighted: bool) -> void:
-	var anim: String = String(pose.get("anim", "idle"))
-	var painted: Texture2D = texture_for(anim, float(pose.get("t", 0.0)))
+	var r: CharacterRig = rig()
+	if r != null:
+		_draw_rig(canvas, r, foot, depth, pose, size, hostile, highlighted)
+		return
+	var painted: Texture2D = sprite()
 	if painted != null:
 		_draw_painted(canvas, foot, depth, pose, size, hostile, highlighted, painted)
 		return
 	_draw_code(canvas, foot, depth, pose, size, hostile, highlighted)
 
 
+static func _draw_rig(canvas: CanvasItem, r: CharacterRig, foot: Vector2, depth: float, pose: Dictionary, size: float,
+		hostile: bool, highlighted: bool) -> void:
+	var rp: Dictionary = rig_pose(r, pose)
+	var place: Dictionary = rig_place(r, pose, size, depth, foot)
+	var k: float = float(place["k"])
+	canvas.draw_line(foot + Vector2(pose["thread_top"]) * depth, rig_screen(r, rp, "attach", place),
+		Color(Palette.SB_CREAM, 0.7), 1.5, true)
+	if highlighted:
+		var halo: Array = config().get("halo_px", [395, 395])
+		var centre: Vector2 = (rig_screen(r, rp, "abdomen", place) + rig_screen(r, rp, "head", place)) * 0.5
+		Ink.glow(canvas, centre, Vector2(float(halo[0]), float(halo[1])) * k * 0.62, Color(Palette.SB_HIGHLIGHT, 0.5))
+	r.draw(canvas, VIEW, rp, place["foot"], float(place["s"]), false)
+	if hostile:
+		_glow_eyes(canvas, [rig_screen(r, rp, "eye_l", place), rig_screen(r, rp, "eye_r", place)], float(config().get("eye_radius", 7.0)) * k)
+
+
 static func _draw_painted(canvas: CanvasItem, foot: Vector2, depth: float, pose: Dictionary, size: float, hostile: bool,
 		highlighted: bool, texture: Texture2D) -> void:
-	var anim: String = String(pose.get("anim", "idle"))
 	var tex_size: Vector2 = texture.get_size()
-	var rect: Rect2 = moved_rect(body_rect(pose, size, depth, foot, tex_size), pose, size, depth, foot, tex_size)
+	var rect: Rect2 = body_rect(pose, size, depth, foot, tex_size)
 	var k: Vector2 = rect.size / tex_size
-	canvas.draw_line(foot + Vector2(pose["thread_top"]) * depth, rect.position + point(anim, "attach") * k,
+	canvas.draw_line(foot + Vector2(pose["thread_top"]) * depth, rect.position + point("attach") * k,
 		Color(Palette.SB_CREAM, 0.7), 1.5, true)
 	if highlighted:
 		Ink.glow(canvas, rect.get_center(), rect.size * 0.62, Color(Palette.SB_HIGHLIGHT, 0.5))
 	canvas.draw_texture_rect(texture, rect, false)
 	if hostile:
-		var r: float = float(config().get("eye_radius", 7.0)) * k.x
-		for eye: Vector2 in eyes(anim):
-			canvas.draw_circle(rect.position + eye * k, r * 1.6, Color(Palette.SB_EMBER.lightened(0.3), 0.35))
-			canvas.draw_circle(rect.position + eye * k, r, Color(Palette.SB_EMBER.lightened(0.2), 0.8))
+		var at: Array = []
+		for eye: Vector2 in eyes():
+			at.append(rect.position + eye * k)
+		_glow_eyes(canvas, at, float(config().get("eye_radius", 7.0)) * k.x)
+
+
+static func _glow_eyes(canvas: CanvasItem, at: Array, r: float) -> void:
+	for eye: Vector2 in at:
+		canvas.draw_circle(eye, r * 1.6, Color(Palette.SB_EMBER.lightened(0.3), 0.35))
+		canvas.draw_circle(eye, r, Color(Palette.SB_EMBER.lightened(0.2), 0.8))
 
 
 ## The spider drawn in code (no sprite): thread, eight ink legs, abdomen above the head.

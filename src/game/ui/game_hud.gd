@@ -796,6 +796,14 @@ func add_log(text: String) -> void:
 	_toast_left = TOAST_SECONDS
 
 
+## The end banner's title key: a win, a catch after the last recovery, the ghost vaporised at 0
+## energy (user decision 2026-12-04), else the days ran out ([code]LOSS_TITLE[/code], takes the days).
+static func outcome_title_key(won: bool, loss_reason: String) -> String:
+	if won:
+		return "WIN_TITLE"
+	return {MoraleSystem.LOSS_CAUGHT: "LOSS_CAUGHT_TITLE", MoraleSystem.LOSS_VAPORISED: "LOSS_VAPORISED_TITLE"}.get(loss_reason, "LOSS_TITLE")
+
+
 ## The end summary (stage 6): outcome, when it ended, the family's final resolve, what the
 ## ghost did ([param stats]) and the last key events; Play again / To title below.
 ## [param respawns]: the ghost's recoveries for the summary (sprint 003), or null.
@@ -803,10 +811,10 @@ func show_outcome(won: bool, key_events: Array[String], stats: GhostStats, respa
 	hide_day_card()
 	outcome_shown.emit(won)
 	var clock: GameClock = _sim.clock
-	var caught: bool = not won and _sim.morale.loss_reason == MoraleSystem.LOSS_CAUGHT
-	var title: String = tr("WIN_TITLE") if won else (tr("LOSS_CAUGHT_TITLE") if caught else tr("LOSS_TITLE") % _sim.morale.scenario_days())
+	var title_key: String = outcome_title_key(won, _sim.morale.loss_reason)
+	var title: String = tr(title_key) % _sim.morale.scenario_days() if title_key == "LOSS_TITLE" else tr(title_key)
 	var day: int = mini(clock.day_number(), _sim.morale.scenario_days())
-	var time_text: String = GameClock.format_time(clock.minute_of_day()) if won or caught else "24:00"
+	var time_text: String = GameClock.format_time(clock.minute_of_day()) if title_key != "LOSS_TITLE" else "24:00"
 	_banner_title.text = title
 	var lines: Array[String] = [tr("SUMMARY_WHEN") % [tr("DAY_N") % day, time_text],
 		tr("SUMMARY_FAMILY") % [roundi(_sim.morale.family_average()), _sim.morale.leave_threshold()], ""]

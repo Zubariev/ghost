@@ -389,15 +389,66 @@
 				"body": {
 					"texture": "res://assets/art/characters/mother/clean_body.png",
 					"origin": [
-						50.8,
-						22.4
+						53.2,
+						21.6
 					],
 					"pivot": [
 						224.0,
 						240.0
 					],
 					"parent": "",
-					"z": 0
+					"z": 0,
+					"frames": [
+						{
+							"texture": "res://assets/art/characters/mother/clean_body_f00.png",
+							"origin": [
+								53.2,
+								21.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/mother/clean_body_f01.png",
+							"origin": [
+								75.6,
+								23.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/mother/clean_body_f02.png",
+							"origin": [
+								63.6,
+								24.0
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/mother/clean_body_f03.png",
+							"origin": [
+								58.4,
+								22.4
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/mother/clean_body_f04.png",
+							"origin": [
+								88.0,
+								24.4
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/mother/clean_body_f05.png",
+							"origin": [
+								103.2,
+								21.2
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/mother/clean_body_f06.png",
+							"origin": [
+								59.6,
+								22.8
+							]
+						}
+					]
 				}
 			},
 			"px_per_m": 287.6,
@@ -2036,67 +2087,27 @@
 		},
 		"clean": {
 			"view": "clean",
-			"length": 1.3,
+			"length": 3.0,
 			"loop": true,
-			"tracks": {
-				"body": [
-					[
-						0,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						0.325,
-						-2.5,
-						-3,
-						1,
-						0.995
-					],
-					[
-						0.65,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						0.975,
-						2.5,
-						3,
-						1,
-						0.995
-					],
-					[
-						1.3,
-						0,
-						0,
-						0,
-						1
-					]
-				],
-				"root": [
-					[
-						0,
-						0,
-						0,
-						0
-					],
-					[
-						0.65,
-						0,
-						4,
-						0
-					],
-					[
-						1.3,
-						0,
-						0,
-						0
-					]
-				]
-			}
+			"tracks": {},
+			"fps": 5,
+			"frames": [
+				0,
+				1,
+				6,
+				2,
+				3,
+				0,
+				1,
+				6,
+				2,
+				3,
+				0,
+				4,
+				5,
+				4,
+				6
+			]
 		},
 		"eat": {
 			"view": "eat",

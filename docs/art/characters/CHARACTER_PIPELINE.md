@@ -171,7 +171,12 @@ frames replaced grandpa `read` and `sit_side`, daughter `tricycle`, and added fa
 re-gridded into a one-row `sheets/<clip>_regrid.png` (only the good cells, each figure lifted out by
 its own connected pieces, a row that came out at a different size rescaled to match, cells pre-shifted
 so the feet line up); the job then cuts that. Frames whose hand-held item vanishes (mother's bowl,
-the daughter's doll or brush) are cut but left out of the clip's play order. An `erase` zone's
+the daughter's doll or brush) are cut but left out of the clip's play order. Later the same day: grandma `sit_side`
+(eating side-on; mirrored cells 1 and 5 cut but left out, posture and spoon inconsistent; aligned
+to the old pose's seat and knees, not the shoes, so she still sits on the chair), father `repair`,
+mother `clean` (cell 5 left out) and son `read` (cells 4 and 6 skipped, cell 7 cut but left out:
+bulkier hoodie and head) — jobs `eat_grandma`, `repair_father`, `clean_mother`, `read_son`; these
+clips dropped their old body/root tweens (`tracks: {}`). An `erase` zone's
 `"frames"` list now works (JSON numbers are floats; `sheet_frames.gd` compared them with ints).
 
 Principles used: eased keys (ease in and out); breathing and weight shift in idles; walk with body

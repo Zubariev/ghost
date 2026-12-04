@@ -4,7 +4,7 @@
 ## from it), and eight legs as {hip, knee, foot} for the code-drawn fallback; legs 0 and 1 are the
 ## front pair that eats. The painted spider hangs abdomen up, head down (the design), so the head is
 ## below the body; [SpiderArt] draws the sprite on the body point, scaled so its head lands here.
-## The pose also carries its "anim" and "t" so the art can pick frames and code motion.
+## The pose also carries its "anim", "t" and eased "drop" so the art can pick and blend rig clips.
 ##
 ## [br]- idle: a small sway and bob; hostile: the same, faster and wider.
 ## [br]- feed: the front pair folds in to the mouth and works it.
@@ -29,7 +29,7 @@ const TELEGRAPH_RISE: float = 8.0
 
 ## The pose for animation [param anim] ("idle", "hostile", "feed" or "telegraph") at time [param t]
 ## seconds: [param size] scales it, [param drop] (0..1) lowers it by up to [param drop_px].
-## Returns {anim, t, thread_top, body, head, mouth, legs: 8 × {hip, knee, foot}}, pixels at depth 1
+## Returns {anim, t, drop (eased), thread_top, body, head, mouth, legs: 8 × {hip, knee, foot}}, pixels at depth 1
 ## from the floor point.
 static func compute(anim: String, t: float, size: float, drop: float, drop_px: float) -> Dictionary:
 	var eased: float = smoothstep(0.0, 1.0, clampf(drop, 0.0, 1.0))
@@ -56,4 +56,4 @@ static func compute(anim: String, t: float, size: float, drop: float, drop_px: f
 				knee = hip + Vector2(side * 26.0, -40.0) * size
 				foot = hip + Vector2(side * 40.0, -62.0) * size
 			legs.append({"hip": hip, "knee": knee, "foot": foot})
-	return {"anim": anim, "t": t, "thread_top": THREAD_TOP, "body": body, "head": head, "mouth": mouth, "legs": legs}
+	return {"anim": anim, "t": t, "drop": eased, "thread_top": THREAD_TOP, "body": body, "head": head, "mouth": mouth, "legs": legs}

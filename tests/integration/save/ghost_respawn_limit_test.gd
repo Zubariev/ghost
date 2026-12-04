@@ -27,6 +27,9 @@ func _start_game() -> HouseGame:
 ## A catch in the kitchen at running minute [param minute] (each catch its own minute).
 func _catch(game: HouseGame, minute: int) -> void:
 	game._navigator.place("kitchen", Vector2(0.4, 0.4))
+	# full energy for each catch: these tests count recoveries, not the 0-energy loss (2026-12-04;
+	# back-to-back deep contacts at 35 each would empty the pool on the third catch)
+	game._energy.value = game._energy.max_value()
 	game._stealth.on_minute(minute)
 	game._stealth._contact(game._sim.routines[0], "deep")
 

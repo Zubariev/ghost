@@ -2,6 +2,7 @@
 
   python3 tools/art/rig_build.py grandma
   python3 tools/art/rig_build.py ghost     (sources in art/concepts/characters/ghost/prod/, 2026-11-21)
+  python3 tools/art/rig_build.py spider    (sources in art/concepts/props/spider/, 2026-12-04)
 
 Reads art/concepts/characters/family/<id>/rig_src.json: per view (front, side, back), each part's
 source image, how to cut it (a polygon in canvas px, or a whole connected piece: all / left /
@@ -14,7 +15,9 @@ cut like "src" and written as <view>_<part>_fNN.png; rig.json then has the part'
 (frame 0) plus "frames": [{"texture", "origin"}, ...]. Clip "fps"/"frames" pass through untouched.
 Optional spec keys (ghost, 2026-11-21): "bg_min" — how light the flat background is at least (the
 ghost is painted on mid-grey: 0.6); "look" — visual settings passed through to rig.json untouched
-(opacity, tint, glow, hover)."""
+(opacity, tint, glow, hover).
+Prop rigs (the spider, 2026-12-04): a part without "src" has no image (a pivot that moves its
+children); "points" {name: [part, x, y]} (canvas px) are written scaled to rig.json "points"."""
 import json, os, re, subprocess, sys
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
 GODOT = os.environ.get("GODOT", "/home/ther0/Games/godot")
@@ -55,19 +58,27 @@ def main(cid):
     src_dir = f"{ROOT}/art/concepts/characters/family/{cid}"
     if not os.path.isdir(src_dir):   # not a family member (the ghost)
         src_dir = f"{ROOT}/art/concepts/characters/{cid}/prod"
+    if not os.path.isdir(src_dir):   # a prop rig (the attic spider, 2026-12-04)
+        src_dir = f"{ROOT}/art/concepts/props/{cid}"
     spec = json.load(open(f"{src_dir}/rig_src.json"))
     k = float(spec["scale"])
     out_dir = f"{ROOT}/assets/art/characters/{cid}"
     os.makedirs(out_dir, exist_ok=True)
     canvases = {}
-    rig = {"_source": f"Built by tools/art/rig_build.py from art/concepts/characters/family/{cid}/rig_src.json — do not edit by hand.",
+    rig = {"_source": f"Built by tools/art/rig_build.py from {os.path.relpath(src_dir, ROOT)}/rig_src.json — do not edit by hand.",
            "id": cid, "height_m": spec["height_m"], "stride_m": spec.get("stride_m", 1.1), "px_per_m": spec["px_per_m"] * k, "views": {}, "clips": spec.get("clips", {}),
            "states": spec.get("states", {})}
     if "look" in spec:
         rig["look"] = spec["look"]
+    if "points" in spec:   # named points on parts, {name: [part, x, y]} in canvas px (the spider, 2026-12-04)
+        rig["points"] = {n: {"part": v[0], "at": [round(v[1] * k, 2), round(v[2] * k, 2)]} for n, v in spec["points"].items()}
     for view, vdef in spec["views"].items():
         parts = {}
         for name, p in vdef["parts"].items():
+            if "src" not in p:   # a part without an image: only a pivot to move its children (the spider's "hang")
+                parts[name] = {"texture": "", "origin": [0, 0], "pivot": [round(p["pivot"][0] * k, 2), round(p["pivot"][1] * k, 2)],
+                               "parent": p.get("parent", ""), "z": p.get("z", 0)}
+                continue
             src = p["src"]
             mode = ["poly", ";".join(f"{x},{y}" for x, y in p["poly"])] if "poly" in p else ["comp", p.get("comp", "all")]
             png = f"{out_dir}/{view}_{name}.png"

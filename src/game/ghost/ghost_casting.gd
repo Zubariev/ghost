@@ -38,6 +38,11 @@ var _total: float = 0.0
 var _elapsed: float = 0.0
 
 
+## The energy this casting pays from (the room view fades the ghost by it, 2026-12-04).
+func get_energy() -> GhostEnergy:
+	return _energy
+
+
 func _init(house: HouseState, energy: GhostEnergy) -> void:
 	_house = house
 	_energy = energy

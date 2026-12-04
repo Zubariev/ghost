@@ -355,15 +355,59 @@
 				"body": {
 					"texture": "res://assets/art/characters/grandma/sit_side_body.png",
 					"origin": [
-						106.0,
-						24.4
+						102.4,
+						32.8
 					],
 					"pivot": [
 						224.0,
 						248.0
 					],
 					"parent": "",
-					"z": 0
+					"z": 0,
+					"frames": [
+						{
+							"texture": "res://assets/art/characters/grandma/sit_side_body_f00.png",
+							"origin": [
+								102.4,
+								32.8
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandma/sit_side_body_f01.png",
+							"origin": [
+								101.6,
+								31.2
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandma/sit_side_body_f02.png",
+							"origin": [
+								102.0,
+								33.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandma/sit_side_body_f03.png",
+							"origin": [
+								102.0,
+								31.6
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandma/sit_side_body_f04.png",
+							"origin": [
+								102.0,
+								32.0
+							]
+						},
+						{
+							"texture": "res://assets/art/characters/grandma/sit_side_body_f05.png",
+							"origin": [
+								102.0,
+								33.6
+							]
+						}
+					]
 				}
 			},
 			"px_per_m": 301.6,
@@ -1718,47 +1762,26 @@
 		},
 		"sit_side": {
 			"view": "sit_side",
-			"length": 3.2,
+			"length": 3.5,
 			"loop": true,
-			"tracks": {
-				"body": [
-					[
-						0,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						0.8,
-						-2.5,
-						0,
-						1,
-						1.005
-					],
-					[
-						1.4,
-						0,
-						0,
-						0,
-						1
-					],
-					[
-						2.4,
-						-1,
-						0,
-						0.5,
-						1.008
-					],
-					[
-						3.2,
-						0,
-						0,
-						0,
-						1
-					]
-				]
-			}
+			"tracks": {},
+			"fps": 4,
+			"frames": [
+				0,
+				0,
+				0,
+				1,
+				5,
+				2,
+				2,
+				2,
+				2,
+				5,
+				3,
+				4,
+				4,
+				0
+			]
 		}
 	},
 	"states": {}

@@ -826,11 +826,11 @@ func _connect_events() -> void:
 		_hud.set_recoveries(_respawns.left(), _respawns.max_count())
 		_hud.add_log(tr("LOG_RESPAWNED") % _respawns.left()))
 	# the catch after the last recovery ends the game (sprint 003, S3-B2; decision D1)
-	_stealth.respawns_exhausted.connect(func() -> void:
-		_casting.cancel()
+	_stealth.respawns_exhausted.connect(func() -> void:   # _show_outcome_if_over cancels the casting
 		_sim.morale.lose(MoraleSystem.LOSS_CAUGHT)
 		_hud.set_recoveries(0, _respawns.max_count()))
 	_energy.low_warning.connect(func() -> void: _hud.add_log(tr("LOG_LOW_ENERGY")))
+	_energy.depleted.connect(_sim.morale.lose.bind(MoraleSystem.LOSS_VAPORISED))   # 0 energy: lost (2026-12-04)
 	# Loot (2026-11-15)
 	_loot.searched.connect(_show_loot_grid)
 	_hud.slot_clicked.connect(_take_loot)

@@ -32,6 +32,9 @@ void fragment() {
 var rig: CharacterRig
 var animator: GhostAnimator
 var look: Dictionary = {}
+## Multiplier on body and halo opacity for his energy (GhostEnergyFade, user decision 2026-12-04);
+## 1: as the look says.
+var energy_alpha: float = 1.0
 var _body: SubViewport
 var _halo: SubViewport
 
@@ -82,7 +85,7 @@ func figure_rect(foot: Vector2, s: float) -> Rect2:
 ## [param glow_boost] (0..1) strengthens the halo (a dark room); [param shadow]: a floor under him.
 ## Call from the canvas's _draw.
 func draw_on(canvas: CanvasItem, foot: Vector2, s: float, glow_boost: float = 0.0, shadow: bool = true) -> void:
-	var p: float = animator.presence()
+	var p: float = animator.presence() * clampf(energy_alpha, 0.0, 1.0)   # hiding and fading alike
 	if p <= 0.001:
 		return
 	var shadow_a: float = setting("shadow_alpha", 0.13) * p if shadow else 0.0
