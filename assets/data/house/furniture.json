@@ -248,6 +248,54 @@
 				"v": 0.0,
 				"variant": "landscape",
 				"decor": true
+			},
+			{
+				"kind": "hall_mirror",
+				"u": 0.435,
+				"v": 0.0,
+				"decor": true
+			},
+			{
+				"kind": "mourning_portrait",
+				"u": 0.62,
+				"v": 0.0,
+				"decor": true
+			},
+			{
+				"kind": "silhouettes",
+				"u": 0.8667,
+				"v": 0.0,
+				"decor": true
+			},
+			{
+				"kind": "longcase_clock",
+				"u": 0.95,
+				"v": 0.24,
+				"decor": true
+			},
+			{
+				"kind": "console_table",
+				"u": 0.12,
+				"v": 0.3,
+				"decor": true
+			},
+			{
+				"kind": "phone_answering_machine",
+				"u": 0.12,
+				"v": 0.302,
+				"decor": true
+			},
+			{
+				"kind": "umbrella_stand",
+				"u": 0.96,
+				"v": 0.72,
+				"decor": true
+			},
+			{
+				"kind": "shoe_rack",
+				"u": 0.27,
+				"v": 0.95,
+				"decor": true
 			}
 		],
 		"dining_room": [
@@ -718,6 +766,102 @@
 				"u": 0.9,
 				"v": 0.8,
 				"decor": true
+			},
+			{
+				"kind": "cobwebs",
+				"u": 0.07,
+				"v": 0.0,
+				"decor": true
+			},
+			{
+				"kind": "jar_shelving",
+				"u": 0.2,
+				"v": 0.03,
+				"decor": true
+			},
+			{
+				"kind": "hook_lantern",
+				"u": 0.42,
+				"v": 0.02,
+				"decor": true
+			},
+			{
+				"kind": "medicine_bottles",
+				"u": 0.7,
+				"v": 0.0,
+				"decor": true
+			},
+			{
+				"kind": "ceiling_pipes",
+				"u": 0.72,
+				"v": 0.0,
+				"decor": true
+			},
+			{
+				"kind": "coal_furnace",
+				"u": 0.82,
+				"v": 0.05,
+				"decor": true
+			},
+			{
+				"kind": "coal_bin",
+				"u": 0.95,
+				"v": 0.12,
+				"decor": true
+			},
+			{
+				"kind": "root_bins",
+				"u": 0.38,
+				"v": 0.3,
+				"decor": true
+			},
+			{
+				"kind": "burlap_sacks",
+				"u": 0.93,
+				"v": 0.38,
+				"decor": true
+			},
+			{
+				"kind": "tall_rack",
+				"u": 0.64,
+				"v": 0.48,
+				"decor": true
+			},
+			{
+				"kind": "wine_rack",
+				"u": 0.08,
+				"v": 0.5,
+				"decor": true
+			},
+			{
+				"kind": "basement_tool_rack",
+				"u": 0.88,
+				"v": 0.578,
+				"decor": true
+			},
+			{
+				"kind": "basement_workbench",
+				"u": 0.88,
+				"v": 0.58,
+				"decor": true
+			},
+			{
+				"kind": "mangle_washtub",
+				"u": 0.2,
+				"v": 0.72,
+				"decor": true
+			},
+			{
+				"kind": "sheeted_shape",
+				"u": 0.55,
+				"v": 0.75,
+				"decor": true
+			},
+			{
+				"kind": "moving_boxes",
+				"u": 0.36,
+				"v": 0.9,
+				"decor": true
 			}
 		],
 		"attic": [
@@ -790,6 +934,102 @@
 				"kind": "rocking_horse",
 				"u": 0.7,
 				"v": 0.9,
+				"decor": true
+			},
+			{
+				"kind": "christening_gown",
+				"u": 0.29,
+				"v": 0.0,
+				"decor": true
+			},
+			{
+				"kind": "cheval_mirror",
+				"u": 0.05,
+				"v": 0.3,
+				"decor": true
+			},
+			{
+				"kind": "hat_boxes",
+				"u": 0.43,
+				"v": 0.1,
+				"decor": true
+			},
+			{
+				"kind": "hat_boxes_b",
+				"u": 0.465,
+				"v": 0.13,
+				"decor": true
+			},
+			{
+				"kind": "dolls_tea_set",
+				"u": 0.145,
+				"v": 0.135,
+				"decor": true
+			},
+			{
+				"kind": "letters_trunk",
+				"u": 0.55,
+				"v": 0.3,
+				"decor": true
+			},
+			{
+				"kind": "sheeted_rocking_chair",
+				"u": 0.45,
+				"v": 0.42,
+				"decor": true
+			},
+			{
+				"kind": "portrait_stack",
+				"u": 0.07,
+				"v": 0.47,
+				"decor": true
+			},
+			{
+				"kind": "dress_dummy",
+				"u": 0.3,
+				"v": 0.55,
+				"decor": true
+			},
+			{
+				"kind": "rolled_rugs",
+				"u": 0.97,
+				"v": 0.8,
+				"decor": true
+			},
+			{
+				"kind": "cradle",
+				"u": 0.8,
+				"v": 0.75,
+				"decor": true
+			},
+			{
+				"kind": "pram_doll",
+				"u": 0.52,
+				"v": 0.74,
+				"decor": true
+			},
+			{
+				"kind": "tin_soldiers_top",
+				"u": 0.2,
+				"v": 0.78,
+				"decor": true
+			},
+			{
+				"kind": "gramophone_horn",
+				"u": 0.42,
+				"v": 0.8,
+				"decor": true
+			},
+			{
+				"kind": "treadle_sewing_machine",
+				"u": 0.28,
+				"v": 0.92,
+				"decor": true
+			},
+			{
+				"kind": "tiny_boots",
+				"u": 0.62,
+				"v": 0.93,
 				"decor": true
 			}
 		],

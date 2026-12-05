@@ -133,6 +133,52 @@ T = {
  "lantern_tin": ({"": "workshop/lantern_clean.png"}, 0.24, 0.4, 0.95, {"out": "workshop/lantern"}),   # standing on the workbench
  "sawhorse": ({"": "workshop/sawhorse.png"}, 1.0, 0.65, 0, {"out": "workshop/sawhorse"}),
  "plank_stack": ({"": "workshop/plank_stack_v2_clean.png"}, 1.3, 0.45, 0, {"out": "workshop/plank_stack"}),   # prompt #21
+# 2026-12-06 decor from the props sheets (design/props-catalog.md; cut by tools/art/sheet_cut.gd, overrides tools/art/sheet_cut.json).
+# Sizes from the catalogue size class; the box's tighter side wins (the image keeps its aspect). Wall pieces: lift = mounting height.
+# basement: sheets 12 (large) and 13 (small)
+ "basement/jar_shelving": ({"": "basement/jar_shelving.png"}, 1.1, 1.6, 0, {}),
+ "basement/coal_furnace": ({"": "basement/coal_furnace.png"}, 1.0, 1.9, 0, {}),   # stove with its flue
+ "basement/coal_bin": ({"": "basement/coal_bin.png"}, 0.8, 1.0, 0, {}),   # bin with the shovel
+ "basement/wine_rack": ({"": "basement/wine_rack.png"}, 1.0, 1.6, 0, {}),
+ "basement/basement_workbench": ({"": "basement/basement_workbench.png"}, 1.4, 1.0, 0, {}),
+ "basement/basement_tool_rack": ({"": "basement/basement_tool_rack.png"}, 1.2, 0.7, 1.1, {}),   # hangs above the workbench
+ "basement/mangle_washtub": ({"": "basement/mangle_washtub.png"}, 1.2, 1.1, 0, {}),
+ "basement/tall_rack": ({"": "basement/tall_rack.png"}, 1.0, 1.8, 0, {}),
+ "basement/ceiling_pipes": ({"": "basement/ceiling_pipes.png"}, 1.5, 0.6, 2.25, {}),   # along the top of the back wall
+ "basement/hook_lantern": ({"": "basement/hook_lantern.png"}, 0.4, 0.7, 1.0, {}),   # hook included
+ "basement/root_bins": ({"": "basement/root_bins.png"}, 1.0, 0.6, 0, {}),   # two baskets, one prop
+ "basement/burlap_sacks": ({"": "basement/burlap_sacks.png"}, 1.0, 0.7, 0, {}),
+ "basement/sheeted_shape": ({"": "basement/sheeted_shape.png"}, 1.1, 0.8, 0, {}),
+ "basement/medicine_bottles": ({"": "basement/medicine_bottles.png"}, 0.6, 0.5, 1.2, {}),   # a small wall shelf
+ "basement/moving_boxes": ({"": "basement/moving_boxes.png"}, 0.9, 0.8, 0, {}),
+ "basement/cobwebs": ({"": "basement/cobwebs.png"}, 0.8, 0.6, 2.0, {}),   # on the wall, high
+# attic: sheets 14 and 15 (hat boxes came as two stacks: both kept)
+ "attic/dress_dummy": ({"": "attic/dress_dummy.png"}, 0.6, 1.6, 0, {}),
+ "attic/sheeted_rocking_chair": ({"": "attic/sheeted_rocking_chair.png"}, 1.0, 1.1, 0, {}),
+ "attic/portrait_stack": ({"": "attic/portrait_stack.png"}, 0.8, 0.8, 0, {}),   # leaning frames
+ "attic/cheval_mirror": ({"": "attic/cheval_mirror.png"}, 1.0, 1.7, 0, {}),
+ "attic/gramophone_horn": ({"": "attic/gramophone_horn.png"}, 0.8, 0.9, 0, {}),   # horn included
+ "attic/hat_boxes": ({"": "attic/hat_boxes.png"}, 0.6, 0.65, 0, {}),   # with the top hat
+ "attic/hat_boxes_b": ({"": "attic/hat_boxes_b.png"}, 0.6, 0.5, 0, {}),
+ "attic/pram_doll": ({"": "attic/pram_doll.png"}, 1.0, 0.95, 0, {}),
+ "attic/tin_soldiers_top": ({"": "attic/tin_soldiers_top.png"}, 0.45, 0.45, 0, {}),
+ "attic/rolled_rugs": ({"": "attic/rolled_rugs.png"}, 1.0, 1.0, 0, {}),
+# "attic/attic_screen": ({"": "attic/attic_screen.png"}, 1.4, 1.3, 0, {}),   # cut, not placed: no free spot outside the spider column (attic_geometry_test); re-enable with a furniture.json entry
+ "attic/treadle_sewing_machine": ({"": "attic/treadle_sewing_machine.png"}, 1.0, 1.1, 0, {}),
+ "attic/cradle": ({"": "attic/cradle.png"}, 1.0, 0.9, 0, {}),
+ "attic/letters_trunk": ({"": "attic/letters_trunk.png"}, 0.85, 0.9, 0, {}),
+ "attic/tiny_boots": ({"": "attic/tiny_boots.png"}, 0.32, 0.3, 0, {}),
+ "attic/christening_gown": ({"": "attic/christening_gown.png"}, 0.6, 0.65, 0.95, {}),   # hung on a nail
+ "attic/dolls_tea_set": ({"": "attic/dolls_tea_set.png"}, 0.45, 0.3, 0.6, {}),   # on the covered table (its top, as birdcage:table)
+# hall: sheet 01 (barometer and tricycle wait for sheet 01b)
+ "hall/hall_mirror": ({"": "hall/hall_mirror.png"}, 0.8, 1.0, 1.0, {}),   # hat shelf included
+ "hall/longcase_clock": ({"": "hall/longcase_clock.png"}, 1.0, 2.0, 0, {}),
+ "hall/console_table": ({"": "hall/console_table.png"}, 1.0, 0.9, 0, {}),
+ "hall/phone_answering_machine": ({"": "hall/phone_answering_machine.png"}, 0.4, 0.3, 0.72, {}),   # on the console table's top
+ "hall/umbrella_stand": ({"": "hall/umbrella_stand.png"}, 0.5, 0.9, 0, {}),
+ "hall/shoe_rack": ({"": "hall/shoe_rack.png"}, 0.8, 0.6, 0, {}),
+ "hall/silhouettes": ({"": "hall/silhouettes.png"}, 0.6, 0.4, 1.9, {}),   # above the landscape painting
+ "hall/mourning_portrait": ({"": "hall/mourning_portrait.png"}, 0.7, 0.7, 1.95, {}),   # above the library door
 }
 # Props whose painting is not generated yet (sprint 004): joined to T once the source exists, so
 # `props.py cut hanging_bulb` cuts it and merge adds its sprite; until then the game draws a code

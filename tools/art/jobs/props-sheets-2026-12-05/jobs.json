@@ -304,5 +304,27 @@
   "items": [
    "ghost_portrait"
   ]
+ },
+ {
+  "n": "19",
+  "out": "sheets/sheet_01b_hall_fix.png",
+  "prompt": "A sheet of 2 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a small red child's TRICYCLE with exactly THREE wheels: one big front wheel with pedals on it and two small rear wheels on a rear axle, a bell on the handlebar, standing still, seen from the front three-quarter; 2) a round banjo-shaped wall barometer in carved walnut with a brass dial showing a single needle and weather symbols (sun, cloud, rain) instead of numbers, NOT a clock, no clock hands. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "01b_hall_fix",
+  "room": "hall",
+  "items": [
+   "tricycle",
+   "barometer"
+  ]
+ },
+ {
+  "n": "20",
+  "out": "sheets/sheet_17b_back_yard_fix.png",
+  "prompt": "A sheet of 2 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a tattered scarecrow on a single wooden pole stuck in the ground, sack head with stitched face, battered hat, straw sticking out, standing ALONE on the LEFT side of the image; 2) a tin washtub on a low wooden bench, standing ALONE on the far RIGHT side of the image, nothing inside the tub. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "17b_back_yard_fix",
+  "room": "back_yard",
+  "items": [
+   "scarecrow",
+   "washtub_bench"
+  ]
  }
 ]

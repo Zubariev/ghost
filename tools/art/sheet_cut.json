@@ -1,0 +1,25 @@
+{
+	"_source": "Per-sheet overrides for tools/art/sheet_cut.gd (2026-12-06). Indices are the auto reading-order numbers on a --dry contact sheet (production/qa/evidence/props-sheets-2026-12-06/<sheet>_cut.png); \"keys\" are per object after \"merge\", null = skip.",
+	"sheet_12_basement_large": {
+		"_note": "The workbench came as a wall tool rack (#5) over a bench (#4): both kept. #7 is an extra power drill on a stand: skipped. Row 2 reads bench before rack (bench starts further left).",
+		"keys": ["jar_shelving", "coal_furnace", "coal_bin", "wine_rack", "basement_workbench", "basement_tool_rack", "mangle_washtub", null, "tall_rack"]
+	},
+	"sheet_13_basement_small": {
+		"_note": "Laid out in columns, not the prompt's order; the root bins came as two baskets (#2, #3), merged into one prop.",
+		"merge": [[2, 3]],
+		"keys": ["ceiling_pipes", "hook_lantern", "root_bins", "burlap_sacks", "sheeted_shape", "medicine_bottles", "moving_boxes", "cobwebs"]
+	},
+	"sheet_14_attic_a": {
+		"_note": "The portrait stack and the cheval mirror touch (one auto object): split with manual boxes at x 922 (the mirror's left foot tip, about 12 px, is trimmed). The gramophone sits in row 1; the hat boxes came as two stacks, both kept.",
+		"boxes": {"portrait_stack": [690, 248, 232, 272], "cheval_mirror": [922, 86, 200, 434]},
+		"keys": ["dress_dummy", "sheeted_rocking_chair", "gramophone_horn", "hat_boxes", "hat_boxes_b", "pram_doll", "tin_soldiers_top"]
+	},
+	"sheet_15_attic_b": {
+		"_note": "The tea set came as two groups (two cups #7, teapot and cups #8): merged.",
+		"merge": [[7, 8]]
+	},
+	"sheet_01_hall": {
+		"_note": "Skipped until sheet 01b: the barometer (#1, reads as a clock) and the tricycle (#8, a two-wheeler).",
+		"skip": [1, 8]
+	}
+}

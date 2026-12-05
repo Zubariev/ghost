@@ -198,6 +198,20 @@ SHEETS = [
     ]),
 ]
 
+# Reruns of single wrong items (2026-12-06 review of sheet 01: the tricycle came out two-wheeled, the barometer read
+# as a wall clock). Appended after the singles so the earlier numbers stay the same.
+FIXES = [
+    ("01b_hall_fix", "hall", "Hall fix: tricycle and barometer", [
+        ("tricycle", "a small red child's TRICYCLE with exactly THREE wheels: one big front wheel with pedals on it and two small rear wheels on a rear axle, a bell on the handlebar, standing still, seen from the front three-quarter"),
+        ("barometer", "a round banjo-shaped wall barometer in carved walnut with a brass dial showing a single needle and weather symbols (sun, cloud, rain) instead of numbers, NOT a clock, no clock hands"),
+    ]),
+    # 2026-12-06 review of sheet 17: the scarecrow was painted standing inside the washtub (merged, cannot be cut).
+    ("17b_back_yard_fix", "back_yard", "Back yard fix: scarecrow and washtub, far apart", [
+        ("scarecrow", "a tattered scarecrow on a single wooden pole stuck in the ground, sack head with stitched face, battered hat, straw sticking out, standing ALONE on the LEFT side of the image"),
+        ("washtub_bench", "a tin washtub on a low wooden bench, standing ALONE on the far RIGHT side of the image, nothing inside the tub"),
+    ]),
+]
+
 SINGLES = [
     ("18_ghost_portrait", "library", "Portrait of the gentleman ghost (single)",
      "art/concepts/characters/ghost/ghost_front_reference.png",
@@ -242,6 +256,16 @@ def main():
         jobs.append({"n": str(n), "out": out, "src": "../../../" + attach, "prompt": prompt, "sheet": sid, "room": room,
                      "items": ["ghost_portrait"]})
         md += ["## %d. %s — `%s`" % (n, title, out), "", "- **Attach:** `%s`" % attach, "",
+               "```text", prompt, "```", ""]
+    for sid, room, title, items in FIXES:
+        n += 1
+        listed = "; ".join("%d) %s" % (i + 1, d) for i, (_, d) in enumerate(items))
+        prompt = SHEET.format(n=len(items), items=listed) + STYLE
+        out = "sheets/sheet_%s.png" % sid
+        jobs.append({"n": str(n), "out": out, "prompt": prompt, "sheet": sid, "room": room,
+                     "items": [k for k, _ in items]})
+        md += ["## %d. %s — `%s`" % (n, title, out), "",
+               "Room: `%s`. Props (reading order): %s" % (room, ", ".join("`%s`" % k for k, _ in items)), "",
                "```text", prompt, "```", ""]
     json.dump(jobs, open(os.path.join(HERE, "jobs.json"), "w"), ensure_ascii=False, indent=1)
     open(os.path.join(HERE, "PROMPTS.md"), "w").write("\n".join(md) + "\n")

@@ -1168,6 +1168,326 @@
 				0.9883
 			],
 			"scale": 0.5
+		},
+		"basement/jar_shelving": {
+			"sprite": "res://assets/art/props/basement/jar_shelving.png",
+			"anchor": [
+				0.5,
+				0.9839
+			],
+			"scale": 0.5
+		},
+		"basement/coal_furnace": {
+			"sprite": "res://assets/art/props/basement/coal_furnace.png",
+			"anchor": [
+				0.5,
+				0.9863
+			],
+			"scale": 0.5
+		},
+		"basement/coal_bin": {
+			"sprite": "res://assets/art/props/basement/coal_bin.png",
+			"anchor": [
+				0.5,
+				0.971
+			],
+			"scale": 0.5
+		},
+		"basement/wine_rack": {
+			"sprite": "res://assets/art/props/basement/wine_rack.png",
+			"anchor": [
+				0.5,
+				0.9839
+			],
+			"scale": 0.5
+		},
+		"basement/basement_workbench": {
+			"sprite": "res://assets/art/props/basement/basement_workbench.png",
+			"anchor": [
+				0.5,
+				0.9718
+			],
+			"scale": 0.5
+		},
+		"basement/basement_tool_rack": {
+			"sprite": "res://assets/art/props/basement/basement_tool_rack.png",
+			"anchor": [
+				0.5,
+				2.7128
+			],
+			"scale": 0.5
+		},
+		"basement/mangle_washtub": {
+			"sprite": "res://assets/art/props/basement/mangle_washtub.png",
+			"anchor": [
+				0.5,
+				0.9748
+			],
+			"scale": 0.5
+		},
+		"basement/tall_rack": {
+			"sprite": "res://assets/art/props/basement/tall_rack.png",
+			"anchor": [
+				0.5,
+				0.9856
+			],
+			"scale": 0.5
+		},
+		"basement/ceiling_pipes": {
+			"sprite": "res://assets/art/props/basement/ceiling_pipes.png",
+			"anchor": [
+				0.5,
+				5.3312
+			],
+			"scale": 0.5
+		},
+		"basement/hook_lantern": {
+			"sprite": "res://assets/art/props/basement/hook_lantern.png",
+			"anchor": [
+				0.5,
+				2.292
+			],
+			"scale": 0.5
+		},
+		"basement/root_bins": {
+			"sprite": "res://assets/art/props/basement/root_bins.png",
+			"anchor": [
+				0.5,
+				0.9524
+			],
+			"scale": 0.5
+		},
+		"basement/burlap_sacks": {
+			"sprite": "res://assets/art/props/basement/burlap_sacks.png",
+			"anchor": [
+				0.5,
+				0.9574
+			],
+			"scale": 0.5
+		},
+		"basement/sheeted_shape": {
+			"sprite": "res://assets/art/props/basement/sheeted_shape.png",
+			"anchor": [
+				0.5,
+				0.9574
+			],
+			"scale": 0.5
+		},
+		"basement/medicine_bottles": {
+			"sprite": "res://assets/art/props/basement/medicine_bottles.png",
+			"anchor": [
+				0.5,
+				3.5143
+			],
+			"scale": 0.5
+		},
+		"basement/moving_boxes": {
+			"sprite": "res://assets/art/props/basement/moving_boxes.png",
+			"anchor": [
+				0.5,
+				0.9652
+			],
+			"scale": 0.5
+		},
+		"basement/cobwebs": {
+			"sprite": "res://assets/art/props/basement/cobwebs.png",
+			"anchor": [
+				0.5,
+				4.3636
+			],
+			"scale": 0.5
+		},
+		"attic/dress_dummy": {
+			"sprite": "res://assets/art/props/attic/dress_dummy.png",
+			"anchor": [
+				0.5,
+				0.9839
+			],
+			"scale": 0.5
+		},
+		"attic/sheeted_rocking_chair": {
+			"sprite": "res://assets/art/props/attic/sheeted_rocking_chair.png",
+			"anchor": [
+				0.5,
+				0.9769
+			],
+			"scale": 0.5
+		},
+		"attic/portrait_stack": {
+			"sprite": "res://assets/art/props/attic/portrait_stack.png",
+			"anchor": [
+				0.5,
+				0.9688
+			],
+			"scale": 0.5
+		},
+		"attic/cheval_mirror": {
+			"sprite": "res://assets/art/props/attic/cheval_mirror.png",
+			"anchor": [
+				0.5,
+				0.9848
+			],
+			"scale": 0.5
+		},
+		"attic/gramophone_horn": {
+			"sprite": "res://assets/art/props/attic/gramophone_horn.png",
+			"anchor": [
+				0.5,
+				0.972
+			],
+			"scale": 0.5
+		},
+		"attic/hat_boxes": {
+			"sprite": "res://assets/art/props/attic/hat_boxes.png",
+			"anchor": [
+				0.5,
+				0.9619
+			],
+			"scale": 0.5
+		},
+		"attic/hat_boxes_b": {
+			"sprite": "res://assets/art/props/attic/hat_boxes_b.png",
+			"anchor": [
+				0.5,
+				0.9518
+			],
+			"scale": 0.5
+		},
+		"attic/pram_doll": {
+			"sprite": "res://assets/art/props/attic/pram_doll.png",
+			"anchor": [
+				0.5,
+				0.9733
+			],
+			"scale": 0.5
+		},
+		"attic/tin_soldiers_top": {
+			"sprite": "res://assets/art/props/attic/tin_soldiers_top.png",
+			"anchor": [
+				0.5,
+				0.9437
+			],
+			"scale": 0.5
+		},
+		"attic/rolled_rugs": {
+			"sprite": "res://assets/art/props/attic/rolled_rugs.png",
+			"anchor": [
+				0.5,
+				0.9747
+			],
+			"scale": 0.5
+		},
+		"attic/treadle_sewing_machine": {
+			"sprite": "res://assets/art/props/attic/treadle_sewing_machine.png",
+			"anchor": [
+				0.5,
+				0.9769
+			],
+			"scale": 0.5
+		},
+		"attic/cradle": {
+			"sprite": "res://assets/art/props/attic/cradle.png",
+			"anchor": [
+				0.5,
+				0.9672
+			],
+			"scale": 0.5
+		},
+		"attic/letters_trunk": {
+			"sprite": "res://assets/art/props/attic/letters_trunk.png",
+			"anchor": [
+				0.5,
+				0.9695
+			],
+			"scale": 0.5
+		},
+		"attic/tiny_boots": {
+			"sprite": "res://assets/art/props/attic/tiny_boots.png",
+			"anchor": [
+				0.5,
+				0.9
+			],
+			"scale": 0.5
+		},
+		"attic/christening_gown": {
+			"sprite": "res://assets/art/props/attic/christening_gown.png",
+			"anchor": [
+				0.5,
+				2.319
+			],
+			"scale": 0.5
+		},
+		"attic/dolls_tea_set": {
+			"sprite": "res://assets/art/props/attic/dolls_tea_set.png",
+			"anchor": [
+				0.5,
+				2.8298
+			],
+			"scale": 0.5
+		},
+		"hall/hall_mirror": {
+			"sprite": "res://assets/art/props/hall/hall_mirror.png",
+			"anchor": [
+				0.5,
+				1.9241
+			],
+			"scale": 0.5
+		},
+		"hall/longcase_clock": {
+			"sprite": "res://assets/art/props/hall/longcase_clock.png",
+			"anchor": [
+				0.5,
+				0.987
+			],
+			"scale": 0.5
+		},
+		"hall/console_table": {
+			"sprite": "res://assets/art/props/hall/console_table.png",
+			"anchor": [
+				0.5,
+				0.9655
+			],
+			"scale": 0.5
+		},
+		"hall/phone_answering_machine": {
+			"sprite": "res://assets/art/props/hall/phone_answering_machine.png",
+			"anchor": [
+				0.5,
+				3.0
+			],
+			"scale": 0.5
+		},
+		"hall/umbrella_stand": {
+			"sprite": "res://assets/art/props/hall/umbrella_stand.png",
+			"anchor": [
+				0.5,
+				0.972
+			],
+			"scale": 0.5
+		},
+		"hall/shoe_rack": {
+			"sprite": "res://assets/art/props/hall/shoe_rack.png",
+			"anchor": [
+				0.5,
+				0.9512
+			],
+			"scale": 0.5
+		},
+		"hall/silhouettes": {
+			"sprite": "res://assets/art/props/hall/silhouettes.png",
+			"anchor": [
+				0.5,
+				6.2037
+			],
+			"scale": 0.5
+		},
+		"hall/mourning_portrait": {
+			"sprite": "res://assets/art/props/hall/mourning_portrait.png",
+			"anchor": [
+				0.5,
+				3.5531
+			],
+			"scale": 0.5
 		}
 	},
 	"_wall_portraits": "Art Phase 1 (2026-11-15): framed portraits on the side walls, per storybook room. Art config only: not furniture, never an obstacle, not in furniture.json. wall: left/right; v: [from, to] along the wall (0 back .. 1 front; side doors are at 0.39-0.61); h: [from, to] up the wall (0 floor .. 1 top; wainscot up to 0.36); variant: lady / child / gentleman.",

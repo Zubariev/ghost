@@ -157,3 +157,19 @@ A sheet of 7 separate hand-painted props for a storybook game set in an old c.19
 The attached picture is a reference for this man's face, clothes and colours. A framed oil-style portrait of this exact gentleman, alive, from the chest up, solemn, in a heavy dark gilded frame with a small brass plaque left blank. Single object, front view, on a plain pure white background, no wall, no shadow, no text. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.
 ```
 
+## 19. Hall fix: tricycle and barometer — `sheets/sheet_01b_hall_fix.png`
+
+Room: `hall`. Props (reading order): `tricycle`, `barometer`
+
+```text
+A sheet of 2 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a small red child's TRICYCLE with exactly THREE wheels: one big front wheel with pedals on it and two small rear wheels on a rear axle, a bell on the handlebar, standing still, seen from the front three-quarter; 2) a round banjo-shaped wall barometer in carved walnut with a brass dial showing a single needle and weather symbols (sun, cloud, rain) instead of numbers, NOT a clock, no clock hands. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.
+```
+
+## 20. Back yard fix: scarecrow and washtub, far apart — `sheets/sheet_17b_back_yard_fix.png`
+
+Room: `back_yard`. Props (reading order): `scarecrow`, `washtub_bench`
+
+```text
+A sheet of 2 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a tattered scarecrow on a single wooden pole stuck in the ground, sack head with stitched face, battered hat, straw sticking out, standing ALONE on the LEFT side of the image; 2) a tin washtub on a low wooden bench, standing ALONE on the far RIGHT side of the image, nothing inside the tub. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.
+```
+
