@@ -255,7 +255,81 @@
 			"hit": 10,
 			"hit_each": 10,
 			"replaces_sleep_penalty": true,
-			"enabled": false
+			"reaction": {
+				"flee": true,
+				"delay_minutes": "until_visual_end",
+				"max_fright_minutes": "until_visual_end",
+				"max_fright_margin": 10,
+				"avoid_minutes": 30
+			},
+			"aftermath": {
+				"lamps_off": true,
+				"dirty": true,
+				"windows_open": true
+			},
+			"enabled": true,
+			"visual": {
+				"hold_minutes": 25,
+				"spread_seconds": 8.0,
+				"fade_seconds": 2.5,
+				"anchor_kind": "double_bed",
+				"toward_kind": "rug",
+				"origin_offset_uv": [
+					0.07,
+					0.13
+				],
+				"reach": 0.55,
+				"start_m": 0.12,
+				"max_m": 0.85,
+				"stretch": 0.35,
+				"edge": 0.06,
+				"points": 40,
+				"wobble": [
+					[
+						3,
+						0.09,
+						0.4
+					],
+					[
+						5,
+						0.06,
+						1.7
+					],
+					[
+						8,
+						0.03,
+						2.9
+					]
+				],
+				"dark_mix": 0.62,
+				"edge_mix": 0.42,
+				"body_alpha": 0.88,
+				"gloss_alpha": 0.22,
+				"deep_mix": 0.8,
+				"rim_dark_mix": 0.72,
+				"feather_alpha": 0.3,
+				"feather_scale": 1.05,
+				"streak_alpha": 0.4,
+				"spec_dots": 5,
+				"spec_alpha": 0.55,
+				"spec_px": 1.6,
+				"ripple_alpha": 0.22,
+				"ripple_hz": 0.6,
+				"ripple_rings": 2,
+				"wake_m": [
+					0.95,
+					0.35
+				],
+				"rim_alpha": 0.35,
+				"rim_px": 1.5,
+				"stain_alpha": 0.4,
+				"texture": "res://assets/art/props/anomaly/puddle_texture.png",
+				"reduced": {
+					"spread_seconds": 14.0
+				},
+				"_note": "hold_minutes: game minutes wet; spread/fade: real seconds; then it fades away completely (leave_stain false, user decision 2026-12-05; true would keep a dull stain, stain_alpha, while the room is dirty). Colours: Palette terracotta darkened toward night charcoal (edge_mix body, dark_mix core, deep_mix deepest core, rim_dark_mix the darker rim band; feather_alpha/feather_scale the soft outer edge), ghost-cyan rim and gloss (gloss_alpha sheen, streak_alpha its bright streak, spec_dots/spec_alpha/spec_px small specular dots; all only while wet). ripple_*: faint rings moving outward while it spreads (none with reduced motion, fading out as it reaches full size). wake_m: [sideways from the bed's middle, forward] metres where each sleeper stands terrified (father on the left, mother on the right) for the whole anomaly (user feedback 2026-12-05). The texture is used only if the file exists (code-drawn gradient otherwise). No flashing.",
+				"leave_stain": false
+			}
 		},
 		{
 			"id": "tea_party",
@@ -280,7 +354,69 @@
 			},
 			"hit": 15,
 			"hit_each": 10,
-			"enabled": false
+			"reaction": {
+				"flee": true,
+				"delay_minutes": 15,
+				"max_fright_minutes": 60,
+				"avoid_minutes": 30
+			},
+			"aftermath": {
+				"lamps_off": true,
+				"dirty": true,
+				"windows_open": true
+			},
+			"enabled": true,
+			"visual": {
+				"anchor_kind": "toy_box",
+				"show_at_rest": true,
+				"lid_m": 0.42,
+				"edge": 0.06,
+				"front_uv": [
+					0.0,
+					0.07
+				],
+				"tea_uv": [
+					0.05,
+					0.03
+				],
+				"stop_uv": [
+					-0.05,
+					0.05
+				],
+				"target_height_m": 1.15,
+				"tea_m": 0.12,
+				"start_delay": 0.6,
+				"turn_seconds": 0.08,
+				"stand_seconds": 0.8,
+				"set_seconds": 1.5,
+				"walk_speed": 0.1,
+				"step_seconds": 0.4,
+				"lurch": 0.35,
+				"offer_seconds": 6.0,
+				"return_seconds": 1.2,
+				"tilt_deg": 16.0,
+				"tilt_every": 1.6,
+				"rock_deg": 7.0,
+				"leg_deg": 14.0,
+				"reduced": {
+					"turn_seconds": 1.2,
+					"stand_seconds": 1.6,
+					"set_seconds": 2.0,
+					"walk_speed": 0.06,
+					"offer_seconds": 6.0,
+					"return_seconds": 2.0,
+					"tilt_deg": 6.0,
+					"tilt_every": 2.5
+				},
+				"doll": {
+					"height_of_target": 0.43,
+					"height_m": 0.5,
+					"smile_width": 0.16,
+					"sprite": "res://assets/art/props/anomaly/doll.png"
+				},
+				"_placement": "user feedback 2026-12-05: stop_uv = the doll's stop off the daughter's SHOWN floor point (beside her, +v nearer the camera, mirrored off a wall); tea_uv = the tea set off that stop, x away from her, +v nearer the camera; doll.height_of_target = its height as a share of her rig height_m (target_height_m without a rig; doll.height_m without a ratio)",
+				"_timing": "real seconds from firing: start_delay, turn (head snap), stand (three jerks down off the lid), walk (floor distance / walk_speed floor units a second, whole step_seconds steps, each a lurch over its first `lurch` part), set (by her: teapot, then a cup), offer (head tilt snaps every tilt_every), return (gone from her, back on the lid; the tea set fades); delay_minutes covers it with no view, max_fright_minutes caps it with one"
+			}
 		},
 		{
 			"id": "screen",

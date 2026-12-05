@@ -371,7 +371,7 @@ func _draw() -> void:
 	var markers: Array = []
 	for i: int in sim.routines.size():
 		var routine: NpcRoutine = sim.routines[i]
-		var placed: Dictionary = motion.person(i, room_id)
+		var placed: Dictionary = _shown_person(i, room_id)
 		if placed.is_empty():
 			continue
 		var uv: Vector2 = placed["uv"]
@@ -409,7 +409,7 @@ func _draw() -> void:
 			RoomGeometry.to_screen(ghost_uv) + shake, RoomGeometry.scale_at(ghost_uv.y), _time, over_floor)])
 	if show_cones:   # on the floor: after rugs (flat, -10000), before anything standing
 		items.append([-9000.0, _draw_cones.bind(room_id)])
-	for fx: Variant in [_tower, _flicker, curse_marks]:   # room anomalies (sprint 004): AnomalyTower, AnomalyFlicker, CurseMarks
+	for fx: Variant in [_tower, _flicker, _puddle, _doll, curse_marks]:   # room anomalies (sprint 004): AnomalyTower, AnomalyFlicker, CurseMarks
 		if fx != null:
 			items.append_array(fx.items(room_id))
 	if nest_burst.is_active():   # web threads and spiders on the floor, above the light
@@ -432,7 +432,7 @@ func _draw() -> void:
 		_draw_ring(harm_uv, effort)
 	if _cold > 0.01:
 		for i: int in sim.routines.size():
-			var placed: Dictionary = motion.person(i, room_id)
+			var placed: Dictionary = _shown_person(i, room_id)
 			if not placed.is_empty() and String(placed["pose"]) != "sleep":
 				_draw_breath(i, sim.routines[i].schedule.npc_id, placed)
 	for marker: Array in markers:
@@ -516,7 +516,7 @@ func _update_animators(delta: float) -> void:
 		var npc_id: String = routine.schedule.npc_id
 		if not rigs.has(npc_id):
 			continue
-		var placed: Dictionary = motion.person(i, room_id)
+		var placed: Dictionary = _shown_person(i, room_id)
 		if placed.is_empty():
 			_animators.erase(i)   # out of sight: start afresh when seen again
 			continue
@@ -830,7 +830,7 @@ func visible_floats() -> Array[Dictionary]:
 		for i: int in sim.routines.size():
 			if sim.routines[i].schedule.npc_id != String(f["npc"]):
 				continue
-			var placed: Dictionary = motion.person(i, room_id)
+			var placed: Dictionary = _shown_person(i, room_id)
 			if placed.is_empty():
 				break
 			var uv: Vector2 = placed["uv"]
@@ -935,7 +935,7 @@ func _draw_cones(room_id: String) -> void:
 		var routine: NpcRoutine = sim.routines[i]
 		if stealth != null and not stealth.can_notice(routine):
 			continue
-		var placed: Dictionary = motion.person(i, room_id)
+		var placed: Dictionary = _shown_person(i, room_id)
 		if placed.is_empty():
 			continue
 		var uv: Vector2 = placed["uv"]
@@ -1167,6 +1167,8 @@ static func _a(color: Color, alpha: float) -> Color:
 
 var _tower: AnomalyTower
 var _flicker: AnomalyFlicker
+var _puddle: AnomalyPuddle   # the parents' bedroom pool (S4-06)
+var _doll: AnomalyDoll   # the children's bedroom tea party
 var _lamps: AnomalyLamps   # lamps flicker in a room with a running anomaly
 ## The curse drag highlights, placed marks and cast ring (S4-03); set by [CurseUi].
 var curse_marks: CurseMarks
@@ -1176,6 +1178,8 @@ var curse_marks: CurseMarks
 func watch_anomalies(system: AnomalySystem) -> void:
 	_tower = AnomalyTower.attach(system, self)
 	_flicker = AnomalyFlicker.attach(system, self)
+	_puddle = AnomalyPuddle.attach(system, self)
+	_doll = AnomalyDoll.attach(system, self)
 	_lamps = AnomalyLamps.attach(system)
 
 
@@ -1186,12 +1190,25 @@ func _shown_state(object_id: String) -> StringName:
 
 ## The tower and the flicker helpers (captures and tests).
 func anomaly_views() -> Array:
-	return [_tower, _flicker]
+	return [_tower, _flicker, _puddle, _doll]
+
+
+## Where and how person [param index] is shown in [param room_id]: [method FamilyMotion.person], but
+## a sleeper the puddle frightens is drawn awake, standing terrified beside the bed, from the moment
+## it fires ([method AnomalyPuddle.shown]) — the walker keeps its last "sleep" pose until motion next
+## moves it (never during a capture's still shots), so the pose is decided here, before the drawing
+## picks the sleep branch.
+func _shown_person(index: int, room_id: String) -> Dictionary:
+	var placed: Dictionary = motion.person(index, room_id)
+	if _puddle != null and room_id == AnomalyPuddle.ROOM and not placed.is_empty():
+		return _puddle.shown(placed, sim.routines[index].schedule.npc_id, _puddle.bed_of(layout), layout.size(room_id) if layout != null else Vector2.ONE)
+	return placed
 
 
 ## The stealth [param marker], or "!" (fright) while an anomaly frightens [param npc_id].
 func _anomaly_marker(npc_id: String, marker: String) -> String:
-	if (_tower != null and _tower.is_frightened(npc_id, _time)) or (_flicker != null and _flicker.is_frightened(npc_id, _time, reduced_motion)):
+	if (_tower != null and _tower.is_frightened(npc_id, _time)) or (_flicker != null and _flicker.is_frightened(npc_id, _time, reduced_motion)) \
+			or (_puddle != null and _puddle.is_frightened(npc_id)) or (_doll != null and _doll.is_frightened(npc_id, _time, reduced_motion)):
 		return "!"
 	return marker
 

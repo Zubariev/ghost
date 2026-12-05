@@ -17,7 +17,7 @@ const TABLE: Dictionary = {
 	"girl": ["hall", "R2", "curse_mourning"],
 }
 ## Anomalies whose visual is built in sprint 004 so far (S4-04 tower, S4-05 flicker).
-const ENABLED: Array[String] = ["tower", "flicker"]
+const ENABLED: Array[String] = ["tower", "flicker", "tea_party", "puddle"]
 const NPCS: Array[String] = ["daughter", "father", "grandma", "grandpa", "mother", "son"]
 
 

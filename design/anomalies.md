@@ -17,7 +17,7 @@ Not built yet.
 | Knot | Room | Anomaly | Target, condition | Hit |
 |---|---|---|---|---|
 | R8 | parents_bedroom | **The puddle.** A dark wine-red pool with a faint ghost-cyan rim spreads from nowhere in the middle of the room; blood or old claret, never said. No splatter, drips or footprints. They wake up scared. | father + mother, asleep | −10 each; replaces that night's sleep penalty (no stacking) |
-| R10 | children_bedroom | **The tea party.** The ghost's dead daughter's porcelain doll in a black mourning sash comes alive, quietly sets a tea party for two, pours her a cup and waits. It never attacks. | daughter, playing dolls | −15 |
+| R10 | children_bedroom | **The tea party.** The ghost's dead daughter's porcelain doll in a black mourning sash comes alive, quietly sets a tea party for two, pours her a cup and waits. It never attacks. Easter egg in behaviour only (user 2026-12-05, a nod to a killer-doll film): it sits still on the toy box, its head snaps round, it climbs down and walks to her in a stiff, jerky waddle, its painted smile a little too wide, its head tilting in small snaps, a giggle line in the log. Never that film's look, name, props or lines: no red hair, striped shirt, dungarees, weapon or blood; it keeps our porcelain doll (pale face, dark ringlets, dark Edwardian dress, black mourning sash). Built: `AnomalyDoll`, code-drawn until `doll.png` is painted. | daughter, playing dolls | −15 |
 | R10 | children_bedroom | **The woman in the screen** (easter egg: *The Ring*). A yūrei-style woman, long black hair over her face, white gown, appears in the monitor and comes a little through the screen. No name, no well, no videotape, no "seven days", no film shot recreated. | son, at the computer | −15 |
 | R4 | kitchen | **The tower.** While grandma's back is turned, the chairs float around the room — the kitchen's own chairs lift off the floor and drift slowly, bobbing and turning, then settle back to their places — and every cupboard door hangs open (nod: *Poltergeist*; a room with three or more chairs may stack them into a teetering tower on the table instead). She drops the ladle and backs out. | grandma, cooking | −15 |
 | R6 | workshop | **The figure in the flicker.** The hanging bulb flickers; a tall dark silhouette is seen first outside the window, then inside the room, closer with each flash, until it is right behind him (nod: *Lights Out*). He spins round, drops the hammer and runs. | father, at the workbench | −15 |
@@ -70,7 +70,8 @@ upper_bathroom (R11).
 
 ## Open (decide at build or balancing)
 - Haunted-room aftermath (a room avoided for a while), father investigating, mother cleaning the puddle:
-  proposed, not decided.
+  proposed, not decided. Puddle (S4-06): when it ends the pool fades away completely, no stain is left
+  (user decision 2026-12-05; data `leave_stain` false); the room is left dirty by the aftermath as usual.
 - Exact cast minutes per anomaly; whether the hall's passer-by must stay for the whole cast.
 - Asset generation per anomaly (single objects on white; frame sheets only where needed).
 

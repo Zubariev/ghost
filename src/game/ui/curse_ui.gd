@@ -244,3 +244,6 @@ func _on_cancelled(_anomaly_id: String, _hide_id: String) -> void:
 
 func _on_fired(anomaly_id: String, _targets: Array[String]) -> void:
 	_hud.add_log(tr("LOG_ANOMALY_FIRED") % tr("ANOMALY_" + anomaly_id))
+	var beat: String = "LOG_ANOMALY_BEAT_" + anomaly_id   # an optional creepy line (the tea party: a giggle)
+	if tr(beat) != beat:
+		_hud.add_log(tr(beat))

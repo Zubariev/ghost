@@ -38,6 +38,10 @@ func _init(game: HouseGame) -> void:
 func run_anomaly_test(dir: String) -> void:
 	g._hud._time = GameHud.HELP_FIRST_SECONDS + 1.0
 	g._hud.tick(0.0)
+	if OS.get_cmdline_user_args().has("--doll"):   # tools/play.sh doll-test: the tea party alone
+		await run_doll(dir)
+		g.get_tree().quit()
+		return
 	var system: AnomalySystem = g._anomalies.system
 	var flicker: AnomalyFlicker = g._stage.anomaly_views()[1]
 	var tower: AnomalyTower = g._stage.anomaly_views()[0]
@@ -82,7 +86,32 @@ func run_anomaly_test(dir: String) -> void:
 	await _shot_when(dir, "t08-kitchen-empty-after", grandma, Until.GONE, "kitchen")
 	await _shot_when(dir, "t10-grandma-back-cooking", grandma, Until.BACK_AT_WORK, "kitchen")
 	await _shot_when(dir, "t09-family-fixing", null, Until.FIXING, "kitchen")
+	await run_puddle(dir)
 	g.get_tree().quit()
+
+
+## The puddle (S4-06) in the parents' bedroom that night: both asleep (p00), the pool seeping out
+## beside the bed (p01), spreading with both parents terrified by the bed (p02), the lamp flickering
+## (p03), the aftermath with the dried stain, dark and the window open (p04), both fled (p05).
+func run_puddle(dir: String) -> void:
+	var system: AnomalySystem = g._anomalies.system
+	var puddle: AnomalyPuddle = g._stage.anomaly_views()[2]
+	const ROOM: String = AnomalyPuddle.ROOM
+	var parents: Array[String] = ["father", "mother"]
+	await g._show(dir, "p00-parents-asleep", "22:40", ROOM, Vector2(0.86, 0.78))
+	print("  asleep: ", _describe(_routine("father")), " | ", _describe(_routine("mother")))
+	var t0: float = g._stage.elapsed()
+	system.anomaly_fired.emit(AnomalyPuddle.ID, parents)
+	system.react(AnomalyPuddle.ID, parents, g._sim.clock.minute_of_day())
+	await _shot_at(dir, "p01-pool-starting", t0 + 0.8)
+	await _shot_at(dir, "p02-spreading-parents-terrified", t0 + 5.0)
+	await _shot_at(dir, "p03-lamps-flickering", t0 + 9.0)
+	print("  mid-anomaly: ", _describe(_routine("father")))
+	play_to_minute(puddle.end_minute())
+	t0 = g._stage.elapsed()
+	await _shot_at(dir, "p04-aftermath-stain-dark-window-open", t0 + float(system.anomaly(AnomalyPuddle.ID)["visual"].get("fade_seconds", 2.5)) + 1.0)
+	print("  bedroom after: ", _room_line(ROOM))
+	await _shot_when(dir, "p05-parents-fled", _routine("mother"), Until.GONE, ROOM)
 
 
 ## The room's lamps, windows and cleanliness, for the capture log.
@@ -232,3 +261,32 @@ func _shot_at(dir: String, shot_name: String, at: float) -> void:
 	await RenderingServer.frame_post_draw
 	g.get_viewport().get_texture().get_image().save_png(dir.path_join(shot_name + ".png"))
 	print("captured ", shot_name, " at +", snappedf(g._stage.elapsed() - at, 0.001), " s")
+
+
+## The tea party (`tools/play.sh doll-test`): the daughter playing dolls in her bedroom in the
+## morning with the doll still on the toy box (d00), its head snapped round (d01), walking stiffly to
+## her (d02), laying the tea set down beside her (d02b), holding out the cup with her terrified (d03), the aftermath — the doll
+## back on the lid, the tea set gone, dark, dirty, the window open (d04) — and her flight (d05).
+func run_doll(dir: String) -> void:
+	var system: AnomalySystem = g._anomalies.system
+	var doll: AnomalyDoll = null
+	for view: Variant in g._stage.anomaly_views():
+		if view is AnomalyDoll:
+			doll = view
+	const ROOM: String = AnomalyDoll.ROOM
+	var girl: Array[String] = [AnomalyDoll.TARGET]
+	await g._show(dir, "d00-daughter-playing", "08:10", ROOM, Vector2(0.9, 0.85))
+	print("  playing: ", _describe(_routine(AnomalyDoll.TARGET)))
+	var t0: float = g._stage.elapsed()
+	system.anomaly_fired.emit(AnomalyDoll.ID, girl)
+	system.react(AnomalyDoll.ID, girl, g._sim.clock.minute_of_day())
+	var d: Array[float] = doll.durations(false)
+	await _shot_at(dir, "d01-doll-head-turn", t0 + d[0] + d[1] + 0.3)
+	await _shot_at(dir, "d02-doll-walking", t0 + doll.phase_start("walk", false) + d[AnomalyDoll.PHASES.find("walk")] * 0.55)
+	await _shot_at(dir, "d02b-doll-sets-tea-by-her", t0 + doll.phase_start("set", false) + d[AnomalyDoll.PHASES.find("set")] * 0.8)
+	await _shot_at(dir, "d03-doll-offers-cup-daughter-terrified", t0 + doll.phase_start("offer", false) + d[AnomalyDoll.PHASES.find("offer")] * 0.5)
+	print("  doll stop uv: ", doll.stop_uv(doll._girl), " daughter uv: ", doll._girl, " tea uv: ", doll.tea_uv())
+	print("  mid-anomaly: ", _describe(_routine(AnomalyDoll.TARGET)))
+	await _shot_at(dir, "d04-aftermath-doll-back-dark-window-open", doll.end_s(false) + 1.0)
+	print("  bedroom after: ", _room_line(ROOM))
+	await _shot_when(dir, "d05-daughter-fled", _routine(AnomalyDoll.TARGET), Until.GONE, ROOM)

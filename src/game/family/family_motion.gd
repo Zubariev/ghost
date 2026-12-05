@@ -114,6 +114,27 @@ func settle() -> void:
 		_rest(walker, goal)
 
 
+## Puts person [param index] at [param uv] in [param room_id], looking along [param facing] in
+## [param pose], with no walk in progress: where a view had drawn them while it overrode their place
+## (the puddle's wake point, user feedback 2026-12-05), so the next walk starts from there instead of
+## jumping. Their goal becomes that point, so whatever the simulation next wants is a walk from it.
+func place(index: int, room_id: String, uv: Vector2, facing: Vector2, pose: String = "stand") -> void:
+	if index < 0 or index >= _walkers.size():
+		return
+	var walker: Dictionary = _walkers[index]
+	walker["room"] = room_id
+	walker["uv"] = uv
+	walker["facing"] = facing
+	walker["pose"] = pose
+	walker["route"] = []
+	walker["wait"] = 0.0
+	walker["goal_room"] = room_id
+	walker["goal_uv"] = uv
+	walker["lift"] = 0.0
+	walker["alpha"] = 1.0
+	walker["glance_left"] = 0.0
+
+
 ## Walks everyone on by [param minutes] game minutes.
 func update(minutes: float) -> void:
 	if minutes <= 0.0:
