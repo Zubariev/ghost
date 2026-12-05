@@ -1,0 +1,308 @@
+[
+ {
+  "n": "1",
+  "out": "sheets/sheet_01_hall.png",
+  "prompt": "A sheet of 10 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a hall mirror with a small hat shelf and coat hooks, dark oak frame (wall piece); 2) a round brass-and-walnut barometer, wall-hung; 3) a tall narrow longcase grandfather clock in dark oak, its dial with plain unreadable marks; 4) a slim wall console table in dark wood; 5) a 1990s beige cordless phone on its base beside a small answering machine; 6) a brass umbrella stand holding a grown-up black umbrella and a small child's yellow umbrella; 7) a low wooden shoe rack with a pair of 1990s sneakers and a pair of rubber galoshes; 8) a set of three small oval framed black paper silhouette portraits, wall-hung; 9) a small red child's tricycle with a bell, standing still; 10) a dark framed old family portrait of a stern gentleman, his wife and a small girl posed oddly still, faces soft and faded, black crape ribbon over one corner of the frame (wall piece). Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "01_hall",
+  "room": "hall",
+  "items": [
+   "hall_mirror",
+   "barometer",
+   "longcase_clock",
+   "console_table",
+   "phone_answering_machine",
+   "umbrella_stand",
+   "shoe_rack",
+   "silhouettes",
+   "tricycle",
+   "mourning_portrait"
+  ]
+ },
+ {
+  "n": "2",
+  "out": "sheets/sheet_02_living_room.png",
+  "prompt": "A sheet of 8 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a 1990s CRT television set on a low wooden stand with a VCR on the shelf; 2) a brass wall sconce with a small frosted glass shade, unlit; 3) a three-branch brass candelabra with white candles, unlit; 4) a group of three small standing photo frames, silver and wood, the photos blurred; 5) a tall porcelain vase with a few wilting flowers; 6) a wooden magazine rack holding a few folded magazines; 7) a round wicker knitting basket with balls of wool and two needles; 8) a small mantel clock under a glass dome, its pendulum tied up with a black ribbon, dial marks unreadable. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "02_living_room",
+  "room": "living_room",
+  "items": [
+   "crt_tv",
+   "wall_sconce",
+   "candelabra",
+   "photo_frames",
+   "vase_flowers",
+   "magazine_rack",
+   "knitting_basket",
+   "stopped_mantel_clock"
+  ]
+ },
+ {
+  "n": "3",
+  "out": "sheets/sheet_03_dining_room.png",
+  "prompt": "A sheet of 8 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a long wooden plate rail shelf with five blue-and-white plates standing on it (wall piece); 2) a framed still-life painting of fruit and a jug, in a gilded frame (wall piece); 3) a round wooden wall clock, dial marks unreadable; 4) a pair of tall brass candlesticks with white candles, unlit; 5) a two-tier wooden tea trolley on small wheels with a 1990s plaid thermos and two cups; 6) a shallow ceramic fruit bowl with apples, pears and grapes; 7) a child's open watercolour paint box beside a jam jar of cloudy brush water with two brushes; 8) a small child's place setting: a little plate, a small cup and child-size cutlery on a lace mat. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "03_dining_room",
+  "room": "dining_room",
+  "items": [
+   "plate_rail",
+   "still_life",
+   "wall_clock",
+   "candlesticks",
+   "tea_trolley",
+   "fruit_bowl",
+   "paint_set",
+   "child_place_setting"
+  ]
+ },
+ {
+  "n": "4",
+  "out": "sheets/sheet_04_kitchen.png",
+  "prompt": "A sheet of 10 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a wall shelf with hanging copper pans and pots (wall piece); 2) hanging strings of onions and garlic with bunches of dried herbs (wall piece); 3) a simple round kitchen wall clock, dial marks unreadable; 4) a 1990s paper wall calendar with a picture of a cat, the dates unreadable; 5) a wall rack of hanging ladles, spoons and a whisk (wall piece); 6) a late-1980s cream refrigerator with fridge magnets and a child's chore chart stuck on it; 7) a tall painted kitchen dresser with plates, cups and jars on its open shelves; 8) a 1990s silver radio cassette player with a handle; 9) a dented old tin box stuffed with handwritten recipe cards; 10) a plastic cleaning caddy with spray bottles, a scrubbing brush and yellow rubber gloves. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "04_kitchen",
+  "room": "kitchen",
+  "items": [
+   "copper_pan_shelf",
+   "onion_herb_strings",
+   "kitchen_wall_clock",
+   "wall_calendar",
+   "utensil_rack",
+   "fridge",
+   "crockery_dresser",
+   "radio_cassette",
+   "recipe_tin",
+   "cleaning_caddy"
+  ]
+ },
+ {
+  "n": "5",
+  "out": "sheets/sheet_05_library.png",
+  "prompt": "A sheet of 8 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a wooden library ladder; 2) a white marble bust of a bearded man on a dark wooden pedestal; 3) a tall wooden stand holding rolled-up maps and charts; 4) a brass desk lamp with a green glass shade, unlit, beside a round magnifying glass; 5) a leaning pile of old leather-bound books on the floor; 6) a wooden-framed hourglass with pale sand; 7) a thick black-bordered household ledger lying open, its handwriting faded and unreadable; 8) a tall narrow dark oak bookshelf packed with books. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "05_library",
+  "room": "library",
+  "items": [
+   "library_ladder",
+   "marble_bust",
+   "map_stand",
+   "desk_lamp_magnifier",
+   "book_pile",
+   "hourglass",
+   "ledger",
+   "tall_bookshelf"
+  ]
+ },
+ {
+  "n": "6",
+  "out": "sheets/sheet_06_workshop.png",
+  "prompt": "A sheet of 8 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a 1990s hardware-store wall calendar with a picture of tools, dates unreadable; 2) a 1990s adult bicycle with a basket, standing on its kickstand, seen from the side; 3) a few dented paint tins and a jar of brushes; 4) a wall rail with hanging wood clamps (wall piece); 5) a red metal toolbox with its lid half open; 6) a broken chair under a dusty grey dust sheet; 7) a dog-eared tool catalogue magazine with pages marked by paper strips; 8) a low wooden cabinet of small tool drawers with brass handles. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "06_workshop",
+  "room": "workshop",
+  "items": [
+   "hardware_calendar",
+   "bicycle",
+   "paint_tins",
+   "clamp_rail",
+   "toolbox",
+   "sheeted_chair",
+   "tool_catalogue",
+   "tool_drawer_cabinet"
+  ]
+ },
+ {
+  "n": "7",
+  "out": "sheets/sheet_07_upper_corridor.png",
+  "prompt": "A sheet of 8 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a tall grandfather clock in dark walnut, dial marks unreadable; 2) a half-moon wall console table with a small vase of dried flowers; 3) a set of three small framed botanical prints (wall piece); 4) a brass wall sconce with a tulip glass shade, unlit; 5) a small brass newel-post lamp with a frosted glass globe, unlit; 6) a row of four small framed 1990s colour family snapshots, the photos blurred (wall piece); 7) a tall wall mirror completely covered by a draped dusty white sheet; 8) a tall painted linen cupboard with two doors. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "07_upper_corridor",
+  "room": "upper_corridor",
+  "items": [
+   "grandfather_clock",
+   "half_moon_console",
+   "framed_prints",
+   "brass_sconce",
+   "newel_lamp",
+   "family_snapshots",
+   "covered_mirror",
+   "linen_cupboard"
+  ]
+ },
+ {
+  "n": "8",
+  "out": "sheets/sheet_08_parents_bedroom.png",
+  "prompt": "A sheet of 9 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a framed 1990s wedding photograph, the faces blurred (wall piece); 2) a small wooden nightstand with one drawer; 3) a twin-bell alarm clock and a paperback book; 4) a dressing table with a tilting mirror and a small upholstered stool; 5) a small upholstered armchair with a man's shirt laid over its arm; 6) a cedar blanket chest with brass corners; 7) a round striped hat box with a lid; 8) an old gold locket on a chain, lying open with a curl of fair hair inside; 9) a tall three-panel folding dressing screen with a faded floral fabric. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "08_parents_bedroom",
+  "room": "parents_bedroom",
+  "items": [
+   "wedding_photo",
+   "nightstand",
+   "alarm_clock_book",
+   "vanity",
+   "shirt_armchair",
+   "cedar_chest",
+   "hat_box",
+   "locket",
+   "folding_screen"
+  ]
+ },
+ {
+  "n": "9",
+  "out": "sheets/sheet_09_grandparents_bedroom.png",
+  "prompt": "A sheet of 10 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a small lace-trimmed wall shelf with porcelain keepsakes (wall piece); 2) a pair of small oval framed old portraits, faces faded (wall piece); 3) a small wooden music box with its lid open and a tiny dancer; 4) a small wooden mantel clock, dial marks unreadable; 5) a marble-topped washstand with a white porcelain jug and basin; 6) a wooden walking stick with a curved handle; 7) a lidded wicker sewing basket with thread spools and a pincushion; 8) a small wooden sewing table with a drawer; 9) a framed embroidered sampler of flowers and a little house (wall piece, no letters); 10) a stack of folded newspapers with a pipe on a small stand and reading glasses on top. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "09_grandparents_bedroom",
+  "room": "grandparents_bedroom",
+  "items": [
+   "keepsake_shelf",
+   "oval_portraits",
+   "music_box",
+   "grandparents_mantel_clock",
+   "washstand",
+   "walking_stick",
+   "sewing_basket",
+   "sewing_table",
+   "flower_sampler",
+   "newspapers_pipe"
+  ]
+ },
+ {
+  "n": "10",
+  "out": "sheets/sheet_10_children_bedroom.png",
+  "prompt": "A sheet of 10 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a low child's bookshelf with colourful picture books; 2) a child's crayon drawings pinned to a board beside a wooden height chart; one drawing shows a tall thin man in a waistcoat in an attic window (wall piece, no letters); 3) a small wooden doll's house with an open front; 4) wooden alphabet blocks without letters and a small 1990s toy cassette player; 5) two 1990s children's posters: a friendly dinosaur and a colourful rocket, no words (wall piece); 6) a shoebox full of 1990s video game cartridges, labels blank; 7) a small glowing globe night-light, unlit; 8) a faded framed embroidered alphabet sampler, its stitched name and year worn away and unreadable (wall piece); 9) a modern girl's doll wearing an old-fashioned lace bonnet that is too old for it; 10) a small wall shelf of stuffed toys and dolls. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "10_children_bedroom",
+  "room": "children_bedroom",
+  "items": [
+   "picture_bookshelf",
+   "drawings_height_chart",
+   "dolls_house",
+   "floor_toys",
+   "posters",
+   "cartridge_box",
+   "globe_nightlight",
+   "alphabet_sampler",
+   "bonnet_doll",
+   "doll_shelf"
+  ]
+ },
+ {
+  "n": "11",
+  "out": "sheets/sheet_11_bathroom.png",
+  "prompt": "A sheet of 8 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a wall towel rail with two folded towels (wall piece); 2) a small white wall medicine cabinet with a mirrored door; 3) a small wall shelf with a toothbrush glass, a soap dish and a yellow rubber duck; 4) an old white toilet with a high wall cistern and a pull chain; 5) a small wooden stool with folded striped pyjamas on it; 6) a few bath toys: a toy boat, a sponge and a little plastic fish; 7) a tall wicker laundry hamper with a lid; 8) a tall plain wooden pantry cupboard with two doors (for the kitchen). Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "11_bathroom",
+  "room": "upper_bathroom",
+  "items": [
+   "towel_rail",
+   "medicine_cabinet",
+   "sink_shelf",
+   "pullchain_toilet",
+   "pyjama_stool",
+   "bath_toys",
+   "laundry_hamper",
+   "pantry_cupboard"
+  ]
+ },
+ {
+  "n": "12",
+  "out": "sheets/sheet_12_basement_large.png",
+  "prompt": "A sheet of 7 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) wooden shelving full of glass jars of preserves, pickles and jam; 2) an old black cast-iron coal furnace with pipes rising from it and a small door; 3) a wooden coal bin with a heap of coal and a shovel; 4) a tall wooden wine rack holding dusty bottles; 5) an iron wringer mangle beside a zinc washtub; 6) a rough wooden workbench with old hanging tools: a saw, hammers, a hand drill; 7) a tall freestanding iron storage rack with boxes and tins. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "12_basement_large",
+  "room": "basement",
+  "items": [
+   "jar_shelving",
+   "coal_furnace",
+   "coal_bin",
+   "wine_rack",
+   "mangle_washtub",
+   "basement_workbench",
+   "tall_rack"
+  ]
+ },
+ {
+  "n": "13",
+  "out": "sheets/sheet_13_basement_small.png",
+  "prompt": "A sheet of 8 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a straight run of old iron pipes with joints and a valve wheel (to hang along a wall top); 2) two slumped burlap sacks of potatoes and flour; 3) an old tin lantern hanging from an iron hook, unlit; 4) two wooden root bins of apples and turnips; 5) an odd tall shape hidden under a dusty grey sheet; 6) a small shelf of old brown medicine bottles with corks, some unopened, labels unreadable; 7) three stacked cardboard moving boxes with scribbled marker labels that are illegible; 8) two dense corner cobweb clusters, grey and dusty. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "13_basement_small",
+  "room": "basement",
+  "items": [
+   "ceiling_pipes",
+   "burlap_sacks",
+   "hook_lantern",
+   "root_bins",
+   "sheeted_shape",
+   "medicine_bottles",
+   "moving_boxes",
+   "cobwebs"
+  ]
+ },
+ {
+  "n": "14",
+  "out": "sheets/sheet_14_attic_a.png",
+  "prompt": "A sheet of 8 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a dressmaker's dummy on a wooden stand, an old lace collar pinned to it; 2) a rocking chair under a draped dusty white sheet; 3) a stack of old framed portraits leaning against each other, faces faded; 4) a broken standing cheval mirror on a wooden frame, the glass cracked; 5) an old gramophone with a large brass horn on a small wooden stand; 6) a stack of three old round hat boxes; 7) an old wicker pram with a porcelain doll in a white bonnet sitting in it; 8) a few spilled tin soldiers and a wooden spinning top. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "14_attic_a",
+  "room": "attic",
+  "items": [
+   "dress_dummy",
+   "sheeted_rocking_chair",
+   "portrait_stack",
+   "cheval_mirror",
+   "gramophone",
+   "hat_boxes",
+   "pram_doll",
+   "tin_soldiers_top"
+  ]
+ },
+ {
+  "n": "15",
+  "out": "sheets/sheet_15_attic_b.png",
+  "prompt": "A sheet of 8 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a few rolled old rugs tied with string, leaning; 2) a folded old three-panel screen leaning, its fabric torn; 3) an old treadle sewing machine on an iron stand; 4) an old wooden rocking cradle with a faded blanket; 5) an open steamer trunk with bundles of old letters tied with ribbon; 6) a pair of tiny old buttoned child's boots, one unlaced; 7) a long white christening gown folded in black-edged tissue paper; 8) a doll's tea set laid out: a small teapot and three cups, one cup smaller. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "15_attic_b",
+  "room": "attic",
+  "items": [
+   "rolled_rugs",
+   "attic_screen",
+   "treadle_sewing_machine",
+   "cradle",
+   "letters_trunk",
+   "tiny_boots",
+   "christening_gown",
+   "dolls_tea_set"
+  ]
+ },
+ {
+  "n": "16",
+  "out": "sheets/sheet_16_front_yard.png",
+  "prompt": "A sheet of 7 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) a tall wrought-iron garden gate with spear tops, closed; 2) a black cast-iron gas street lamp on a post, unlit; 3) a stone garden urn planter with trailing ivy; 4) a black crow perched on a weathered stone fence post; 5) a wooden wheelbarrow with a rake and a heap of autumn leaves; 6) an old black mailbox on a post; 7) an iron hitching post with a ring. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "16_front_yard",
+  "room": "front_yard",
+  "items": [
+   "iron_gate",
+   "gas_lamp",
+   "stone_urn",
+   "crow_post",
+   "leaf_wheelbarrow",
+   "mailbox",
+   "hitching_post"
+  ]
+ },
+ {
+  "n": "17",
+  "out": "sheets/sheet_17_back_yard.png",
+  "prompt": "A sheet of 7 separate hand-painted props for a storybook game set in an old c.1900 house lived in by a 1990s family. The objects are laid out in a loose grid with wide plain white space between them; each object is complete, isolated and fully inside the image, none touching or overlapping another. Every object is seen from the front and a little from above, painted at a consistent real-world scale relative to the others. No floor, no wall, no room, no shadows on the ground, no people, no hands, no text, no letters, no numbers, no labels, no frame around the sheet. Plain pure white background. The objects, in reading order (left to right, top to bottom): 1) an old iron hand water pump over a stone trough; 2) a small wooden chicken coop with a ramp; 3) an old stone well with a wooden cover and a bucket on a rope; 4) a tattered scarecrow on a pole with a sack head and a battered hat; 5) a tree-stump chopping block with an axe stuck in it and a few split logs; 6) a tin washtub on a low wooden bench; 7) an old rusted iron hoop with its stick. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "17_back_yard",
+  "room": "back_yard",
+  "items": [
+   "water_pump",
+   "chicken_coop",
+   "covered_well",
+   "scarecrow",
+   "chopping_block",
+   "washtub_bench",
+   "iron_hoop"
+  ]
+ },
+ {
+  "n": "18",
+  "out": "sheets/18_ghost_portrait.png",
+  "src": "../../../art/concepts/characters/ghost/ghost_front_reference.png",
+  "prompt": "The attached picture is a reference for this man's face, clothes and colours. A framed oil-style portrait of this exact gentleman, alive, from the chest up, solemn, in a heavy dark gilded frame with a small brass plaque left blank. Single object, front view, on a plain pure white background, no wall, no shadow, no text. Hand-painted storybook style: visible gouache and watercolour texture, uneven pigment, soft paper grain and brush marks, organic dark-brown and dusk-blue ink contours of varying thickness, natural asymmetry, like a page of a hand-painted children's picture book, not clean digital cartoon lines. Muted autumn palette.",
+  "sheet": "18_ghost_portrait",
+  "room": "library",
+  "items": [
+   "ghost_portrait"
+  ]
+ }
+]
