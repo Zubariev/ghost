@@ -42,6 +42,10 @@ func run_anomaly_test(dir: String) -> void:
 		await run_doll(dir)
 		g.get_tree().quit()
 		return
+	if OS.get_cmdline_user_args().has("--screen"):   # tools/play.sh screen-test: the woman in the screen alone
+		await run_screen(dir)
+		g.get_tree().quit()
+		return
 	var system: AnomalySystem = g._anomalies.system
 	var flicker: AnomalyFlicker = g._stage.anomaly_views()[1]
 	var tower: AnomalyTower = g._stage.anomaly_views()[0]
@@ -290,3 +294,37 @@ func run_doll(dir: String) -> void:
 	await _shot_at(dir, "d04-aftermath-doll-back-dark-window-open", doll.end_s(false) + 1.0)
 	print("  bedroom after: ", _room_line(ROOM))
 	await _shot_when(dir, "d05-daughter-fled", _routine(AnomalyDoll.TARGET), Until.GONE, ROOM)
+
+
+## The woman in the screen (S4-08, `tools/play.sh screen-test`): the son at his computer in the
+## morning (s00), the monitor gone to static (s01), the pale figure far inside the screen coming
+## closer (s02), leaning out through the glass with the son terrified (s03), the aftermath — the
+## screen back, dark, dirty, the window open (s04) — and his flight (s05).
+func run_screen(dir: String) -> void:
+	var system: AnomalySystem = g._anomalies.system
+	var screen: AnomalyScreen = null
+	for view: Variant in g._stage.anomaly_views():
+		if view is AnomalyScreen:
+			screen = view
+	const ROOM: String = AnomalyScreen.ROOM
+	var son: Array[String] = [AnomalyScreen.TARGET]
+	# the scenario starts with the computer broken: repair it first (the curse needs it WORKING, user
+	# decision 2026-12-05), so the shots show a working screen and the condition holds
+	for id: Variant in (system.anomaly(AnomalyScreen.ID).get("condition", {}) as Dictionary).get("objects", {}):
+		g._sim.house.set_object_state(String(id), StringName(system.anomaly(AnomalyScreen.ID)["condition"]["objects"][id]))
+	await g._show(dir, "s00-son-at-the-computer", "08:10", ROOM, Vector2(0.12, 0.85))
+	print("  playing: ", _describe(_routine(AnomalyScreen.TARGET)))
+	print("  computer: ", g._sim.house.get_object_state("computer"), "  condition: '",
+		system.condition_refusal(AnomalyScreen.ID), "' (empty = it would be accepted)")
+	var t0: float = g._stage.elapsed()
+	system.anomaly_fired.emit(AnomalyScreen.ID, son)
+	system.react(AnomalyScreen.ID, son, g._sim.clock.minute_of_day())
+	var d: Array[float] = screen.durations(false)
+	await _shot_at(dir, "s01-static", t0 + screen.phase_start("static", false) + d[1] * 0.6)
+	await _shot_at(dir, "s02-figure-approaching-inside-the-screen", t0 + screen.phase_start("approach", false) + d[2] * 0.55)
+	await _shot_at(dir, "s03-leaning-out-son-terrified", t0 + screen.phase_start("lean", false) + d[3] * 0.7)
+	print("  mid-anomaly: ", _describe(_routine(AnomalyScreen.TARGET)))
+	await _shot_at(dir, "s04-aftermath-dark-window-open", screen.end_s(false) + 1.0)
+	print("  bedroom after: ", _room_line(ROOM), " computer=", g._sim.house.get_object_state("computer"))
+	print("  son after the end: ", _describe(_routine(AnomalyScreen.TARGET)))
+	await _shot_when(dir, "s05-son-fled", _routine(AnomalyScreen.TARGET), Until.GONE, ROOM)

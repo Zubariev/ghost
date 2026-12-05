@@ -30,6 +30,12 @@ static func _window(id: String, room: String) -> Dictionary:
 		"state": "closed", "repair": {"broken": "open", "fixed": "closed", "role": "clean", "work_minutes": 5}}
 
 
+## A thing the anomaly breaks by its [code]aftermath.objects[/code] (the son's computer, user 2026-12-05).
+static func _gadget(id: String, room: String) -> Dictionary:
+	return {"id": id, "room": room, "states": ["working", "broken"], "state": "working",
+		"repair": {"broken": "broken", "fixed": "working", "critical": true}}
+
+
 static func _new_house() -> HouseState:
 	return HouseState.from_dict({"rooms": [
 		{"id": "kitchen", "name": "Kitchen", "has_window": true}, {"id": "parents_bedroom", "name": "Bedroom"},
@@ -40,7 +46,8 @@ static func _new_house() -> HouseState:
 		{"a": "dining_room", "b": "hall", "walk_minutes": 3},
 		{"a": "hall", "b": "living_room", "walk_minutes": 2},
 	], "objects": [_lamp("lamp_kitchen", "kitchen"), _window("window_kitchen", "kitchen"),
-		_lamp("lamp_dining", "dining_room"), _window("window_dining", "dining_room")]})
+		_lamp("lamp_dining", "dining_room"), _window("window_dining", "dining_room"),
+		_gadget("radio_kitchen", "kitchen"), _gadget("radio_dining", "dining_room")]})
 
 
 static func _config() -> Dictionary:
@@ -48,7 +55,8 @@ static func _config() -> Dictionary:
 	var tower: Dictionary = config["anomalies"][0]
 	tower["reaction"] = {"flee": true, "delay_minutes": "until_visual_end", "max_fright_minutes": "until_visual_end",
 		"max_fright_margin": 10, "avoid_minutes": 30}
-	tower["aftermath"] = {"lamps_off": true, "dirty": true, "windows_open": true}
+	tower["aftermath"] = {"lamps_off": true, "dirty": true, "windows_open": true,
+		"objects": {"radio_kitchen": "broken", "radio_dining": "broken"}}
 	tower["visual"] = {"hold_minutes": 45, "to_hour_end": true}
 	config["lamp_flicker"] = {"segment_seconds": 0.22, "lit_chance": 0.45, "max_flashes_per_second": 3,
 		"reduced": {"segment_seconds": 1.5, "lit_chance": 0.7}}
@@ -132,6 +140,23 @@ func test_the_family_tasks_appear_for_the_mess() -> void:
 	assert_array(_keys("repair")).contains(["repair:lamp_kitchen"])
 	assert_array(_keys("clean")).contains(["repair:window_kitchen", "clean:kitchen"])
 	assert_array(_keys("repair")).not_contains(["repair:lamp_dining"])
+
+
+## User 2026-12-05 ("the computer must be BROKEN after the anomaly is done"): aftermath.objects sets
+## each named object of its room to the given state when it ends — real state, so the family's normal
+## repair task picks it up. Not before the end, and never an object in another room.
+func test_the_end_breaks_the_objects_it_names_and_a_repair_task_appears() -> void:
+	# Arrange
+	_sys.on_minute(FIRE)
+	_tick(_sys, FIRE + 1, MID)
+	assert_str(String(_house.get_object_state("radio_kitchen"))).is_equal("working")
+	assert_array(_keys("repair")).not_contains(["repair:radio_kitchen"])
+	# Act
+	_tick(_sys, MID, END + 1)
+	# Assert
+	assert_str(String(_house.get_object_state("radio_kitchen"))).is_equal("broken")
+	assert_array(_keys("repair")).contains(["repair:radio_kitchen"])
+	assert_str(String(_house.get_object_state("radio_dining"))).is_equal("working")   # only its room
 
 
 func test_the_targets_flee_after_the_aftermath() -> void:

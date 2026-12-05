@@ -409,7 +409,7 @@ func _draw() -> void:
 			RoomGeometry.to_screen(ghost_uv) + shake, RoomGeometry.scale_at(ghost_uv.y), _time, over_floor)])
 	if show_cones:   # on the floor: after rugs (flat, -10000), before anything standing
 		items.append([-9000.0, _draw_cones.bind(room_id)])
-	for fx: Variant in [_tower, _flicker, _puddle, _doll, curse_marks]:   # room anomalies (sprint 004): AnomalyTower, AnomalyFlicker, CurseMarks
+	for fx: Variant in [_tower, _flicker, _puddle, _doll, _screen, curse_marks]:   # room anomalies (sprint 004): AnomalyTower, AnomalyFlicker, CurseMarks
 		if fx != null:
 			items.append_array(fx.items(room_id))
 	if nest_burst.is_active():   # web threads and spiders on the floor, above the light
@@ -1169,6 +1169,7 @@ var _tower: AnomalyTower
 var _flicker: AnomalyFlicker
 var _puddle: AnomalyPuddle   # the parents' bedroom pool (S4-06)
 var _doll: AnomalyDoll   # the children's bedroom tea party
+var _screen: AnomalyScreen   # the woman in the son's computer screen (S4-08)
 var _lamps: AnomalyLamps   # lamps flicker in a room with a running anomaly
 ## The curse drag highlights, placed marks and cast ring (S4-03); set by [CurseUi].
 var curse_marks: CurseMarks
@@ -1180,6 +1181,7 @@ func watch_anomalies(system: AnomalySystem) -> void:
 	_flicker = AnomalyFlicker.attach(system, self)
 	_puddle = AnomalyPuddle.attach(system, self)
 	_doll = AnomalyDoll.attach(system, self)
+	_screen = AnomalyScreen.attach(system, self)
 	_lamps = AnomalyLamps.attach(system)
 
 
@@ -1190,25 +1192,29 @@ func _shown_state(object_id: String) -> StringName:
 
 ## The tower and the flicker helpers (captures and tests).
 func anomaly_views() -> Array:
-	return [_tower, _flicker, _puddle, _doll]
+	return [_tower, _flicker, _puddle, _doll, _screen]
 
 
 ## Where and how person [param index] is shown in [param room_id]: [method FamilyMotion.person], but
 ## a sleeper the puddle frightens is drawn awake, standing terrified beside the bed, from the moment
 ## it fires ([method AnomalyPuddle.shown]) — the walker keeps its last "sleep" pose until motion next
 ## moves it (never during a capture's still shots), so the pose is decided here, before the drawing
-## picks the sleep branch.
+## picks the sleep branch. The screen's son stays terrified from its firing until he starts running
+## out ([method AnomalyScreen.shown]), never his activity pose in between.
 func _shown_person(index: int, room_id: String) -> Dictionary:
 	var placed: Dictionary = motion.person(index, room_id)
 	if _puddle != null and room_id == AnomalyPuddle.ROOM and not placed.is_empty():
 		return _puddle.shown(placed, sim.routines[index].schedule.npc_id, _puddle.bed_of(layout), layout.size(room_id) if layout != null else Vector2.ONE)
+	if _screen != null and room_id == AnomalyScreen.ROOM and not placed.is_empty():   # the son held terrified until he runs
+		return _screen.shown(placed, sim.routines[index].schedule.npc_id, _time, reduced_motion, sim.routines[index].avoided_room() == room_id)
 	return placed
 
 
 ## The stealth [param marker], or "!" (fright) while an anomaly frightens [param npc_id].
 func _anomaly_marker(npc_id: String, marker: String) -> String:
 	if (_tower != null and _tower.is_frightened(npc_id, _time)) or (_flicker != null and _flicker.is_frightened(npc_id, _time, reduced_motion)) \
-			or (_puddle != null and _puddle.is_frightened(npc_id)) or (_doll != null and _doll.is_frightened(npc_id, _time, reduced_motion)):
+			or (_puddle != null and _puddle.is_frightened(npc_id)) or (_doll != null and _doll.is_frightened(npc_id, _time, reduced_motion)) \
+			or (_screen != null and _screen.is_frightened(npc_id, _time, reduced_motion)):
 		return "!"
 	return marker
 

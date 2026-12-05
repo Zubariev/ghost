@@ -5,8 +5,11 @@
 ## [br]- [b]Applying[/b] (rules 3-4, user decision 2026-12-05 "works now or refused"): a curse item
 ##   is dropped on one of its room's hiding spots and is accepted only if, AT THAT MOMENT, every
 ##   condition holds ([method can_place]): its knot owned, the right room and spot, not fired today,
-##   nobody at the spot, the anomaly's condition met (the target(s) in the room doing the activity:
-##   [constant REFUSED_ABSENT] / [constant REFUSED_ACTIVITY] otherwise) and energy above the cost.
+##   nobody at the spot, the anomaly's condition met (the things it needs in the state it needs,
+##   [code]condition.objects[/code] {object id: state}, e.g. the son's computer [code]working[/code]
+##   for the screen, user decision 2026-12-05: [constant REFUSED_OBJECT] otherwise; the target(s) in
+##   the room doing the activity: [constant REFUSED_ABSENT] / [constant REFUSED_ACTIVITY] otherwise)
+##   and energy above the cost.
 ##   A refusal spends nothing; the curse stays in the inventory. Accepted, it is the cast: it costs
 ##   [code]place_energy[/code] (after room bonds: the roots' [code]energy.action_cost[/code]
 ##   multiplier for that room) and the curse item, both paid up front; the ghost hides in the spot
@@ -15,7 +18,9 @@
 ##   ([method cancel]) gives both back.
 ## [br]- [b]Firing[/b] (rule 4): at the end of the cast (the first game minute after its time is up,
 ##   [method on_minute]) the anomaly fires if its condition still holds; if the target(s) left or
-##   stopped meanwhile, the curse and the energy come back ([signal cast_refunded], with the reason).
+##   stopped meanwhile, or a thing it needs changed state (the computer broke), the curse and the
+##   energy come back ([signal cast_refunded], with the reason): a refund, not a fizzle — a fizzle is
+##   only the ghost being spotted.
 ##   Nothing ever waits in a room (the old "placed curse waits until dawn" trap is gone). Each
 ##   target loses [code]hit[/code] resolve ([code]hit_each[/code] when several are hit) through
 ##   [MoraleSystem]. The puddle also replaces that night's sleep penalty for whoever it hit
@@ -34,7 +39,7 @@
 ##   room for [code]reaction.avoid_minutes[/code] game minutes counted from the end, then resume
 ##   their schedule ([method NpcRoutine.flee]: interrupted work is finished late).
 ## [br]- [b]Aftermath[/b] (rule 8, user decision 2026-12-05 "flee, then fix"): when the anomaly
-##   ends, [code]aftermath[/code] {lamps_off, dirty, windows_open} sets real state in its room
+##   ends, [code]aftermath[/code] {lamps_off, dirty, windows_open, objects} sets real state in its room
 ##   through [HouseState] (lamps out, the room dirty, windows open), so the family's normal tasks
 ##   ([TaskBoard]) and the usual dark/cold/dirt effects take it from there.
 ## [br]- [b]Limits[/b] (rule 5): one cast at a time; each anomaly fires once per day (dawn to dawn).
@@ -48,7 +53,7 @@
 ## sys.anomaly_for_curse(item_id)              # -> anomaly id ("" for none); sys.anomaly(id) -> its data
 ## sys.valid_spots(item_id, room_id)           # hide ids a drop would be accepted on right now
 ## sys.can_place(item_id, room_id, hide_id)    # "" or a REFUSED_* key (tooltip and refusal text)
-## sys.condition_refusal(anomaly_id)           # "", REFUSED_ABSENT or REFUSED_ACTIVITY: its condition now
+## sys.condition_refusal(anomaly_id)           # "", REFUSED_OBJECT, REFUSED_ABSENT or REFUSED_ACTIVITY: its condition now
 ## sys.place_cost(room_id)                     # energy a placement costs there (20, 14 when bonded)
 ## hooks.try_place(item_id, hide_id)           # AnomalyHooks: checks, hides the ghost, starts the cast
 ## sys.is_casting(); sys.cast_progress(); sys.cast_hide(); sys.cast_anomaly()
@@ -77,6 +82,7 @@ const REFUSED_SOMEONE: String = "CURSE_REFUSED_SOMEONE"     # someone is at that
 const REFUSED_ABSENT: String = "CURSE_REFUSED_ABSENT"       # the target(s) are not in the room
 const REFUSED_ACTIVITY: String = "CURSE_REFUSED_ACTIVITY"   # the target(s) are there, not doing the activity
 const REFUSED_ENERGY: String = "CURSE_REFUSED_ENERGY"       # energy not above the cost
+const REFUSED_OBJECT: String = "CURSE_REFUSED_OBJECT"       # a thing it needs is not in the state it needs (condition.objects)
 
 ## A cast began: the ghost hides in [param hide_id] for [param minutes] game minutes.
 signal cast_started(anomaly_id: String, hide_id: String, minutes: float)
@@ -330,10 +336,13 @@ func on_minute(minute_of_day: int) -> void:
 		_resolve_cast(minute_of_day)
 
 
-## Whether [param anomaly_id]'s condition holds now: "" when it does, [constant REFUSED_ABSENT] when
-## its target(s) are not in its room (with [code]require: all[/code], any of them missing), or
+## Whether [param anomaly_id]'s condition holds now: "" when it does, [constant REFUSED_OBJECT] when
+## a thing it needs is not in the state it needs ([method objects_ready]), [constant REFUSED_ABSENT]
+## when its target(s) are not in its room (with [code]require: all[/code], any of them missing), or
 ## [constant REFUSED_ACTIVITY] when they are there but not doing the activity.
 func condition_refusal(anomaly_id: String) -> String:
+	if not objects_ready(anomaly_id):
+		return REFUSED_OBJECT
 	if not targets_now(anomaly_id).is_empty():
 		return ""
 	var data: Dictionary = anomaly(anomaly_id)
@@ -349,10 +358,22 @@ func condition_refusal(anomaly_id: String) -> String:
 	return REFUSED_ACTIVITY
 
 
-## Who the anomaly would hit right now ([] when its condition does not hold).
+## True when every house object the anomaly's [code]condition.objects[/code] names ({object id:
+## state}) is in that state now (an object missing from the house is not ready). True when it names none.
+func objects_ready(anomaly_id: String) -> bool:
+	var need: Dictionary = (anomaly(anomaly_id).get("condition", {}) as Dictionary).get("objects", {})
+	for id: Variant in need:
+		if String(_house.get_object_state(String(id))) != String(need[id]):
+			return false
+	return true
+
+
+## Who the anomaly would hit right now ([] when its condition does not hold, objects included).
 func targets_now(anomaly_id: String) -> Array[String]:
 	var data: Dictionary = anomaly(anomaly_id)
 	var cond: Dictionary = data.get("condition", {})
+	if not objects_ready(anomaly_id):
+		return []
 	var npcs: Array = cond.get("npcs", [])
 	var activities: Array = cond.get("activities", [])
 	var category: String = String(cond.get("category", ""))
@@ -453,8 +474,9 @@ func active_rooms() -> Array[String]:
 
 ## The anomaly's after-effect on its room (rule 8, user decision 2026-12-05), from
 ## [code]aftermath[/code]: [code]lamps_off[/code] every lamp out, [code]dirty[/code] the room dirty,
-## [code]windows_open[/code] every window open. Real state through [HouseState] (the room's light
-## and temperature follow; the family's tasks see it). Only that room.
+## [code]windows_open[/code] every window open, [code]objects[/code] {object id: state} each named
+## object set to that state (the screen breaks the son's computer, user 2026-12-05). Real state through
+## [HouseState] (the room's light and temperature follow; the family's tasks see it). Only that room.
 func apply_aftermath(anomaly_id: String) -> void:
 	var data: Dictionary = anomaly(anomaly_id)
 	var after: Dictionary = data.get("aftermath", {})
@@ -468,6 +490,11 @@ func apply_aftermath(anomaly_id: String) -> void:
 			_house.set_object_state(obj.id, dark_state(obj))
 		elif obj.kind == "window" and bool(after.get("windows_open", false)) and obj.allows(obj.condition_state):
 			_house.set_object_state(obj.id, obj.condition_state)
+	var named: Dictionary = after.get("objects", {})
+	for id: Variant in named:
+		var obj: ObjectState = _house.objects.get(String(id))
+		if obj != null and obj.room_id == room and obj.allows(StringName(String(named[id]))):
+			_house.set_object_state(obj.id, StringName(String(named[id])))
 	if bool(after.get("dirty", false)):
 		_house.set_room_cleanliness(room, RoomState.Cleanliness.DIRTY)
 

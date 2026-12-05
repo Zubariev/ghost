@@ -17,7 +17,7 @@ const TABLE: Dictionary = {
 	"girl": ["hall", "R2", "curse_mourning"],
 }
 ## Anomalies whose visual is built in sprint 004 so far (S4-04 tower, S4-05 flicker).
-const ENABLED: Array[String] = ["tower", "flicker", "tea_party", "puddle"]
+const ENABLED: Array[String] = ["tower", "flicker", "tea_party", "puddle", "screen"]
 const NPCS: Array[String] = ["daughter", "father", "grandma", "grandpa", "mother", "son"]
 
 
@@ -85,6 +85,22 @@ func test_conditions_name_real_family_members_and_activities_in_the_room() -> vo
 		assert_array(["any", "all"]).contains([cond.get("require", "any")])
 
 
+## condition.objects names real house objects of the anomaly's room and one of their states; the
+## screen needs the son's computer working (user decision 2026-12-05).
+func test_object_conditions_name_real_objects_and_states_in_the_room() -> void:
+	var objects: Dictionary = {}
+	for o: Dictionary in JsonData.read("res://assets/data/house/rooms.json")["objects"]:
+		objects[String(o["id"])] = o
+	for row: Dictionary in _rows():
+		var need: Dictionary = (row["condition"] as Dictionary).get("objects", {})
+		for id: Variant in need:
+			var obj: Dictionary = objects.get(String(id), {})
+			assert_str(String(obj.get("room", ""))).override_failure_message("%s: %s" % [row["id"], id]).is_equal(String(row["room"]))
+			assert_array(obj.get("states", [])).override_failure_message("%s: %s" % [row["id"], id]).contains([need[id]])
+		if String(row["id"]) == "screen":
+			assert_dict(need).is_equal({"computer": "working"})
+
+
 func test_casts_take_four_to_eight_minutes_and_hits_follow_the_design() -> void:
 	for row: Dictionary in _rows():
 		assert_float(float(row["cast_minutes"])).is_between(4.0, 8.0)
@@ -108,7 +124,8 @@ func test_every_refusal_reason_has_a_string() -> void:
 	for key: String in [AnomalySystem.REFUSED_UNKNOWN, AnomalySystem.REFUSED_NOT_HELD, AnomalySystem.REFUSED_DISABLED,
 			AnomalySystem.REFUSED_KNOT, AnomalySystem.REFUSED_BUSY, AnomalySystem.REFUSED_ROOM, AnomalySystem.REFUSED_SPOT,
 			AnomalySystem.REFUSED_FIRED, AnomalySystem.REFUSED_ABSENT, AnomalySystem.REFUSED_ACTIVITY,
-			AnomalySystem.REFUSED_SOMEONE, AnomalySystem.REFUSED_ENERGY, "REASON_anomaly", "LOG_CURSE_REFUNDED"]:
+			AnomalySystem.REFUSED_SOMEONE, AnomalySystem.REFUSED_ENERGY, AnomalySystem.REFUSED_OBJECT, "REASON_anomaly",
+			"LOG_CURSE_REFUNDED"]:
 		assert_bool(text.contains("\n%s," % key)).override_failure_message(key).is_true()
 
 

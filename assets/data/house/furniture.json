@@ -643,7 +643,8 @@
 				"kind": "computer_desk",
 				"u": 0.88,
 				"v": 0.5778,
-				"object": "computer"
+				"object": "computer",
+				"hide_id": "hide_children_bedroom_computer_desk"
 			},
 			{
 				"kind": "easel",

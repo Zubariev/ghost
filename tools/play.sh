@@ -22,6 +22,7 @@
 #   bash tools/play.sh roots-test  the roots screen from the hollow: first visit, short, unlock, mid-progress, all owned → production/qa/evidence/sprint-002-progression/
 #   bash tools/play.sh routines-test  every bathroom visit of day 1, the father dressing, the children's bedtime → production/qa/evidence/sprint-002-routines/
 #   bash tools/play.sh doll-test     the tea party: the doll on the toy box, its head snap, the stiff walk with the tea set, the cup held out to the terrified daughter, aftermath, her flight (d00-d05) → production/qa/evidence/sprint-004-doll/
+#   bash tools/play.sh screen-test   the woman in the screen: the son at his computer, static, the pale figure coming closer inside the monitor, leaning out through the glass with him terrified, aftermath, his flight (s00-s05) → production/qa/evidence/sprint-004-screen/
 #   bash tools/play.sh anomaly-test  room anomalies: the workshop flicker (dark cuts with the silhouette, a lit pop, the father's fright, reduced motion) and the kitchen floating chairs (lift, mid-air, settle back), then the parents' bedroom puddle at night (p00-p05) → production/qa/evidence/sprint-004-anomalies/
 #   bash tools/play.sh curse-test  placing curses by drag: the first-curse hint, the veil and outlines, a valid and a refused tooltip, the seep, the cast ring, the placed mark and room line → production/qa/evidence/sprint-004-curses/
 #   bash tools/play.sh props-test  every room with its painted props, by day (cozy) and night (haunted) → production/qa/evidence/art-phase4-props/
@@ -83,6 +84,8 @@ elif [[ "${1:-}" == "anomaly-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-004-anomalies}" --anomaly-test "${@:3}"
 elif [[ "${1:-}" == "doll-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-004-doll}" --anomaly-test --doll "${@:3}"
+elif [[ "${1:-}" == "screen-test" ]]; then
+	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-004-screen}" --anomaly-test --screen "${@:3}"
 elif [[ "${1:-}" == "props-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-art-phase4-props}" --props-test "${@:3}"
 elif [[ "${1:-}" == "audio-log" ]]; then

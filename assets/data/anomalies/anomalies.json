@@ -425,8 +425,7 @@
 			"curse": "curse_static",
 			"anchor": "computer_desk",
 			"hide_ids": [
-				"hide_children_bedroom_toy_box_4",
-				"hide_children_bedroom_bed"
+				"hide_children_bedroom_computer_desk"
 			],
 			"cast_minutes": 5,
 			"condition": {
@@ -438,11 +437,86 @@
 					"son_play_morning_late",
 					"son_play_evening"
 				],
-				"require": "any"
+				"require": "any",
+				"objects": {
+					"computer": "working"
+				},
+				"_objects": "user decision 2026-12-05: the son's computer must be repaired and WORKING (rooms.json objects: computer working/broken); refused with CURSE_REFUSED_OBJECT otherwise, and refunded if it breaks before the cast ends"
 			},
 			"hit": 15,
 			"hit_each": 10,
-			"enabled": false
+			"reaction": {
+				"flee": true,
+				"delay_minutes": 15,
+				"max_fright_minutes": 60,
+				"avoid_minutes": 30
+			},
+			"aftermath": {
+				"lamps_off": true,
+				"dirty": true,
+				"windows_open": true,
+				"objects": {
+					"computer": "broken"
+				},
+				"_objects": "user 2026-12-05: the computer must be BROKEN after the anomaly (real state: the father's normal repair task picks it up; the curse needs it WORKING again)"
+			},
+			"enabled": true,
+			"visual": {
+				"anchor_kind": "computer_desk",
+				"screen_rect_px": [-12.75, -88.0, 24.0, 18.0],
+				"fade_bands": 2,
+				"target_height_m": 1.3,
+				"emerge": {
+					"height_m": 0.85,
+					"reach_m": 0.95,
+					"head_m": 0.23,
+					"neck_m": 0.05,
+					"shoulder_m": 0.38,
+					"waist_m": 0.26,
+					"skirt_m": 0.35,
+					"arm_m": 0.07,
+					"hair_m": 0.3,
+					"push_share": 0.35,
+					"fade_m": 0.04,
+					"glow_alpha": 0.3,
+					"glow_m": 0.03,
+					"ink_m": 0.012,
+					"sway_m": 0.025,
+					"sway_hz": 0.4,
+					"lean_dir": [-0.3, 0.95],
+					"down_min": 0.5,
+					"aside_m": [
+						-0.55,
+						0.0
+					],
+					"hair_w": 1.12,
+					"hand_gap_m": 0.16,
+					"waist_shift": 0.5,
+					"floor_clear_m": 0.35,
+					"sprite_waist": 0.55
+				},
+				"start_delay": 0.6,
+				"static_seconds": 2.5,
+				"approach_seconds": 5.0,
+				"lean_seconds": 6.0,
+				"withdraw_seconds": 2.0,
+				"black_seconds": 1.5,
+				"static_frame_seconds": 0.17,
+				"max_flashes_per_second": 3,
+				"static_cells": [8, 6],
+				"far_scale": 0.45,
+				"near_scale": 2.9,
+				"reduced": {
+					"approach_seconds": 8.0,
+					"lean_seconds": 7.0,
+					"withdraw_seconds": 2.5
+				},
+				"woman": {
+					"sprite": "res://assets/art/props/anomaly/screen_woman.png"
+				},
+				"_screen": "screen_rect_px = the monitor's glass on children_bedroom/computer_desk (computer_desk_working.png 171x195, scale 0.5, anchor 0.5/0.9795; glass at image px 60..108 x 15..51, measured 2026-12-05): [x, y, w, h] in screen px at depth 1 from the desk's floor point. Inside the glass her scales are her height in screen-rect heights: far_scale (standing far inside), near_scale (head and shoulders fill it). emerge (user decisions 2026-12-05 'she comes out further', then 'lean toward the son, opaque, inside the room'): she pushes out through the glass at near life size, scaled by the desk's depth like the family (metres x 75 px x depth), attached at the waist (just above the glass's bottom edge; her skirt never leaves the glass), never on the floor, and leans FORWARD AND DOWN toward the son's head (toward the camera), her head and both arms reaching to him: height_m = waist to the top of her hair, upright; head_m, neck_m, shoulder_m / waist_m (widths), skirt_m (gown below the waist, inside the glass only), arm_m (arm width), hair_m (hair hanging from the head centre over her face); reach_m = the farthest her hands get from her waist toward his head, stopping a hand short of him; with him nearer she is foreshortened (her lean shortens along it, as if coming straight at him) and she stays floor_clear_m above the floor; lean_dir = her lean without him (screen x, y; y down = toward the camera); down_min = the least downward share of her lean (never up or sideways); push_share = the share of lean_seconds spent pushing out (then she holds, hair swaying sway_m at sway_hz; none with reduced motion); she is OPAQUE everywhere (alpha 1), with only fade_m (a few px) of soft edge where she passes the glass, in fade_bands bands; ink_m her ink outline; glow_m / glow_alpha her faint ghost-cyan rim; everything she draws is clipped to the room's inside (walls' tops to the floor's front edge). sprite_waist = where the waist is on a painted sprite (share of its height from the top). target_height_m = the son's height without a rig (his head is where she reaches). aside_m (user feedback 2026-12-05, s03 'a black slab behind the son'): her head goes to his head plus aside_m (screen x, y in metres at life size; x < 0 = to the left, the open side of the room from the desk at the right wall), so she leans out BESIDE him, over his shoulder, not hidden behind him; her hands reach to his head from that side, stopping hand_gap_m short; waist_shift = how far her waist moves toward that side within the glass (a share of its half width), so she comes out of its open-room side; hair_m (shorter) and hair_w (the hair's half width at the hem in head radii, narrower than her shoulders) leave her pale gown shoulders and both arms showing while the hair still covers her whole face.",
+				"_timing": "real seconds from firing: start_delay, static (cold noise; a new noise frame no faster than static_frame_seconds and never above max_flashes_per_second; reduced motion: a steady grey), approach (far -> near), lean (pushes out through the glass to her full lean, both arms reaching toward him, then holds), withdraw (back into the screen and away into it, fading), black (the screen dark). The son is terrified from the firing to the end; delay_minutes covers it with no view, max_fright_minutes caps it with one."
+			}
 		},
 		{
 			"id": "wake",

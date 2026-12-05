@@ -28,11 +28,12 @@ static func goes_on_ghost(system: AnomalySystem, item_id: String) -> bool:
 
 
 ## The warning shown for refusal [param reason] (a REFUSED_* key) of [param curse_id], in player
-## terms (user decision 2026-12-05): a missing target or activity also says what the curse needs
+## terms (user decision 2026-12-05): a missing target, activity or working thing (the computer) also
+## says what the curse needs
 ## ([code]CURSE_NEEDS_<anomaly>[/code], e.g. "Бабуся має куховарити на кухні.").
 static func refusal_text(system: AnomalySystem, curse_id: String, reason: String) -> String:
 	var text: String = TranslationServer.translate(reason)
-	if reason == AnomalySystem.REFUSED_ABSENT or reason == AnomalySystem.REFUSED_ACTIVITY:
+	if reason in [AnomalySystem.REFUSED_ABSENT, AnomalySystem.REFUSED_ACTIVITY, AnomalySystem.REFUSED_OBJECT]:
 		text = fill(text, TranslationServer.translate("CURSE_NEEDS_" + system.anomaly_for_curse(curse_id)))
 	return text
 

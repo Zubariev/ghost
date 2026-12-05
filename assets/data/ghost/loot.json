@@ -28,6 +28,7 @@
 		"hide_parents_bedroom_bed": {"size": "large", "unique": [], "renewable": ["dust", "old_thread"]},
 		"hide_grandparents_bedroom_bed": {"size": "large", "unique": [], "renewable": ["dust", "candle_stub"]},
 		"hide_children_bedroom_bed": {"size": "small", "unique": [], "renewable": ["dust", "old_thread"]},
+		"hide_children_bedroom_computer_desk": {"size": "small", "unique": [], "renewable": ["dust", "old_thread"]},
 		"hide_upper_bathroom_sink": {"size": "small", "unique": [], "renewable": ["rusty_nail", "cobweb", "fly"]},
 		"hide_basement_stairs": {"size": "large", "unique": [], "renewable": ["dust", "cobweb", "ectoplasm"]},
 		"hide_basement_barrel": {"size": "small", "unique": [], "renewable": ["bone", "rusty_nail", "dust"]},
