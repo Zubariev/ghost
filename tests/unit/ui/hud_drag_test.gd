@@ -60,3 +60,28 @@ func test_where_both_rings_overlap_the_nearer_target_wins_and_a_tie_goes_to_the_
 	assert_str(GameHud.drop_target(data, Vector2(630, 400), ghost, bin)).is_equal("ghost")   # halfway: the ghost
 	assert_str(GameHud.drop_target(data, Vector2(100, 100), ghost, bin)).is_empty()          # neither
 	assert_str(GameHud.drop_target(data, Vector2(615, 400), ghost, Vector2(-1, -1))).is_equal("ghost")   # no bin in reach
+
+
+# --- Curses go on furniture, never on the ghost (sprint 004, S4-03; drag only, 2026-12-05) -----
+
+func test_a_curse_let_go_on_the_ghost_is_routed_to_furniture() -> void:
+	var data: Dictionary = {"type": GameHud.DRAG_UNIT, "item": "curse_clatter", "from_slot": 0}
+	var ghost := Vector2(600, 400)
+	assert_str(GameHud.drop_route(data, true, ghost, ghost, Vector2(-1, -1))).is_equal("furniture")
+
+
+func test_an_elixir_let_go_on_the_ghost_still_goes_on_the_ghost() -> void:
+	var data: Variant = GameHud.unit_drag_data(_entries, 1)
+	var ghost := Vector2(600, 400)
+	assert_str(GameHud.drop_route(data, false, ghost, ghost, Vector2(-1, -1))).is_equal("ghost")
+	assert_str(GameHud.drop_route(data, false, ghost + Vector2(300, 0), ghost, Vector2(-1, -1))).is_empty()
+
+
+func test_a_curse_let_go_on_a_bin_in_reach_is_thrown_away_like_any_item() -> void:
+	var data: Dictionary = {"type": GameHud.DRAG_UNIT, "item": "curse_clatter", "from_slot": 0}
+	var bin := Vector2(1000, 450)
+	assert_str(GameHud.drop_route(data, true, bin, Vector2(600, 400), bin)).is_equal("bin")
+
+
+func test_anything_but_an_inventory_unit_has_no_route() -> void:
+	assert_str(GameHud.drop_route("curse_clatter", true, Vector2.ZERO, Vector2.ZERO, Vector2(-1, -1))).is_empty()

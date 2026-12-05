@@ -78,6 +78,12 @@
 				"decor": true
 			},
 			{
+				"kind": "hanging_bulb",
+				"u": 0.6,
+				"v": 0.3,
+				"decor": true
+			},
+			{
 				"kind": "sawhorse",
 				"u": 0.6,
 				"v": 0.64,

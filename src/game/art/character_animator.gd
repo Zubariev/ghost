@@ -5,7 +5,8 @@
 ## character's [CharacterRig]; it never changes gameplay. Clip changes blend over BLEND seconds;
 ## switching between views (front, side, back, sit) narrows the figure and widens it again
 ## (a turn) instead of snapping. The walk cycle advances by the metres actually walked, so the
-## feet keep pace with the floor whatever the walking speed.
+## feet keep pace with the floor whatever the walking speed; [code]walk_rate[/code] (default 1) takes
+## that many times more steps per metre (a panicked run while fleeing, 2026-12-05).
 ##
 ## State table (state: chosen when → clip):
 ##   fright:  marker "!"                          → "fright" (front)
@@ -116,7 +117,7 @@ func update(delta: float, state: Dictionary) -> void:
 	var uv: Vector2 = state.get("uv", Vector2.ZERO)
 	if _last_uv.x > -90.0 and String(state.get("pose", "")) == "walk":
 		var size: Vector2 = state.get("room_size", Vector2.ONE)
-		_walk_phase += ((uv - _last_uv) * size).length() / maxf(0.1, stride_m)
+		_walk_phase += ((uv - _last_uv) * size).length() / maxf(0.1, stride_m) * maxf(0.1, float(state.get("walk_rate", 1.0)))
 	if _last_uv.x > -90.0 and String(state.get("pose", "")) == "tricycle":
 		# the tricycle sways back and forth on the spot: face the way it is actually rolling
 		var dx: float = uv.x - _last_uv.x

@@ -21,6 +21,8 @@
 #   bash tools/play.sh spider-test  the attic spider: idle, lowering, eating, grown, hostile wind-up, web, hit → production/qa/evidence/sprint-002-spider/
 #   bash tools/play.sh roots-test  the roots screen from the hollow: first visit, short, unlock, mid-progress, all owned → production/qa/evidence/sprint-002-progression/
 #   bash tools/play.sh routines-test  every bathroom visit of day 1, the father dressing, the children's bedtime → production/qa/evidence/sprint-002-routines/
+#   bash tools/play.sh anomaly-test  room anomalies: the workshop flicker (dark cuts with the silhouette, a lit pop, the father's fright, reduced motion) and the kitchen floating chairs (lift, mid-air, settle back) → production/qa/evidence/sprint-004-anomalies/
+#   bash tools/play.sh curse-test  placing curses by drag: the first-curse hint, the veil and outlines, a valid and a refused tooltip, the seep, the cast ring, the placed mark and room line → production/qa/evidence/sprint-004-curses/
 #   bash tools/play.sh props-test  every room with its painted props, by day (cozy) and night (haunted) → production/qa/evidence/art-phase4-props/
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -74,6 +76,10 @@ elif [[ "${1:-}" == "roots-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-002-progression}" --roots-test "${@:3}"
 elif [[ "${1:-}" == "routines-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-002-routines}" --routines-test "${@:3}"
+elif [[ "${1:-}" == "curse-test" ]]; then
+	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-004-curses}" --curse-test "${@:3}"
+elif [[ "${1:-}" == "anomaly-test" ]]; then
+	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-004-anomalies}" --anomaly-test "${@:3}"
 elif [[ "${1:-}" == "props-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-art-phase4-props}" --props-test "${@:3}"
 elif [[ "${1:-}" == "audio-log" ]]; then

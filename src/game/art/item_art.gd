@@ -8,7 +8,7 @@ extends RefCounted
 const PAINTED_DIR: String = "res://assets/art/items/"
 ## Icon keys with a code drawing (the fallback for every item without a painting).
 const CODE_ICONS: Array[String] = ["dust", "cobweb", "candle", "nail", "thread", "key", "letter", "page", "photo",
-	"horse", "map", "bone", "feather", "ectoplasm", "ink", "fly", "nest", "elixir_energy", "elixir_speed", "monocle"]
+	"horse", "map", "bone", "feather", "ectoplasm", "ink", "fly", "nest", "elixir_energy", "elixir_speed", "monocle", "curse"]
 
 ## icon key -> Texture2D or null (looked up once per run).
 static var _painted: Dictionary = {}
@@ -128,8 +128,55 @@ static func draw(canvas: CanvasItem, icon: String, c: Vector2, size: float) -> v
 				var t: float = float(i) / 7.0
 				chain.append(c + Vector2(lerpf(5, 13, t), lerpf(4, 14, t) + sin(t * PI) * 3.0) * s)
 			canvas.draw_polyline(chain, Palette.SB_GOLD, 1.4, true)
+		"curse":   # every curse (user decision 2026-12-05): a scrap of old paper with a sigil, code drawn
+			_draw_curse_paper(canvas, c, s)
 		_:
 			canvas.draw_colored_polygon(Ink.ellipse(c, 9 * s, 9 * s, 14), Palette.SB_GOLD)
+
+
+## The outline of the curse's paper scrap centred at [param c] (scale [param s] = size / 40): a
+## slightly tilted sheet whose edges are torn (a fixed jag, no randomness: the icon never flickers).
+static func curse_paper_outline(c: Vector2, s: float) -> PackedVector2Array:
+	var corners: Array[Vector2] = [Vector2(-11, -14), Vector2(12, -12), Vector2(11, 14), Vector2(-12, 12)]
+	var out := PackedVector2Array()
+	for side: int in 4:
+		var a: Vector2 = corners[side]
+		var b: Vector2 = corners[(side + 1) % 4]
+		var normal: Vector2 = (b - a).orthogonal().normalized()
+		for k: int in 6:
+			var t: float = float(k) / 6.0
+			var tear: float = 1.4 * sin(float(side * 6 + k) * 2.7) if k > 0 else 0.0
+			out.append(c + (a.lerp(b, t) + normal * tear) * s)
+	return out
+
+
+# The curse icon (user decision 2026-12-05, replaces the wax-seal placeholder): aged yellow-brown
+# paper with torn edges and a scorched rim, a faint ink sigil, scrawled lines, a ghost-cyan glint.
+static func _draw_curse_paper(canvas: CanvasItem, c: Vector2, s: float) -> void:
+	var sheet: PackedVector2Array = curse_paper_outline(c, s)
+	canvas.draw_colored_polygon(sheet, Palette.SB_PARCHMENT.lerp(Palette.SB_CREAM, 0.45))
+	var closed := sheet.duplicate()
+	closed.append(sheet[0])
+	canvas.draw_polyline(closed, Color(Palette.SB_WALNUT, 0.55), 2.2 * s, true)   # the aged, darkened rim
+	canvas.draw_polyline(closed, Palette.SB_CONTOUR, 1.0, true)
+	canvas.draw_colored_polygon(Ink.ellipse(c + Vector2(5, 7) * s, 4 * s, 2.5 * s, 10), Color(Palette.SB_WALNUT, 0.22))   # a stain
+	var ink := Color(Palette.SB_CONTOUR, 0.7)
+	var o: Vector2 = c + Vector2(0, -3) * s
+	canvas.draw_arc(o, 6.5 * s, 0, TAU, 20, ink, 1.2, true)   # the sigil: a ring, a triangle, a cross stroke
+	for k: int in 3:
+		var a: float = -PI * 0.5 + TAU * float(k) / 3.0
+		var b: float = -PI * 0.5 + TAU * float(k + 1) / 3.0
+		canvas.draw_line(o + Vector2(cos(a), sin(a)) * 6.5 * s, o + Vector2(cos(b), sin(b)) * 6.5 * s, ink, 1.1, true)
+	canvas.draw_line(o + Vector2(0, -8.5) * s, o + Vector2(0, 8.5) * s, ink, 1.0, true)
+	for k: int in 2:   # scrawled lines below it
+		var y: float = (7.5 + 3.5 * float(k)) * s
+		var line := PackedVector2Array()
+		for i: int in 7:
+			var t: float = float(i) / 6.0
+			line.append(c + Vector2(lerpf(-8.0, 6.0 - 4.0 * float(k), t) * s, y + sin(t * 11.0 + float(k)) * 0.8 * s))
+		canvas.draw_polyline(line, Color(Palette.SB_CONTOUR, 0.5), 1.0, true)
+	canvas.draw_line(c + Vector2(7, -10) * s, c + Vector2(10, -7) * s, Color(Palette.SB_GHOST, 0.9), 1.6 * s, true)   # the glint
+	canvas.draw_colored_polygon(Ink.ellipse(c + Vector2(8.5, -8.5) * s, 1.4 * s, 1.4 * s, 8), Palette.SB_HIGHLIGHT)
 
 
 ## True when [param icon] has a code drawing.

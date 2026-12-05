@@ -19,7 +19,7 @@ Not built yet.
 | R8 | parents_bedroom | **The puddle.** A dark wine-red pool with a faint ghost-cyan rim spreads from nowhere in the middle of the room; blood or old claret, never said. No splatter, drips or footprints. They wake up scared. | father + mother, asleep | −10 each; replaces that night's sleep penalty (no stacking) |
 | R10 | children_bedroom | **The tea party.** The ghost's dead daughter's porcelain doll in a black mourning sash comes alive, quietly sets a tea party for two, pours her a cup and waits. It never attacks. | daughter, playing dolls | −15 |
 | R10 | children_bedroom | **The woman in the screen** (easter egg: *The Ring*). A yūrei-style woman, long black hair over her face, white gown, appears in the monitor and comes a little through the screen. No name, no well, no videotape, no "seven days", no film shot recreated. | son, at the computer | −15 |
-| R4 | kitchen | **The tower.** While grandma's back is turned, every chair is stacked into a teetering tower on the table and every cupboard door hangs open (nod: *Poltergeist*). She drops the ladle and backs out. | grandma, cooking | −15 |
+| R4 | kitchen | **The tower.** While grandma's back is turned, the chairs float around the room — the kitchen's own chairs lift off the floor and drift slowly, bobbing and turning, then settle back to their places — and every cupboard door hangs open (nod: *Poltergeist*; a room with three or more chairs may stack them into a teetering tower on the table instead). She drops the ladle and backs out. | grandma, cooking | −15 |
 | R6 | workshop | **The figure in the flicker.** The hanging bulb flickers; a tall dark silhouette is seen first outside the window, then inside the room, closer with each flash, until it is right behind him (nod: *Lights Out*). He spins round, drops the hammer and runs. | father, at the workbench | −15 |
 | R3 | dining_room | **The wake.** Mid-meal the tablecloth slowly rises in the shape of a small child lying among the plates (c. 1900 the dead were laid out on the dining table). Grandma crosses herself; father yanks the cloth off: nothing. | family, at a meal | −10 each diner |
 | R3 | dining_room | **All heads turn.** Everyone except the daughter freezes mid-bite and slowly turns to the empty end of the table, then snaps back eating, remembering nothing. Only she screams. | daughter, at a meal | −15 |
@@ -41,7 +41,32 @@ upper_bathroom (R11).
 5. **Hit** to resolve: −15 one target, −10 each when several are hit; only people in the room.
 6. **Once per day per anomaly**; a room with two anomalies has one limit each.
 7. The family reacts with the existing fright clip; sleepers in the puddle scene wake (new sit-up clip later;
-   until then they stand and play fright).
+   until then they stand and play fright). **Targets stay terrified in place for the whole anomaly, then leave
+   the room** (user feedback and decisions 2026-12-05: grandma "drops the ladle and backs out", the father
+   "spins round, drops the hammer and runs"; "can NPCs stay terrified during the anomaly till the end? — yes"):
+   the activity stops at once and they stand frozen in the fright pose (held), not doing the activity, until the
+   anomaly's visual ends — the tower: when the chairs settle at the end of the hour; the flicker: when the
+   sequence ends (last burst + fright). At any game speed: the room view tells the logic when the visual ends;
+   a safety cap in the data, and the data length when there is no view (headless, or a game loaded
+   mid-anomaly). Only then they walk to a nearby room (the nearest through a door unless the data names one:
+   kitchen → dining room, workshop → living room) and do not enter or cross the room for `avoid_minutes`
+   counted from the END (30 game minutes for both, provisional). Then they resume the schedule; interrupted
+   work is finished late, so the meal may be late. Data: `reaction` per anomaly in
+   `assets/data/anomalies/anomalies.json` (`flee`; `delay_minutes` with no view and `max_fright_minutes` +
+   `max_fright_margin` cap with a view, each minutes or `"until_visual_end"`; `avoid_minutes`; optional `refuge`).
+8. **Lamps and aftermath** (user decisions 2026-12-05: "lamps turn on and off randomly while the anomaly goes,
+   and are always off when it is done"; "after-effect: lamps off, room dirty, windows open"; "flee, then fix").
+   While an anomaly runs every lamp in its room is shown flickering on and off at random (presentation only;
+   at most 3 flashes in any second, photosensitivity; gentler and slower with reduced motion; data
+   `lamp_flicker`). When it ends, its `aftermath` sets real state in that room only: every lamp out, the room
+   dirty, every window open (`aftermath: {"lamps_off", "dirty", "windows_open"}` per anomaly). This goes through
+   the house state, so the usual rules apply: the room is dark and cold (dark/cold/dirt morale effects), an
+   open window puts the fireplace out, and the family's normal tasks deal with it (the lamp is a repair task,
+   the open window and the dirty room clean tasks). Order: the anomaly ends → aftermath → the targets flee →
+   later the family fixes the mess. The mess takes **normal task priority** (user decision 2026-12-05): in a
+   run-down house it waits its turn, so a haunted room stays dark and cold longer. Targets flee at a run
+   (`flee_speed` 1.8 in `assets/data/sim/rules.json`, `flee_step_rate` 1.3 in `movement.json`, provisional) and
+   walk back at normal pace.
 
 ## Open (decide at build or balancing)
 - Haunted-room aftermath (a room avoided for a while), father investigating, mother cleaning the puddle:

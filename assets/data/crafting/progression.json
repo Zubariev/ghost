@@ -149,7 +149,8 @@
 			"name": "NODE_R3",
 			"cost": {
 				"candle_stub": 2,
-				"old_thread": 3
+				"old_thread": 3,
+				"bone": 1
 			},
 			"effects": [
 				{
@@ -376,7 +377,8 @@
 			"cost": {
 				"old_thread": 2,
 				"feather": 2,
-				"cobweb": 2
+				"cobweb": 2,
+				"bone": 1
 			},
 			"effects": [
 				{

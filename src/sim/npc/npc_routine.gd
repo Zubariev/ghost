@@ -4,8 +4,8 @@
 ## [br]- An activity whose requirements are unmet waits at its place; when its window
 ##   ends it is skipped.
 ## [br]- A late activity never shifts the windows after it.
-## [br]- Started work is never interrupted: requirements are checked only between
-##   work steps.
+## [br]- Started work is not stopped by its requirements mid-step: they are checked only
+##   between work steps (only Broken and a fright stop it).
 ## [br]- Work that is running when its window ends is finished (food is ready late).
 ## [br]- Work waiting mid-way keeps its progress, and is abandoned if its window ends.
 ## [br]- A room that cannot be reached means waiting, never a replacement room.
@@ -18,9 +18,19 @@
 ## [br]- A ghost sighting holds the NPC (Demo Specification §8.8): the activity is suspended
 ##   with its progress kept; on release it resumes only if its window is still open,
 ##   otherwise it is skipped — even work that would otherwise finish late.
-## [br]- Broken (GDD §8.4) stops the schedule at once — the one thing that interrupts —
+## [br]- Broken (GDD §8.4) stops the schedule at once —
 ##   and releases any claimed task; on recovery the NPC joins the activity due now, and
 ##   missed activities are not made up.
+## [br]- A fright that drives the NPC out of a room (an anomaly, design/anomalies.md rule 7,
+##   [method flee]) stops the current activity at once: after a short frightened pause she walks
+##   to a refuge room and keeps out of the fled room (never entering it nor walking through it)
+##   until the avoid time is up, then rejoins her schedule. Started work keeps its progress and
+##   counts as running work, so it is finished late after the return, as at a window's end
+##   (the meal may be late); a claimed task stays claimed. A span activity is not kept: its
+##   window may end while she is away.
+## [br]- The flight itself is a hurried run (user feedback 2026-12-05): from the fled room to the refuge
+##   she walks [member flee_speed] times her pace ([method walk_pace_in]); the walk back to work
+##   afterwards is her normal pace.
 ##
 ## Minutes spent walking do not count as work; the minute she arrives is spent walking.
 class_name NpcRoutine
@@ -39,6 +49,8 @@ signal task_started(task: HouseTask)
 signal task_completed(task: HouseTask)
 signal self_fix_started(object_id: String)
 signal room_entered(room_id: String)
+## A fright made the NPC leave [param from_room] (see [method flee]).
+signal fled(from_room: String)
 
 var schedule: Schedule
 ## The room the NPC is in (the last room entered while walking).
@@ -72,9 +84,20 @@ var _path: Array[String] = []
 var _next_room: String = ""
 var _leg_minutes: int = 0
 var _leg_left: int = 0
+## Flight (see [method flee]): the room kept out of, minutes still kept out, the refuge room,
+## frightened minutes left before leaving, and whether interrupted work is kept to finish late.
+var _avoid_room: String = ""
+var _avoid_left: int = 0
+var _flee_refuge: String = ""
+var _flee_delay: int = 0
+var _kept_work: bool = false
+## True from leaving the fled room until her next walk of her own (see [method is_fleeing]).
+var _fleeing: bool = false
 
 ## Pace in a fully run-down room (1 = no slowdown); set from rules.json (2026-11-15).
 var people_slowest: float = 1.0
+## How many times her pace she runs while fleeing (rules.json flee_speed, user feedback 2026-12-05).
+var flee_speed: float = 1.0
 
 
 ## [param board] is needed only by schedules with work windows.
@@ -94,6 +117,8 @@ func begin(minute_of_day: int) -> void:
 ## Stops everything at once (GDD §8.4). No activity is completed or skipped by it.
 func enter_broken() -> void:
 	_self_fix_object = ""
+	_fleeing = false
+	_kept_work = false
 	if current_task != null:
 		_board.release(current_task.key, schedule.npc_id)
 		current_task = null
@@ -101,6 +126,59 @@ func enter_broken() -> void:
 	_path.clear()
 	_set_job(JobKind.SPAN, room_id, 0, [], [], [])
 	_set_state(State.BROKEN)
+
+
+## A fright drives the NPC out of [param from_room] (design/anomalies.md rule 7): the current
+## activity stops at once; she stands terrified where she is for at most [param delay_minutes]
+## minutes (the whole anomaly: [method end_fright] ends it when the anomaly ends, user decision
+## 2026-12-05), then walks to [param refuge] (when she is in [param from_room]) and keeps out of
+## [param from_room] for [param avoid_minutes] minutes counted from the end of the fright, then resumes her
+## schedule. Started work and a claimed task keep their progress and are finished on return,
+## even past their window. Returns false (nothing changes) when Broken, held, or with no avoid time.
+func flee(from_room: String, refuge: String, delay_minutes: int, avoid_minutes: int) -> bool:
+	if state == State.BROKEN or state == State.HELD or avoid_minutes <= 0:
+		return false
+	if not _self_fix_object.is_empty() and current != null:
+		_self_fix_object = ""
+		_restore_activity_job()
+	_kept_work = _kept_work or (_job_kind == JobKind.WORK and _started and not _finished)
+	_avoid_room = from_room
+	_flee_delay = maxi(0, delay_minutes)
+	_avoid_left = _flee_delay + avoid_minutes   # the avoid time runs from the end of the fright
+	_flee_refuge = refuge
+	_path.clear()
+	_set_state(State.SCHEDULED)
+	fled.emit(from_room)
+	return true
+
+
+## The room the NPC is keeping out of after a fright, or "" (see [method flee]).
+func avoided_room() -> String:
+	return _avoid_room if _avoid_left > 0 else ""
+
+
+## Minutes the NPC still keeps out of [method avoided_room] (0 when none).
+func avoid_minutes_left() -> int:
+	return maxi(0, _avoid_left)
+
+
+## The anomaly has ended ([method AnomalySystem.end_anomaly]): she leaves at her next minute
+## instead of waiting out the rest of the delay (its safety maximum); the avoid time runs from now.
+func end_fright() -> void:
+	if _avoid_left > 0:
+		_avoid_left -= _flee_delay
+		_flee_delay = 0
+
+
+## True while running from the fled room to the refuge (see [method flee]): from leaving the room
+## until the next walk she sets off on herself (back to work); the picture uses it to show the run.
+func is_fleeing() -> bool:
+	return _fleeing
+
+
+## True while standing frightened, before leaving the room (see [method flee]).
+func is_frightened() -> bool:
+	return _avoid_left > 0 and _flee_delay > 0
 
 
 ## Leaves Broken and joins the activity due at [param minute_of_day] (from the room she is in).
@@ -150,12 +228,15 @@ func is_doing_activity() -> bool:
 
 ## Spends one game minute: [param minute_of_day] is the minute being spent.
 func step(minute_of_day: int) -> void:
-	if state == State.BROKEN or state == State.HELD:
+	var frightened: bool = _tick_flight()
+	if state == State.BROKEN or state == State.HELD or frightened:
 		return
 	var due: Activity = schedule.activity_at(minute_of_day)
-	if due != current and not _is_running_work():
+	if due != current and not _is_running_work() and not _kept_work:
 		_close_current()
 		_switch_to(due)
+	if _avoiding(room_id) and state != State.MOVING:
+		_leave_avoided_room()
 	var minute_used: bool = false
 	if state == State.MOVING:
 		_advance_move()
@@ -198,6 +279,36 @@ func get_job_work_minutes() -> int:
 	return _job_work_minutes if _job_kind == JobKind.WORK else 0
 
 
+## Counts one minute of a flight down; true while still standing frightened (this minute is spent).
+func _tick_flight() -> bool:
+	if _avoid_left <= 0:
+		return false
+	_avoid_left -= 1
+	if _avoid_left <= 0:
+		_avoid_room = ""
+		_flee_delay = 0
+		return false
+	if _flee_delay > 0:
+		_flee_delay -= 1
+		return true
+	return false
+
+
+func _avoiding(in_room: String) -> bool:
+	return _avoid_left > 0 and _flee_delay <= 0 and in_room == _avoid_room
+
+
+## Walks from the fled room to the refuge; with no way out she stands where she is until it is safe.
+func _leave_avoided_room() -> void:
+	_path = _house.find_path(room_id, _flee_refuge)
+	if _path.is_empty():
+		_set_state(State.SCHEDULED)
+		return
+	_fleeing = true
+	_begin_leg()
+	_set_state(State.MOVING)
+
+
 func _is_running_work() -> bool:
 	return _job_kind == JobKind.WORK and _started and not _finished and state == State.PERFORMING
 
@@ -224,6 +335,7 @@ func _close_current() -> void:
 
 func _switch_to(activity: Activity) -> void:
 	_self_fix_object = ""
+	_kept_work = false
 	current = activity
 	current_task = null
 	_activity_started = false
@@ -270,16 +382,25 @@ func _set_job(kind: JobKind, job_room: String, minutes: int, requirements: Array
 
 ## Moves toward the job's room, or starts the job when its requirements are met.
 func _try_start() -> void:
+	if _avoiding(room_id):
+		_leave_avoided_room()
+		return
 	if current == null or _finished:
 		return
 	if room_id != _job_room:
 		_path = _house.find_path(room_id, _job_room)
-		if _path.is_empty():
+		if _avoid_left > 0 and _path.has(_avoid_room):
+			# Kept out by a fright: waits where she is, never walking into or through that room.
+			_path.clear()
+			_wait([{"room": _job_room, "avoid": _avoid_room}])
+		elif _path.is_empty():
 			_wait([{"room": _job_room}])
 		else:
+			_fleeing = false   # a walk of her own (back to work): her normal pace
 			_begin_leg()
 			_set_state(State.MOVING)
 		return
+	_kept_work = false   # back at the job after a fright: the usual rules again
 	var unmet: Array[Dictionary] = _house.unmet_requirements(_job_requirements)
 	if not unmet.is_empty():
 		if _start_self_fix(unmet):
@@ -349,11 +470,16 @@ func pace_in(in_room: String) -> float:
 	return schedule.pace * factor
 
 
+## Her walking pace in [param in_room]: [method pace_in], times [member flee_speed] while fleeing.
+func walk_pace_in(in_room: String) -> float:
+	return pace_in(in_room) * (maxf(1.0, flee_speed) if _fleeing else 1.0)
+
+
 func _begin_leg() -> void:
 	_next_room = _path[0]
 	# Walking takes as long as it looks (2026-11-15): the door's minutes are an adult's in a
 	# room in perfect order; slower walkers and run-down rooms take longer.
-	_leg_minutes = maxi(1, roundi(float(_house.walk_minutes(room_id, _next_room)) / maxf(0.05, pace_in(room_id))))
+	_leg_minutes = maxi(1, roundi(float(_house.walk_minutes(room_id, _next_room)) / maxf(0.05, walk_pace_in(room_id))))
 	_leg_left = _leg_minutes
 
 
@@ -429,7 +555,7 @@ func _set_state(new_state: State) -> void:
 
 # --- Save (2026-11-16) ------------------------------------------------------------------
 
-## Where the NPC is in its day: room, state, activity (by id), claimed task, job, walk.
+## Where the NPC is in its day: room, state, activity (by id), claimed task, job, walk, flight.
 func save_state() -> Dictionary:
 	return {"room": room_id, "state": int(state), "current": current.id if current != null else "",
 		"task": current_task.to_dict() if current_task != null else {}, "work_done": work_done_minutes,
@@ -438,10 +564,12 @@ func save_state() -> Dictionary:
 		"job_on_start": _job_on_start.duplicate(true), "job_on_success": _job_on_success.duplicate(true),
 		"started": _started, "finished": _finished, "self_fix": _self_fix_object, "held_from": int(_held_from),
 		"step_left": _step_left, "path": _path.duplicate(), "next_room": _next_room, "leg_minutes": _leg_minutes,
-		"leg_left": _leg_left}
+		"leg_left": _leg_left, "avoid_room": _avoid_room, "avoid_left": _avoid_left, "flee_refuge": _flee_refuge,
+		"flee_delay": _flee_delay, "kept_work": _kept_work, "fleeing": _fleeing}
 
 
-## Restores [method save_state]'s data, without emitting signals.
+## Restores [method save_state]'s data, without emitting signals. A save from before flights
+## (sprint 004) has none.
 func load_state(data: Dictionary) -> void:
 	room_id = String(data["room"])
 	state = int(data["state"]) as State
@@ -472,6 +600,12 @@ func load_state(data: Dictionary) -> void:
 	_next_room = String(data["next_room"])
 	_leg_minutes = int(data["leg_minutes"])
 	_leg_left = int(data["leg_left"])
+	_avoid_room = String(data.get("avoid_room", ""))
+	_avoid_left = int(data.get("avoid_left", 0))
+	_flee_refuge = String(data.get("flee_refuge", ""))
+	_flee_delay = int(data.get("flee_delay", 0))
+	_kept_work = bool(data.get("kept_work", false))
+	_fleeing = bool(data.get("fleeing", false))
 
 
 static func _dicts(values: Array) -> Array[Dictionary]:

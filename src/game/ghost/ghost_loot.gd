@@ -36,8 +36,9 @@ signal taken(item_id: String)
 signal inventory_changed()
 
 ## Item kinds that take a slot of the bar, one slot per kind, stacking (sprint 001, 2026-11-26:
-## consumables such as elixirs and spider nests, and tools such as the monocle, join materials).
-const SLOT_KINDS: Array[String] = ["material", "consumable", "tool"]
+## consumables such as elixirs and spider nests, and tools such as the monocle, join materials;
+## sprint 004, S4-02: crafted curses too).
+const SLOT_KINDS: Array[String] = ["material", "consumable", "tool", "curse"]
 
 ## item id -> how many the ghost has.
 var inventory: Dictionary[String, int] = {}

@@ -66,7 +66,7 @@ and `design/anomalies.md`. *No Edge Cases section exists; edge cases are inferre
 - [ ] Tooltip names the anomaly and its condition (e.g. "grandma, cooking")
 - [ ] Refusals: wrong room, furniture already cursed, someone at it — item returns to its slot, nothing spent
 - [ ] Esc / right-click / drop elsewhere cancels with nothing spent
-- [ ] Keyboard: slot keys 1–0 select; E places on the nearest valid spot; elixirs also usable by slot key + E
+- [ ] Drag and drop only (user decision 2026-12-05): no slot keys; 1/2/3 still change the game speed
 - [ ] Placing costs 20 energy (14 in the bonded room); refused when energy is not above the cost
 - [ ] During the cast the ghost hides in the spot; spotted → curse and energy lost, detection penalty
 - [ ] A small cyan mark on the cursed furniture (player only) and a "Curses" line in the room panel

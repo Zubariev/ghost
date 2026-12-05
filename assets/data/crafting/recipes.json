@@ -1,5 +1,5 @@
 {
-	"_source": "Crafting tree in the back yard (sprint 001, phase D, user brief 2026-11-25 items 3-7, 19-21). Demo Specification §2.3 had recipes OUT OF SCOPE; brought in by the user's sprint brief (see production/sprints/sprint-001.md). tree: the hollow tree piece (furniture.json kind crafting_tree) and how long E is held next to it to open the hollow (game minutes, like a search). slots: ingredient slots round the pentagram. start_tier: the tree's level at the start. upgrades: each next level of the tree, paid from the inventory (cost: item -> units), unlocks the recipes of that tier. recipes: id, result (item id in loot.json), amount made, tier (unlocked at that level), ingredients (item -> units; at most `slots` kinds), text (string key of the description). All numbers are provisional balance values.",
+	"_source": "Crafting tree in the back yard (sprint 001, phase D, user brief 2026-11-25 items 3-7, 19-21). Demo Specification §2.3 had recipes OUT OF SCOPE; brought in by the user's sprint brief (see production/sprints/sprint-001.md). tree: the hollow tree piece (furniture.json kind crafting_tree) and how long E is held next to it to open the hollow (game minutes, like a search). slots: ingredient slots round the pentagram. start_tier: the tree's level at the start. upgrades: each next level of the tree, paid from the inventory (cost: item -> units), unlocks the recipes of that tier. recipes: id, result (item id in loot.json), amount made, tier (unlocked at that level), ingredients (item -> units; at most `slots` kinds), text (string key of the description), node (optional, sprint 004 S4-02: a roots node id that must be owned too; the curses are tied to their room-bond knots, provisional recipes from production/sprints/sprint-004.md). All numbers are provisional balance values.",
 	"tree": {"kind": "crafting_tree", "open_minutes": 2},
 	"slots": 5,
 	"start_tier": 0,
@@ -11,6 +11,15 @@
 		{"id": "energy_elixir", "result": "elixir_energy", "amount": 1, "tier": 0, "ingredients": {"dust": 3, "cobweb": 2, "candle_stub": 1}, "text": "RECIPE_energy_elixir"},
 		{"id": "speed_elixir", "result": "elixir_speed", "amount": 1, "tier": 0, "ingredients": {"feather": 2, "old_thread": 2, "rusty_nail": 1}, "text": "RECIPE_speed_elixir"},
 		{"id": "distilled_ectoplasm", "result": "ectoplasm", "amount": 1, "tier": 1, "ingredients": {"bone": 2, "ink": 1, "dust": 2}, "text": "RECIPE_distilled_ectoplasm"},
-		{"id": "double_energy_elixir", "result": "elixir_energy", "amount": 2, "tier": 2, "ingredients": {"ectoplasm": 2, "bone": 1, "ink": 1}, "text": "RECIPE_double_energy_elixir"}
+		{"id": "double_energy_elixir", "result": "elixir_energy", "amount": 2, "tier": 2, "ingredients": {"ectoplasm": 2, "bone": 1, "ink": 1}, "text": "RECIPE_double_energy_elixir"},
+		{"id": "curse_bell", "result": "curse_bell", "amount": 1, "tier": 1, "node": "R2", "ingredients": {"rusty_nail": 2, "old_thread": 2, "cobweb": 2}, "text": "RECIPE_curse_bell"},
+		{"id": "curse_mourning", "result": "curse_mourning", "amount": 1, "tier": 1, "node": "R2", "ingredients": {"cobweb": 3, "old_thread": 2, "candle_stub": 1}, "text": "RECIPE_curse_mourning"},
+		{"id": "curse_shroud", "result": "curse_shroud", "amount": 1, "tier": 1, "node": "R3", "ingredients": {"ectoplasm": 1, "old_thread": 3, "candle_stub": 2}, "text": "RECIPE_curse_shroud"},
+		{"id": "curse_stillness", "result": "curse_stillness", "amount": 1, "tier": 1, "node": "R3", "ingredients": {"bone": 2, "candle_stub": 2, "dust": 2}, "text": "RECIPE_curse_stillness"},
+		{"id": "curse_clatter", "result": "curse_clatter", "amount": 1, "tier": 1, "node": "R4", "ingredients": {"rusty_nail": 3, "fly": 3, "dust": 1}, "text": "RECIPE_curse_clatter"},
+		{"id": "curse_flicker", "result": "curse_flicker", "amount": 1, "tier": 1, "node": "R6", "ingredients": {"candle_stub": 2, "ink": 1, "rusty_nail": 2}, "text": "RECIPE_curse_flicker"},
+		{"id": "curse_claret", "result": "curse_claret", "amount": 1, "tier": 1, "node": "R8", "ingredients": {"ectoplasm": 1, "fly": 2, "ink": 1, "dust": 2}, "text": "RECIPE_curse_claret"},
+		{"id": "curse_doll", "result": "curse_doll", "amount": 1, "tier": 1, "node": "R10", "ingredients": {"old_thread": 2, "feather": 2, "dust": 2}, "text": "RECIPE_curse_doll"},
+		{"id": "curse_static", "result": "curse_static", "amount": 1, "tier": 1, "node": "R10", "ingredients": {"ink": 2, "cobweb": 2, "rusty_nail": 1}, "text": "RECIPE_curse_static"}
 	]
 }

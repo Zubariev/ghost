@@ -39,14 +39,18 @@ end, with all tests green.
    | R8 | claret → the puddle | ectoplasm 1, fly 2, ink 1, dust 2 |
    | R10 | doll → tea party | old_thread 2, feather 2, dust 2 |
    | R10 | static → woman in the screen | ink 2, cobweb 2, rusty_nail 1 |
-3. **Placing**: drag the curse from the inventory onto one of its room's two hiding spots, ghost in range; keyboard:
-   slot keys 1–0, then E (slot keys also for elixirs). Placing costs **20 energy** (14 in the bonded room) and the
+3. **Placing**: drag the curse from the inventory onto one of its room's two hiding spots, ghost in range — drag and
+   drop only, like the elixirs and the monocle (user decision 2026-12-05: no slot keys; 1/2/3 stay the speed keys). Placing costs **20 energy** (14 in the bonded room) and the
    "energy above cost" rule applies. Placing is the cast: the ghost hides in the spot for 4–8 game minutes; spotted →
    the curse and the energy are lost, usual detection penalty.
-4. **Firing**: free and automatic when the target is present doing the listed activity; the ghost need not be there.
-5. **Limits**: a placed curse waits until it fires or dawn, then is used up; each anomaly fires once per day; one placed
-   curse per anomaly.
-6. **Counterplay**: cleaning a room wipes the curses placed in it (no family reaction).
+4. **Works now or refused** (user decision 2026-12-05, replaces the waiting trap): a drop is accepted only if, at that
+   moment, every condition holds (right room and spot, the target present doing the listed activity, knot owned, not
+   fired today, energy above cost, nobody at the spot). Otherwise it is refused with a warning naming the reason,
+   nothing is spent and the curse stays in the inventory. When accepted, the cast runs and the anomaly fires at its end
+   if the condition still holds; if the target left during the cast, the curse and energy are refunded with a warning.
+5. **Limits**: each anomaly fires once per day; one cast at a time.
+6. **Roots**: each room knot's details list the curse(s) it unlocks; curse items are drawn as a code-made scrap of old
+   paper.
 7. **Feedback**: a small ghost-cyan mark on cursed furniture (player only), a "Curses" line in the room panel; time keeps
    running while dragging; one first-time hint.
 8. **Hits**: as approved (−15 one target); the wake capped at −8 per diner.
@@ -61,9 +65,9 @@ end, with all tests green.
 | ID | Task | Agent/Owner | Est. Days | Dependencies | Acceptance Criteria |
 |---|---|---|---|---|---|
 | S4-00 | Polish baseline: one full 3-day run with a restart, `--print-fps` logged | user + qa-tester | 0.5 | – | `production/qa/fps-2026-11-29.log` exists; `/gate-check polish` rerun; repeated at sprint end |
-| S4-01 | Anomaly system: data table (anomaly, room, knot, target, activity, anchor, hit), own file outside `house_game.gd` (one hook line), once per day, dawn expiry, cleaning wipes, saved and loaded | gameplay-programmer | 2 | – | Unit tests: fire conditions, once per day, dawn expiry, cleaning, save/load; `house_game.gd` ≤ 1960 lines |
+| S4-01 | Anomaly system: data table (anomaly, room, knot, target, activity, anchor, hit), own file outside `house_game.gd` (one hook line), once per day, saved and loaded (dawn expiry and cleaning wipes replaced by "works now or refused", 2026-12-05) | gameplay-programmer | 2 | – | Unit tests: fire conditions, once per day, refusal reasons, save/load; `house_game.gd` ≤ 1960 lines |
 | S4-02 | Curse items and recipes: 9 items (`loot.json`), recipes (`recipes.json`) unlocked by R2/R3/R4/R6/R8/R10, R3/R10 +1 bone, shown in the crafting screen | systems-designer + gameplay-programmer | 1 | S4-01 | Data tests: each knot unlocks its recipes; crafting works |
-| S4-03 | Placing: drag onto valid hiding spots, slot keys + E, highlights and tooltips, refusals (wrong room, already cursed, someone there), 20-energy cast with hide and fizzle, cyan mark, HUD "Curses" line, first-time hint | ui-programmer | 2.5 | S4-01, S4-02 | Unit tests: valid/invalid drops, fizzle, energy rule; screenshots |
+| S4-03 | Placing: drag onto valid hiding spots (drag and drop only), highlights and tooltips, refusals (wrong room, already cursed, someone there), 20-energy cast with hide and fizzle, cyan mark, HUD "Curses" line, first-time hint | ui-programmer | 2.5 | S4-01, S4-02 | Unit tests: valid/invalid drops, fizzle, energy rule; screenshots |
 | S4-04 | **The tower** (kitchen table): grandma cooking, back turned → chairs stack on the table, cupboards open; fright, −15 | technical-artist | 1.5 | S4-01 | Trigger test; screenshot of the tower |
 | S4-05 | **The figure in the flicker** (workshop crate): new hanging-bulb prop flickers; silhouette first at the window, then closer each flash, then behind the father; fright, −15 | technical-artist | 2 | S4-01, images | Trigger test; screenshots of each step |
 

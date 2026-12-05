@@ -145,12 +145,12 @@ func is_storybook() -> bool:
 
 ## The warm-to-haunted mood shown now, 1 cozy .. 0 haunted (eased).
 func shown_warmth() -> float:
-	return _warmth
+	return _warmth * (1.0 - _anomaly_dark())   # a flickering bulb's dark flash (S4-05)
 
 
 ## How much of the night look is shown now, 0..1 (eased).
 func shown_night() -> float:
-	return _night
+	return maxf(_night, _anomaly_dark())
 
 
 ## Painted lights that stay lit at night in [param room_id] (sprint 003, S3-A1): the backdrop's
@@ -338,11 +338,13 @@ func _draw() -> void:
 	var well_edge_y: float = INF   # a stairwell's cut line (2026-12-04): people going down are cut there (StairWell.cut_line_y)
 	for piece: Dictionary in layout.pieces(room_id):
 		var kind: String = String(piece["kind"])
+		if _tower != null and _tower.hides(piece, room_id):
+			continue   # its chair is up on the tower (S4-04)
 		if bool(piece.get("decor", false)) and not storybook and not decor_has_art(piece, visuals, surfaces, room_id):
 			continue   # decor is drawn in the storybook look, or anywhere it has a painting (Phase B, 2026-11-20)
 		var uv := Vector2(float(piece["u"]), float(piece["v"]))
 		var object_id: String = String(piece.get("object", ""))
-		var state: StringName = sim.house.get_object_state(object_id) if not object_id.is_empty() else &""
+		var state: StringName = _shown_state(object_id) if not object_id.is_empty() else &""
 		if piece.has("pickup") and monocle_taken:
 			state = &"taken"
 		if kind == "fireplace":
@@ -407,6 +409,9 @@ func _draw() -> void:
 			RoomGeometry.to_screen(ghost_uv) + shake, RoomGeometry.scale_at(ghost_uv.y), _time, over_floor)])
 	if show_cones:   # on the floor: after rugs (flat, -10000), before anything standing
 		items.append([-9000.0, _draw_cones.bind(room_id)])
+	for fx: Variant in [_tower, _flicker, curse_marks]:   # room anomalies (sprint 004): AnomalyTower, AnomalyFlicker, CurseMarks
+		if fx != null:
+			items.append_array(fx.items(room_id))
 	if nest_burst.is_active():   # web threads and spiders on the floor, above the light
 		items.append([-8500.0, _draw_nest_burst])
 	items.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
@@ -523,7 +528,7 @@ func _update_animators(delta: float) -> void:
 		elif routine.state == NpcRoutine.State.PERFORMING and routine.current != null:
 			activity = routine.current.animation
 		(_animators[i] as CharacterAnimator).update(delta, {"pose": String(placed["pose"]), "uv": placed["uv"],
-			"facing": placed["facing"], "marker": String(placed.get("marker", "")), "activity": activity,
+			"facing": placed["facing"], "walk_rate": float(placed.get("walk_rate", 1.0)), "marker": _anomaly_marker(npc_id, String(placed.get("marker", ""))), "activity": activity,
 			"seat_facing": layout.facing(routine, room_id, placed["uv"]) if layout != null else Vector2(0, 1),
 			"room_size": layout.size(room_id) if layout != null else Vector2.ONE})
 
@@ -778,7 +783,7 @@ func _draw_motes(room_id: String) -> void:
 		var obj: ObjectState = sim.house.objects.get(object_id) if not object_id.is_empty() else null
 		if kind == "window":
 			lights.append([foot.lerp(RoomGeometry.to_screen(uv + Vector2(0.04, 0.3)), 0.4) + Vector2(0, -40), Vector2(90, 70)])
-		elif obj != null and obj.kind == "lamp" and obj.state == &"lit":
+		elif obj != null and obj.kind == "lamp" and _shown_state(object_id) == &"lit":
 			lights.append([foot + Vector2(0, -95) * RoomGeometry.scale_at(uv.y), Vector2(60, 60)])
 		elif kind == "fireplace" and RoomMood.fire_burning(room):
 			lights.append([foot + Vector2(0, -45), Vector2(80, 45)])
@@ -888,7 +893,7 @@ func _draw_storybook_light(room_id: String) -> void:
 			var hearth: Vector2 = RoomGeometry.to_screen(uv)
 			_floor_glow(RoomGeometry.to_screen(uv + Vector2(0, 0.16)), Vector2(270, 80), Color(Palette.SB_CANDLELIGHT, 0.45 * flicker * maxf(_warmth, 0.4)))
 			Ink.glow(self, hearth + Vector2(0, -70), Vector2(150, 110), Color(Palette.SB_CANDLELIGHT, 0.22 * flicker), 6)
-		elif kind == "floor_lamp" and sim.house.get_object_state(String(piece.get("object", ""))) == &"lit":
+		elif kind == "floor_lamp" and _shown_state(String(piece.get("object", ""))) == &"lit":
 			var lamp_foot: Vector2 = RoomGeometry.to_screen(uv)
 			_floor_glow(lamp_foot, Vector2(260, 85), Color(Palette.SB_CANDLELIGHT, 0.5))
 			Ink.glow(self, lamp_foot + Vector2(0, -130 * RoomGeometry.scale_at(uv.y)), Vector2(120, 90), Color(Palette.SB_CANDLELIGHT, 0.28), 6)
@@ -1126,7 +1131,7 @@ func _draw_lamp_glow(room_id: String) -> void:
 		_draw_decor_light(piece)
 		if String(piece["kind"]) != "floor_lamp":
 			continue
-		if sim.house.get_object_state(String(piece.get("object", ""))) != &"lit":
+		if _shown_state(String(piece.get("object", ""))) != &"lit":
 			continue
 		var at: Vector2 = RoomGeometry.to_screen(Vector2(float(piece["u"]), float(piece["v"])))
 		for ring: int in 4:
@@ -1156,3 +1161,40 @@ func _outline(poly: PackedVector2Array, color: Color, width: float) -> void:
 
 static func _a(color: Color, alpha: float) -> Color:
 	return Color(color, color.a * alpha)
+
+
+# --- Room anomalies (sprint 004, S4-04/S4-05): each drawn by its own helper ------------------------
+
+var _tower: AnomalyTower
+var _flicker: AnomalyFlicker
+var _lamps: AnomalyLamps   # lamps flicker in a room with a running anomaly
+## The curse drag highlights, placed marks and cast ring (S4-03); set by [CurseUi].
+var curse_marks: CurseMarks
+
+
+## Shows the room anomalies of [param system] when they fire (the tower, the figure in the flicker).
+func watch_anomalies(system: AnomalySystem) -> void:
+	_tower = AnomalyTower.attach(system, self)
+	_flicker = AnomalyFlicker.attach(system, self)
+	_lamps = AnomalyLamps.attach(system)
+
+
+## An object's state as drawn now: a lamp in a room with a running anomaly flickers ([AnomalyLamps]).
+func _shown_state(object_id: String) -> StringName:
+	return _lamps.shown_state(sim.house, object_id, _time, reduced_motion) if _lamps != null else sim.house.get_object_state(object_id)
+
+
+## The tower and the flicker helpers (captures and tests).
+func anomaly_views() -> Array:
+	return [_tower, _flicker]
+
+
+## The stealth [param marker], or "!" (fright) while an anomaly frightens [param npc_id].
+func _anomaly_marker(npc_id: String, marker: String) -> String:
+	if (_tower != null and _tower.is_frightened(npc_id, _time)) or (_flicker != null and _flicker.is_frightened(npc_id, _time, reduced_motion)):
+		return "!"
+	return marker
+
+
+func _anomaly_dark() -> float:
+	return _flicker.view_darkness(navigator.room_id) if _flicker != null and navigator != null else 0.0

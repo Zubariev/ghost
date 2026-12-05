@@ -38,7 +38,7 @@ ACT_computer,комп'ютер зламано
 GHOST_HIDE,F — Сховатися
 GHOST_TAKE_MONOCLE,E — Взяти монокль
 LOG_MONOCLE,Монокль у торбині. Перетягніть його на привида — і Q покаже поля зору.
-LOG_NEED_MONOCLE,Поля зору видно, лише поки діє монокль: перетягніть його на привида.
+LOG_NEED_MONOCLE,"Поля зору видно, лише поки діє монокль: перетягніть його на привида."
 LOG_HIDDEN,Привид сховався.
 LOG_UNHIDDEN,Привид вийшов зі схованки.
 LOG_NOTICED,%s щось помітив(-ла) краєм ока…
@@ -193,7 +193,7 @@ CRAFT_LOCKED,??? — відкриється на рівні дерева %d
 CRAFT_NEEDS,Потрібно:
 CRAFT_READY,Усе на місці — можна створювати.
 CRAFT_NOT_READY,Покладіть інгредієнти на пентаграму.
-CRAFT_RESULT_BLOCKED,Спершу заберіть те, що лежить у центрі.
+CRAFT_RESULT_BLOCKED,"Спершу заберіть те, що лежить у центрі."
 CRAFT_TREE_LEVEL,Рівень дерева: %d
 CRAFT_UPGRADE,Виростити дупло
 CRAFT_UPGRADE_COST,Наступний рівень: %s
@@ -202,7 +202,7 @@ CRAFT_UPGRADED,Дупло стало глибшим — відкрилися н�
 CRAFT_MADE,Створено: %s
 CRAFT_RESULT_FULL,Немає місця в торбині — предмет лишився в дуплі.
 CRAFT_LEFT_ON_BOARD,Частина інгредієнтів лишилася в дуплі: у торбині немає місця.
-CRAFT_HINT,Перетягуйте по одному предмету на вершини пентаграми. Клацніть вершину, щоб забрати один назад.
+CRAFT_HINT,"Перетягуйте по одному предмету на вершини пентаграми. Клацніть вершину, щоб забрати один назад."
 RECIPE_energy_elixir,Повертає привидові снагу.
 RECIPE_speed_elixir,Ненадовго робить привида швидшим.
 RECIPE_distilled_ectoplasm,Перегнати кістки й чорнило на рідкісну ектоплазму.
@@ -316,3 +316,91 @@ SET_VOL_MUSIC,Музика
 SET_VOL_SOUNDS,Звуки
 SET_VOL_AMBIENCE,Атмосфера
 LOSS_VAPORISED_TITLE,"Вас розвіяло: енергії не лишилося. Поразка."
+CRAFT_CURSES,Прокляття
+ITEM_curse_bell,Прокляття дзвоника
+ITEM_curse_mourning,Прокляття жалоби
+ITEM_curse_shroud,Прокляття савану
+ITEM_curse_stillness,Прокляття заціпеніння
+ITEM_curse_clatter,Прокляття гуркоту
+ITEM_curse_flicker,Прокляття мерехтіння
+ITEM_curse_claret,Прокляття кларету
+ITEM_curse_doll,Прокляття ляльки
+ITEM_curse_static,Прокляття перешкод
+RECIPE_curse_bell,"Хол — «Триколісний велосипед їде сам»: спрацює, коли донька катається на велосипеді (14–17)."
+RECIPE_curse_mourning,"Хол — «Дівчинка біля сходів»: спрацює, коли хтось проходить повз сходи."
+RECIPE_curse_shroud,"Їдальня — «Поминки»: спрацює, коли родина сидить за столом; лякає кожного за столом."
+RECIPE_curse_stillness,"Їдальня — «Усі голови обертаються»: спрацює, коли донька їсть за столом."
+RECIPE_curse_clatter,"Кухня — «Вежа»: спрацює, коли бабуся куховарить."
+RECIPE_curse_flicker,"Майстерня — «Постать у мерехтінні»: спрацює, коли батько працює за верстатом."
+RECIPE_curse_claret,"Спальня батьків — «Калюжа»: спрацює, коли батько й мати сплять."
+RECIPE_curse_doll,"Дитяча — «Чаювання»: спрацює, коли донька грається в ляльки."
+RECIPE_curse_static,"Дитяча — «Жінка в екрані»: спрацює, коли син сидить за комп'ютером."
+REASON_anomaly,жах
+CURSE_REFUSED_UNKNOWN,Це не прокляття.
+CURSE_REFUSED_NOT_HELD,Такого прокляття немає з собою.
+CURSE_REFUSED_DISABLED,Це прокляття ще не діє.
+CURSE_REFUSED_KNOT,Спершу зв'яжи коріння з цією кімнатою.
+CURSE_REFUSED_BUSY,Уже накладаю інше прокляття.
+CURSE_REFUSED_ROOM,Це прокляття для іншої кімнати.
+CURSE_REFUSED_SPOT,Сюди це прокляття не покласти.
+CURSE_REFUSED_FIRED,Сьогодні це вже спрацювало.
+CURSE_REFUSED_PLACED,Це прокляття вже чекає в кімнаті.
+CURSE_REFUSED_CURSED,Ця річ уже проклята.
+CURSE_REFUSED_SOMEONE,Тут хтось є.
+CURSE_REFUSED_ENERGY,Замало сил для прокляття.
+ANOMALY_tower,Вежа
+ANOMALY_flicker,Постать у мерехтінні
+ANOMALY_puddle,Калюжа
+ANOMALY_tea_party,Чаювання
+ANOMALY_screen,Жінка в екрані
+ANOMALY_wake,Поминки
+ANOMALY_heads_turn,Усі голови обертаються
+ANOMALY_tricycle,Триколісний велосипед їде сам
+ANOMALY_girl,Дівчинка біля сходів
+ANOMALY_WHEN_tower,коли бабуся куховарить
+ANOMALY_WHEN_flicker,коли батько працює за верстатом
+ANOMALY_WHEN_puddle,коли батько й мати сплять
+ANOMALY_WHEN_tea_party,коли донька грається в ляльки
+ANOMALY_WHEN_screen,коли син сидить за комп'ютером
+ANOMALY_WHEN_wake,коли родина сидить за столом
+ANOMALY_WHEN_heads_turn,коли донька їсть за столом
+ANOMALY_WHEN_tricycle,коли донька катається на велосипеді
+ANOMALY_WHEN_girl,коли хтось проходить повз сходи
+SPOT_ON_hide_kitchen_table,кухонний стіл
+SPOT_ON_hide_kitchen_counter_1,кухонну стільницю
+SPOT_ON_hide_workshop_crate_3,ящик
+SPOT_ON_hide_workshop_workbench,верстат
+SPOT_ON_hide_parents_bedroom_bed,ліжко батьків
+SPOT_ON_hide_parents_bedroom_wardrobe_2,шафу
+SPOT_ON_hide_children_bedroom_toy_box_4,скриню з іграшками
+SPOT_ON_hide_children_bedroom_bed,дитяче ліжко
+SPOT_ON_hide_dining_room_table,обідній стіл
+SPOT_ON_hide_dining_room_sideboard_1,сервант
+SPOT_ON_hide_hall_chest_5,скриню
+SPOT_ON_hide_hall_stairs,сходи
+CURSE_TIP,%s — %s
+CURSE_REFUSED_RANGE,Підлетіть ближче до цієї речі.
+CURSE_LINE,Прокляття: %s
+CURSE_LINE_ARMED,%s (чекає)
+CURSE_LINE_CASTING,%s (накладаю…)
+LOG_CURSE_CASTING,Накладаю прокляття на %s…
+LOG_CURSE_PLACED,Прокляття покладено на %s.
+LOG_CURSE_FIZZLED,Мене помітили — прокляття розвіялося.
+LOG_CURSE_CANCELLED,"Я відлетів, прокляття повернулося до мене."
+LOG_ANOMALY_FIRED,Спрацювало: %s!
+LOG_CURSES_EXPIRED,Світанок — прокляття згасли: %s.
+LOG_CURSES_WIPED,Прибирання змело прокляття: %s.
+CURSE_HINT,"Перетягніть прокляття на меблі, де можна сховатися."
+CURSE_REFUSED_ABSENT,Прокляття зараз не подіє. %s
+CURSE_REFUSED_ACTIVITY,Не зараз. %s
+CURSE_NEEDS_tower,Бабуся має куховарити на кухні.
+CURSE_NEEDS_flicker,Батько має працювати за верстатом у майстерні.
+CURSE_NEEDS_puddle,Батько й мати мають спати у своїй спальні.
+CURSE_NEEDS_tea_party,Донька має гратися в ляльки в дитячій.
+CURSE_NEEDS_screen,Син має сидіти за комп'ютером у дитячій.
+CURSE_NEEDS_wake,Родина має сидіти за столом в їдальні.
+CURSE_NEEDS_heads_turn,Донька має їсти за столом в їдальні.
+CURSE_NEEDS_tricycle,Донька має кататися на велосипеді в холі.
+CURSE_NEEDS_girl,Хтось має проходити повз сходи в холі.
+LOG_CURSE_REFUNDED,Прокляття не спрацювало й повернулося до мене. %s
+ROOTS_OPENS,Відкриває: %s

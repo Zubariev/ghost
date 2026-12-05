@@ -69,6 +69,8 @@ var _meal_missed_while_cooking: bool = false
 var _food_late: bool = false
 ## Per NPC: the meal being eaten is late food.
 var _eating_late: Dictionary[String, bool] = {}
+## Per NPC: tonight's sleep penalty was replaced by an anomaly's hit (the puddle, sprint 004).
+var _sleep_waived: Dictionary[String, bool] = {}
 
 
 func _init(rules: Dictionary, house: HouseState, routines: Array[NpcRoutine]) -> void:
@@ -125,6 +127,18 @@ func is_broken(npc_id: String) -> bool:
 ## while Broken, like every penalty.
 func apply_penalty(npc_id: String, amount: int, reason: String) -> void:
 	_change(npc_id, -amount, reason)
+
+
+## Replaces this night's sleep penalty ([code]sleep_late[/code] / [code]sleep_skipped[/code]) for
+## [param npc_id]: an anomaly that hit them in their sleep (the puddle, sprint 004, curse rule 8)
+## counts as their poor night, so the two never stack. Cleared when their next sleep starts.
+func waive_sleep_penalty(npc_id: String) -> void:
+	_sleep_waived[npc_id] = true
+
+
+## True while [param npc_id]'s sleep penalty for this night is waived.
+func is_sleep_penalty_waived(npc_id: String) -> bool:
+	return _sleep_waived.get(npc_id, false)
 
 
 ## Sets morale directly (debug tools and tests); Broken and the win are checked as usual.
@@ -195,6 +209,8 @@ func _on_activity_started(activity: Activity, npc_id: String) -> void:
 		_meal_missed_while_cooking = false
 	if activity.category == "meal":
 		_eating_late[npc_id] = _food_late
+	if activity.category == "sleep":
+		_sleep_waived.erase(npc_id)   # a waiver covers one night only
 
 
 func _on_activity_completed(activity: Activity, npc_id: String) -> void:
@@ -202,7 +218,7 @@ func _on_activity_completed(activity: Activity, npc_id: String) -> void:
 		return
 	if activity.category == "sleep":
 		var late_by: int = posmod(_started_at[npc_id] - activity.start_minute, GameClock.MINUTES_PER_DAY)
-		if late_by > int(_penalties.get("sleep_late_after_minutes", 30)):
+		if late_by > int(_penalties.get("sleep_late_after_minutes", 30)) and not _sleep_waived.get(npc_id, false):
 			_change(npc_id, -int(_penalties.get("sleep_late", 0)), "sleep_late")
 	var good: bool = not _bad[npc_id]
 	if activity.category == "meal":
@@ -220,7 +236,8 @@ func _on_activity_skipped(activity: Activity, _work_done: int, npc_id: String) -
 			_meal_missed_while_cooking = true
 			_change(npc_id, -int(_penalties.get("missed_meal", 0)), "missed_meal")
 		"sleep":
-			_change(npc_id, -int(_penalties.get("sleep_skipped", 0)), "sleep_skipped")
+			if not _sleep_waived.get(npc_id, false):
+				_change(npc_id, -int(_penalties.get("sleep_skipped", 0)), "sleep_skipped")
 
 
 func _on_task_completed(_task: HouseTask, npc_id: String) -> void:
@@ -321,7 +338,7 @@ func save_state() -> Dictionary:
 		"recover": _recover_minutes.duplicate(), "charged": _charged.duplicate(), "bad": _bad.duplicate(),
 		"dark": _dark_charged.duplicate(), "started_at": _started_at.duplicate(), "minute": _minute, "total": _total,
 		"starting": _starting, "meal_missed": _meal_missed_while_cooking, "food_late": _food_late,
-		"eating_late": _eating_late.duplicate()}
+		"eating_late": _eating_late.duplicate(), "sleep_waived": _sleep_waived.duplicate()}
 
 
 ## Restores [method save_state]'s data, without emitting signals.
@@ -342,3 +359,4 @@ func load_state(data: Dictionary) -> void:
 	_meal_missed_while_cooking = bool(data["meal_missed"])
 	_food_late = bool(data["food_late"])
 	_eating_late.assign(data["eating_late"])
+	_sleep_waived.assign(data.get("sleep_waived", {}))   # none before sprint 004

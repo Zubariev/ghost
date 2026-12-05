@@ -10,6 +10,9 @@
 ##   middle; [method take_result] moves the whole result to the inventory, or leaves it.
 ## [br]- The tree has a level ([member tier]); each upgrade is paid from the inventory and unlocks
 ##   the recipes of its level. New recipes and upgrades are data only.
+## [br]- A recipe may also name a roots [code]node[/code] (sprint 004, S4-02: curses tied to
+##   room-bond knots); it stays locked until that node is owned. The roots
+##   ([CraftingProgression]) pass their owned nodes in ([method set_owned_nodes]); not saved here.
 ## [br]- Nothing is lost: a unit that no longer fits the inventory stays on the board, and the
 ##   board, the result and the level are saved ([method save_state]).
 ##
@@ -35,6 +38,7 @@ var _slots: Array[Dictionary] = []
 var _result: Dictionary = {"item": "", "count": 0}
 var _recipes: Array[Dictionary] = []
 var _upgrades: Array[Dictionary] = []
+var _owned_nodes: Dictionary = {}   # roots node id -> true (set by the progression)
 
 
 func _init(config: Dictionary, loot: GhostLoot) -> void:
@@ -133,9 +137,26 @@ func recipe(recipe_id: String) -> Dictionary:
 	return {}
 
 
+## True when the tree's level has reached the recipe's tier and its roots node, if it names one,
+## is owned.
 func is_unlocked(recipe_id: String) -> bool:
 	var r: Dictionary = recipe(recipe_id)
-	return not r.is_empty() and int(r.get("tier", 0)) <= tier
+	if r.is_empty() or int(r.get("tier", 0)) > tier:
+		return false
+	return required_node(recipe_id).is_empty() or _owned_nodes.has(required_node(recipe_id))
+
+
+## The roots node id the recipe needs (data [code]node[/code]), or "" when it needs none.
+func required_node(recipe_id: String) -> String:
+	return String(recipe(recipe_id).get("node", ""))
+
+
+## Tells the board which roots nodes are owned ([param ids]); recipes tied to them unlock.
+func set_owned_nodes(ids: Array) -> void:
+	_owned_nodes.clear()
+	for id: Variant in ids:
+		_owned_nodes[String(id)] = true
+	changed.emit()
 
 
 ## True when the board holds at least what the recipe needs, of each ingredient.

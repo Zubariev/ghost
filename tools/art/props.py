@@ -134,6 +134,14 @@ T = {
  "sawhorse": ({"": "workshop/sawhorse.png"}, 1.0, 0.65, 0, {"out": "workshop/sawhorse"}),
  "plank_stack": ({"": "workshop/plank_stack_v2_clean.png"}, 1.3, 0.45, 0, {"out": "workshop/plank_stack"}),   # prompt #21
 }
+# Props whose painting is not generated yet (sprint 004): joined to T once the source exists, so
+# `props.py cut hanging_bulb` cuts it and merge adds its sprite; until then the game draws a code
+# placeholder (src/game/art/anomaly_flicker.gd) and merge skips it. Width x height of the whole
+# image (cord included), lift = how high its bottom (the bulb) hangs; furniture.json places it.
+PENDING = {
+ "hanging_bulb": ({"": "workshop/hanging_bulb.png"}, 0.2, 0.95, 1.85, {"out": "workshop/hanging_bulb"}),   # S4-05, the figure in the flicker
+}
+T.update({k: v for k, v in PENDING.items() if all(os.path.exists(SRC + "/" + p) for p in v[0].values())})
 # A prop whose replacement image is still being painted names it in "next": (source, width m,
 # height m). While that file is missing the current row is cut; once it is saved, re-running
 # `props.py cut <key>` cuts the new image instead (2026-12-04: the double beds seen from the foot end).

@@ -59,6 +59,7 @@ static func from_data_files(scenario_start: bool = true) -> HouseSim:
 	for path: String in SCHEDULE_PATHS:
 		var routine := NpcRoutine.new(Schedule.from_dict(JsonData.read(path)), house_state, step_minutes, task_board)
 		routine.people_slowest = float(rules.get("people_slowest", 1.0))
+		routine.flee_speed = float(rules.get("flee_speed", 1.0))
 		npc_routines.append(routine)
 	return HouseSim.new(game_clock, house_state, task_board, npc_routines, JsonData.read(MORALE_PATH))
 

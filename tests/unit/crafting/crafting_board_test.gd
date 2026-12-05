@@ -278,3 +278,38 @@ func test_every_change_is_announced() -> void:
 	_board.place_unit(0, "thread")   # refused
 	_board.return_unit(0)
 	assert_int(changes.size()).is_equal(2)
+
+
+# --- recipes tied to a roots node (sprint 004, S4-02: curses unlocked by room-bond knots) --------
+
+func _make_with_node_recipe() -> void:
+	var config: Dictionary = _config()
+	config["recipes"].append({"id": "knot_tonic", "result": "tonic", "amount": 1, "tier": 0, "node": "R2",
+		"ingredients": {"dust": 1}})
+	_loot = GhostLoot.new(_loot_config())
+	_board = CraftingBoard.new(config, _loot)
+
+
+func test_a_recipe_tied_to_a_node_is_locked_until_that_node_is_owned() -> void:
+	_make_with_node_recipe()
+	_loot.add("dust", 1)
+	_board.place_unit(0, "dust")
+	assert_bool(_board.is_unlocked("knot_tonic")).is_false()
+	assert_bool(_board.craft("knot_tonic")).is_false()
+	_board.set_owned_nodes(["R1"])
+	assert_bool(_board.is_unlocked("knot_tonic")).is_false()
+	_board.set_owned_nodes(["R1", "R2"])
+	assert_bool(_board.is_unlocked("knot_tonic")).is_true()
+	assert_bool(_board.craft("knot_tonic")).is_true()
+	_board.set_owned_nodes([])
+	assert_bool(_board.is_unlocked("knot_tonic")).is_false()
+	# a recipe without a node does not care
+	assert_bool(_board.is_unlocked("tonic")).is_true()
+
+
+func test_owning_new_nodes_is_announced() -> void:
+	_make_with_node_recipe()
+	var seen: Array[int] = [0]
+	_board.changed.connect(func() -> void: seen[0] += 1)
+	_board.set_owned_nodes(["R2"])
+	assert_int(seen[0]).is_equal(1)

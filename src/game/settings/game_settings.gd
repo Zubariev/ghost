@@ -26,6 +26,8 @@ var show_morale_floats: bool = true
 ## "Менше руху" (sprint 002, user decision 2026-11-27): screens cut instead of sliding and glow
 ## instead of pulsing (the roots screen, design/ux/roots-progression.md).
 var reduced_motion: bool = false
+## One-time hints already shown (ids, e.g. "curse": the first curse in the bar, sprint 004 S4-03).
+var hints_seen: Array[String] = []
 ## Volumes 0..1 (2026-11-29, /team-audio): all sound, the music, the sounds (effects and the
 ## interface), the atmosphere (room ambience and loops). 0 mutes.
 var volume_master: float = 1.0
@@ -51,6 +53,10 @@ static func from_config(config: ConfigFile) -> GameSettings:
 	s.show_help_at_start = bool(config.get_value("game", "show_help_at_start", s.show_help_at_start))
 	s.show_morale_floats = bool(config.get_value("game", "show_morale_floats", s.show_morale_floats))
 	s.reduced_motion = bool(config.get_value("game", "reduced_motion", s.reduced_motion))
+	var seen: Variant = config.get_value("game", "hints_seen", [])
+	if seen is Array:
+		for id: Variant in seen:
+			s.hints_seen.append(String(id))
 	for key: String in AUDIO_BUSES:
 		s.set(key, clampf(float(config.get_value("audio", key, s.get(key))), 0.0, 1.0))
 	return s
@@ -64,6 +70,7 @@ func to_config() -> ConfigFile:
 	config.set_value("game", "show_help_at_start", show_help_at_start)
 	config.set_value("game", "show_morale_floats", show_morale_floats)
 	config.set_value("game", "reduced_motion", reduced_motion)
+	config.set_value("game", "hints_seen", hints_seen)
 	for key: String in AUDIO_BUSES:
 		config.set_value("audio", key, get(key))
 	return config
@@ -88,7 +95,7 @@ func equals(other: GameSettings) -> bool:
 		and show_help_at_start == other.show_help_at_start and show_morale_floats == other.show_morale_floats \
 		and reduced_motion == other.reduced_motion and volume_master == other.volume_master \
 		and volume_music == other.volume_music and volume_sounds == other.volume_sounds \
-		and volume_ambience == other.volume_ambience
+		and volume_ambience == other.volume_ambience and hints_seen == other.hints_seen
 
 
 ## A copy to edit without touching these settings.

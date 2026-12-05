@@ -167,3 +167,56 @@ func test_a_board_change_is_still_passed_on_as_a_progression_change() -> void:
 	_prog.changed.connect(func() -> void: seen[0] += 1)
 	_board.changed.emit()
 	assert_int(seen[0]).is_equal(1)
+
+
+# --- recipes tied to a node (sprint 004, S4-02: curses unlocked by room-bond knots) -------------
+
+func _board_with_node_recipe() -> Dictionary:
+	var config: Dictionary = _board_config()
+	config["recipes"].append({"id": "g1_tonic", "result": "dust", "amount": 1, "tier": 0, "node": "G1",
+		"ingredients": {"bone": 1}})
+	return config
+
+
+func test_unlocking_a_node_unlocks_the_recipes_tied_to_it() -> void:
+	var loot := GhostLoot.new(_loot_config())
+	var board := CraftingBoard.new(_board_with_node_recipe(), loot)
+	var prog := CraftingProgression.new(_prog_config(), board, loot)
+	assert_bool(board.is_unlocked("g1_tonic")).is_false()
+	loot.add("bone", 2)
+	loot.add("dust", 3)
+	assert_bool(prog.unlock("T1")).is_true()
+	assert_bool(board.is_unlocked("g1_tonic")).is_false()
+	assert_bool(prog.unlock("G1")).is_true()
+	assert_bool(board.is_unlocked("g1_tonic")).is_true()
+
+
+func test_a_loaded_save_unlocks_the_recipes_of_its_owned_nodes() -> void:
+	var loot := GhostLoot.new(_loot_config())
+	var board := CraftingBoard.new(_board_with_node_recipe(), loot)
+	var prog := CraftingProgression.new(_prog_config(), board, loot)
+	board.tier = 1
+	prog.load_state({"owned": ["G1"]})
+	assert_bool(board.is_unlocked("g1_tonic")).is_true()
+	prog.load_state({})
+	assert_bool(board.is_unlocked("g1_tonic")).is_false()
+
+
+func test_unlocking_a_node_is_announced_once() -> void:
+	var seen: Array[int] = [0]
+	_prog.changed.connect(func() -> void: seen[0] += 1)
+	_loot.add("bone", 2)
+	_loot.add("dust", 3)
+	_prog.unlock("T1")
+	_prog.unlock("G1")
+	assert_int(seen[0]).is_equal(2)
+
+
+func test_the_checker_finds_a_recipe_tied_to_an_unknown_or_trunk_node() -> void:
+	var board_config: Dictionary = _board_with_node_recipe()
+	assert_array(Array(CraftingProgression.check(_prog_config(), board_config))).is_empty()
+	board_config["recipes"].append({"id": "lost", "result": "dust", "tier": 0, "node": "Q9", "ingredients": {"bone": 1}})
+	board_config["recipes"].append({"id": "trunked", "result": "dust", "tier": 0, "node": "T1", "ingredients": {"bone": 1}})
+	var problems: String = "\n".join(CraftingProgression.check(_prog_config(), board_config))
+	assert_str(problems).contains("lost: unknown node 'Q9'")
+	assert_str(problems).contains("trunked: node 'T1' is a tree level")

@@ -3,8 +3,9 @@
 ##
 ## Layout (1280 × 720): the hollow's bark rim fills the screen; in its dark middle an inverted
 ## pentagram with an ingredient slot on each of its five points and the result slot at its centre.
-## Left: the recipe list (locked recipes show as "???" with the level that opens them) and the
-## selected recipe's needs. Bottom: the ghost's slot bar, with the Craft button just above it.
+## Left: the recipe list (locked recipes show as "???" with the level that opens them; a recipe
+## tied to a roots node, such as a curse, is not listed until that node is owned; curses are listed
+## last under their own heading; the list scrolls) and the selected recipe's needs. Bottom: the ghost's slot bar, with the Craft button just above it.
 ## Top right: the tree's level and its next upgrade.
 ##
 ## Every action goes through [CraftingBoard] and [GhostLoot]; the screen keeps no state of its own
@@ -34,6 +35,8 @@ const BAR_SLOT := Vector2(52, 52)
 const BAR_GAP: float = 6.0
 const BAR_Y: float = 640.0
 const LIST_RECT := Rect2(24, 70, 300, 600)
+## Height of the scrolling recipe list (the selected recipe's needs start below it).
+const LIST_HEIGHT: float = 290.0
 ## Drag data from a pentagram point / the centre (the bottom bar uses [constant GameHud.DRAG_UNIT]).
 const DRAG_BOARD_UNIT: String = "board_unit"
 const DRAG_RESULT: String = "board_result"
@@ -254,11 +257,15 @@ func _build() -> void:
 	var panel := _label(LIST_RECT.position + Vector2(0, -44), LIST_RECT.size.x, 24, Palette.SB_CREAM)
 	panel.text = tr("CRAFT_RECIPES")
 	UiFonts.use(panel, "title")
+	var scroll := ScrollContainer.new()   # sprint 004 (S4-02): the curses made the list longer than its room
+	scroll.position = LIST_RECT.position
+	scroll.size = Vector2(LIST_RECT.size.x + 12, LIST_HEIGHT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_root.add_child(scroll)
 	_list = VBoxContainer.new()
-	_list.position = LIST_RECT.position
 	_list.custom_minimum_size = Vector2(LIST_RECT.size.x, 0)
 	_list.add_theme_constant_override(&"separation", 6)
-	_root.add_child(_list)
+	scroll.add_child(_list)
 	_details = _label(LIST_RECT.position + Vector2(0, 300), LIST_RECT.size.x, 15, Palette.SB_CREAM)
 	_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# the tree's level, its next upgrade, closing
@@ -333,7 +340,17 @@ func _refresh() -> void:
 	for child: Node in _list.get_children():
 		child.queue_free()
 	var ready: Array[String] = _board.ready_recipes()
-	for r: Dictionary in _board.recipes():
+	for r: Dictionary in _listed_recipes(false):
+		_list.add_child(_recipe_row(r, ready.has(String(r["id"]))))
+	var curses: Array[Dictionary] = _listed_recipes(true)
+	if not curses.is_empty():
+		var heading := Label.new()
+		heading.text = tr("CRAFT_CURSES")
+		UiFonts.use(heading, "title")
+		heading.add_theme_font_size_override(&"font_size", 17)
+		heading.add_theme_color_override(&"font_color", Palette.SB_GHOST)
+		_list.add_child(heading)
+	for r: Dictionary in curses:
 		_list.add_child(_recipe_row(r, ready.has(String(r["id"]))))
 	_details.text = _details_text()
 	_craft_button.disabled = not ready.has(_selected)
@@ -342,6 +359,19 @@ func _refresh() -> void:
 	_upgrade_cost.text = tr("CRAFT_UPGRADE_MAX") if up.is_empty() else tr("CRAFT_UPGRADE_COST") % _cost_text(up["cost"])
 	_upgrade_button.visible = not up.is_empty()
 	_upgrade_button.disabled = not _board.can_upgrade()
+
+
+## The recipes to list, in data order: curses ([param curses] true) or the rest. A recipe tied
+## to a roots node is left out until it is unlocked (sprint 004, S4-02: no curse without its knot).
+func _listed_recipes(curses: bool) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for r: Dictionary in _board.recipes():
+		var id: String = String(r["id"])
+		if not _board.required_node(id).is_empty() and not _board.is_unlocked(id):
+			continue
+		if (_loot.kind_of(String(r["result"])) == "curse") == curses:
+			out.append(r)
+	return out
 
 
 func _recipe_row(r: Dictionary, ready: bool) -> Control:
@@ -364,8 +394,9 @@ func _recipe_row(r: Dictionary, ready: bool) -> Control:
 			ItemArt.draw(row, _loot.icon(String(r["result"])), Vector2(24, 22), 34)
 			var amount: int = int(r.get("amount", 1))
 			var name: String = tr(_loot.name_key(String(r["result"]))) + (" ×%d" % amount if amount > 1 else "")
+			var curse: bool = _loot.kind_of(String(r["result"])) == "curse"
 			row.draw_string(font, Vector2(50, 28), name, HORIZONTAL_ALIGNMENT_LEFT, LIST_RECT.size.x - 56, 17,
-				Palette.SB_CANDLELIGHT if ready else Palette.SB_CREAM)
+				Palette.SB_CANDLELIGHT if ready else (Palette.SB_GHOST if curse else Palette.SB_CREAM))
 		else:
 			row.draw_string(font, Vector2(14, 28), tr("CRAFT_LOCKED") % int(r.get("tier", 0)), HORIZONTAL_ALIGNMENT_LEFT,
 				LIST_RECT.size.x - 20, 15, Color(Palette.SB_CREAM, 0.45)))

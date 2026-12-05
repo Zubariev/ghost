@@ -45,6 +45,8 @@ const LIGHT_GLOW := Color(Palette.SB_FIRE_CORE.r * 1.6, Palette.SB_FIRE_CORE.g *
 
 var _prog: CraftingProgression
 var _loot: GhostLoot
+## Curse item id -> anomaly id, for the "Відкриває" line ([method curse_anomalies]).
+var _curse_anomalies: Dictionary = {}
 var _layout: RootsLayout
 ## The painted roots and knots; null = plain shapes.
 var _art: RootsArt
@@ -92,6 +94,7 @@ func open(progression: CraftingProgression, loot: GhostLoot, reduced_motion: boo
 		return
 	_prog = progression
 	_loot = loot
+	_curse_anomalies = curse_anomalies(JsonData.read(AnomalySystem.PATH))
 	_reduced_motion = reduced_motion
 	_layout = RootsLayout.new({"branches": _prog.branches(), "nodes": _prog.nodes()})
 	_art = _painted()
@@ -108,6 +111,27 @@ func open(progression: CraftingProgression, loot: GhostLoot, reduced_motion: boo
 		_root.position.y = SCREEN.y   # the view sinks from the hollow into the soil
 		_tween = create_tween()
 		_tween.tween_property(_root, "position:y", 0.0, SLIDE_SECONDS).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+## The "Відкриває: …" line of a node's details (user decision 2026-12-05: the knots show the curses
+## they unlock): each item of [param items] by name, a curse with its anomaly's name
+## ([param anomaly_of]: curse item id -> anomaly id); "" when it unlocks none.
+static func opens_line(items: Array[String], anomaly_of: Dictionary, loot: GhostLoot) -> String:
+	var names: Array[String] = []
+	for item: String in items:
+		var name: String = TranslationServer.translate(loot.name_key(item))
+		if anomaly_of.has(item):
+			name = "%s (%s)" % [name, TranslationServer.translate("ANOMALY_" + String(anomaly_of[item]))]
+		names.append(name)
+	return "" if names.is_empty() else CurseTargeting.fill(TranslationServer.translate("ROOTS_OPENS"), ", ".join(names))
+
+
+## Curse item id -> anomaly id, from the anomaly data ([constant AnomalySystem.PATH]).
+static func curse_anomalies(config: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for a: Variant in config.get("anomalies", []):
+		out[String((a as Dictionary).get("curse", ""))] = String((a as Dictionary).get("id", ""))
+	return out
 
 
 ## Steps back to the hollow.
@@ -372,6 +396,9 @@ func _refresh() -> void:
 	var state: CraftingProgression.NodeState = _prog.state(_selected)
 	_name.text = tr(String(node.get("name", _selected)))
 	_text.text = tr(String(node.get("name", _selected)) + "_TEXT")
+	var opens: String = opens_line(_prog.unlocked_items(_selected), _curse_anomalies, _loot)
+	if not opens.is_empty():
+		_text.text += "\n" + opens
 	var parts: Array[String] = []
 	var price: Dictionary = _prog.cost(_selected)
 	for item: String in price:

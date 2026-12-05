@@ -68,6 +68,7 @@ var _stealth: StealthSystem
 var _motion: FamilyMotion
 var _energy: GhostEnergy
 var _casting: GhostCasting
+var _anomalies: AnomalyHooks   # curses and room anomalies (sprint 004, S4-01); API: AnomalySystem
 var _loot: GhostLoot
 ## Items dragged from the slot bar onto the ghost (sprint 001, phase C).
 var _item_use: GhostItemUse
@@ -187,6 +188,8 @@ func _ready() -> void:
 	_energy.modifiers = _modifiers
 	_loot.modifiers = _modifiers
 	_stealth.modifiers = _modifiers
+	_anomalies = AnomalyHooks.attach(_sim, _energy, _loot, _progression, _stealth, _navigator)
+	_stage.watch_anomalies(_anomalies.system)   # the tower, the figure in the flicker (S4-04/05)
 	_spider_cfg = JsonData.read(SpiderTrade.SPIDER_PATH)
 	_spider = SpiderTrade.new(_spider_cfg, _loot)
 	_spider_eco = SpiderEcology.new(_spider_cfg.get("ecology", {}))
@@ -247,6 +250,7 @@ func _ready() -> void:
 		_hud.add_log(tr("ROOTS_UNLOCKED") % tr(String(_progression.node(id).get("name", id))))
 		_refresh_slots())
 	_connect_events()
+	CurseUi.attach(self, _hud, _stage, _anomalies, _navigator, _loot, _hide_range, GameSettings.PATH if _capture_dir().is_empty() else "")   # curses by drag (S4-03)
 	_sound = SoundBoard.attach(self, _sim, _navigator, _motion, _loot, _hud, _craft_screen, _stealth)
 	_update_view()
 	_hud.show_day_card(_sim.clock.day_number())
@@ -786,8 +790,9 @@ func _update_energy(minutes: float) -> void:
 		return
 	var room: RoomState = _sim.house.rooms[_navigator.room_id]
 	_energy.regenerate(minutes, not _stealth.hidden_in.is_empty(), room.light == RoomState.Light.DARK,
-		room.temperature == RoomState.Temperature.COLD, _casting.is_casting())
+		room.temperature == RoomState.Temperature.COLD, _casting.is_casting() or _anomalies.system.is_casting())
 	_casting.update(minutes)
+	_anomalies.update(minutes)   # a curse being placed (sprint 004)
 
 
 func _connect_events() -> void:
@@ -928,7 +933,8 @@ func save_state() -> Dictionary:
 		"motion": _motion.save_state(), "game": {"monocle": _monocle.found, "monocle_state": _monocle.save_state(), "monocle_rng": _monocle_rng.state,
 			"key_events": _key_events.duplicate()},
 		"crafting": _crafting.save_state(), "progression": _progression.save_state(), "effects": _effects.save_state(),
-		"spider": _spider_eco.save_state(), "respawns": _respawns.save_state()}
+		"spider": _spider_eco.save_state(), "respawns": _respawns.save_state(),
+		"anomalies": _anomalies.system.save_state()}
 
 
 ## How the save shows in the list: day, time, the ghost's room, the family's resolve.
@@ -947,6 +953,7 @@ func load_state(data: Dictionary) -> void:
 	if data.has("crafting"):   # saves from before sprint 001 have no crafting tree
 		_crafting.load_state(data["crafting"])
 	_progression.load_state(data.get("progression", {}))   # none before sprint 002
+	_anomalies.system.load_state(data.get("anomalies", {}))   # none before sprint 004
 	_energy.load_state(data["energy"])
 	_loot.load_state(data["loot"])
 	_stats.load_state(data["stats"])
@@ -1075,6 +1082,12 @@ func _run_capture(dir: String) -> void:
 	if OS.get_cmdline_user_args().has("--routines-test"):
 		await _run_routines_test(dir)
 		get_tree().quit()
+		return
+	if OS.get_cmdline_user_args().has("--curse-test"):
+		await CurseCaptures.new(self).run_curse_test(dir)   # quits when done (S4-03)
+		return
+	if OS.get_cmdline_user_args().has("--anomaly-test"):
+		await AnomalyCaptures.new(self).run_anomaly_test(dir)   # quits when done (sprint 004)
 		return
 	if OS.get_cmdline_user_args().has("--props-test"):
 		await PropsCaptures.new(self).run_props_test(dir)   # moved out with the window swing frames (2026-12-04)

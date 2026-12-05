@@ -52,6 +52,8 @@ var _door_inset: float
 var _stagger: float
 ## Nobody moves faster than this many times their own pace, even when far behind.
 var _max_rush: float = INF
+## Steps per metre while fleeing, times the usual (movement.json flee_step_rate, 2026-12-05).
+var _flee_step_rate: float = 1.0
 ## Head-turn rules (empty = no glances) and their random source.
 var _glance: Dictionary = {}
 var _glance_rng := RandomNumberGenerator.new()
@@ -73,6 +75,7 @@ func _init(routines: Array[NpcRoutine], house: HouseState, layout: RoomLayout, p
 	_door_inset = float(config.get("door_inset", 0.12))
 	_stagger = maxf(0.0, float(config.get("stagger_minutes", 0.15)))
 	_max_rush = maxf(1.0, float(config.get("max_rush", INF)))
+	_flee_step_rate = maxf(0.1, float(config.get("flee_step_rate", 1.0)))
 	for room_id: String in config.get("stairs", {}):
 		var path: Array = config["stairs"][room_id].get("path", [])
 		if path.size() >= 2:   # a stair path needs a start and an end (code review 2026-11-29)
@@ -163,6 +166,8 @@ func person(index: int, room_id: String) -> Dictionary:
 		placed["marker"] = walker["marker"]
 	if _on_stairs(walker):
 		placed["climb"] = true
+	if String(walker["pose"]) == "walk" and _routines[index].is_fleeing():
+		placed["walk_rate"] = _flee_step_rate   # a panicked run: quicker, shorter steps (2026-12-05)
 	var lift: float = float(walker.get("lift", 0.0))
 	var alpha: float = float(walker.get("alpha", 1.0))
 	if lift != 0.0 or alpha < 1.0:
@@ -171,9 +176,10 @@ func person(index: int, room_id: String) -> Dictionary:
 	return placed
 
 
-## Person [param index]'s pace right now: their own pace times the room they are in.
+## Person [param index]'s pace right now: their own pace times the room they are in, faster while
+## fleeing an anomaly ([method NpcRoutine.walk_pace_in], user feedback 2026-12-05).
 func pace(index: int) -> float:
-	return _routines[index].pace_in(String(_walkers[index]["room"]))
+	return _routines[index].walk_pace_in(String(_walkers[index]["room"]))
 
 
 ## The room person [param index] is shown in.

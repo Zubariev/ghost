@@ -10,6 +10,9 @@
 ## [br]- Every other node has its own [code]cost[/code] (paid from [GhostLoot], all or nothing) and
 ##   [code]effects[/code] ([GhostModifiers] entries). Owned branch nodes are saved by id.
 ## [br]- Adding a branch, node or room bond is data only.
+## [br]- A recipe may name a branch node ([code]node[/code] in recipes.json; sprint 004, S4-02:
+##   curses unlocked by room-bond knots): the owned nodes are passed to the board, which keeps
+##   that recipe locked until its node is owned.
 class_name CraftingProgression
 extends RefCounted
 
@@ -39,6 +42,7 @@ func _init(config: Dictionary, board: CraftingBoard, loot: GhostLoot) -> void:
 	# the signal's own emit, not a lambda: a lambda here holds this object, and the board holding it
 	# made a cycle that was never freed (leak at exit, 2026-11-27)
 	_board.changed.connect(changed.emit)
+	_board.set_owned_nodes([])
 
 
 ## The branches as in the data (id, colour, direction, coffin); a copy.
@@ -54,6 +58,16 @@ func nodes() -> Array[Dictionary]:
 ## The node [param id] as in the data, or {} when there is none.
 func node(id: String) -> Dictionary:
 	return _by_id.get(id, {})
+
+
+## The items whose recipes node [param id] unlocks ([code]node[/code] in recipes.json, sprint 004
+## S4-02: the curses of a room-bond knot), in recipe order.
+func unlocked_items(id: String) -> Array[String]:
+	var out: Array[String] = []
+	for r: Dictionary in _board.recipes():
+		if String(r.get("node", "")) == id:
+			out.append(String(r.get("result", r.get("id", ""))))
+	return out
 
 
 ## True for a trunk node: one of the tree's levels (it has a tier) rather than a branch node.
@@ -107,7 +121,7 @@ func unlock(id: String) -> bool:
 	for item: String in price:
 		_loot.remove(item, int(price[item]))
 	_owned[id] = true
-	changed.emit()
+	_sync_board()   # the board's changed is forwarded as ours
 	return true
 
 
@@ -139,14 +153,15 @@ func load_state(data: Dictionary) -> void:
 	for id: Variant in data.get("owned", []):
 		if _by_id.has(String(id)) and not is_trunk(String(id)):
 			_owned[String(id)] = true
-	changed.emit()
+	_sync_board()   # the board's changed is forwarded as ours
 
 
 # --- Data check -------------------------------------------------------------------------------
 
 ## Problems in progression data [param config] (with the board's recipes data
 ## [param board_config]): unknown branches or parents, cycles, trunk tiers without an upgrade,
-## branch nodes without a cost or an effect, invalid effects. Empty when the data is sound.
+## branch nodes without a cost or an effect, invalid effects, recipes tied to an unknown or trunk
+## node. Empty when the data is sound.
 static func check(config: Dictionary, board_config: Dictionary) -> PackedStringArray:
 	var problems := PackedStringArray()
 	var branch_ids: Array = (config.get("branches", []) as Array).map(func(b: Dictionary) -> String: return String(b["id"]))
@@ -177,6 +192,14 @@ static func check(config: Dictionary, board_config: Dictionary) -> PackedStringA
 			var bad: String = GhostModifiers.check(e)
 			if not bad.is_empty():
 				problems.append("%s: %s" % [id, bad])
+	for r: Dictionary in board_config.get("recipes", []):
+		var needs: String = String(r.get("node", ""))
+		if needs.is_empty():
+			continue
+		if not by_id.has(needs):
+			problems.append("%s: unknown node '%s'" % [r.get("id", "?"), needs])
+		elif (by_id[needs] as Dictionary).has("tier"):
+			problems.append("%s: node '%s' is a tree level (use tier)" % [r.get("id", "?"), needs])
 	for id: String in by_id:
 		if _in_cycle(id, by_id):
 			problems.append("%s: cycle in parents" % id)
@@ -204,6 +227,11 @@ func _is_owned(id: String) -> bool:
 	if n.has("tier"):
 		return _board.tier >= int(n["tier"])
 	return _owned.has(id)
+
+
+# Passes the owned branch nodes to the board (recipes tied to a node).
+func _sync_board() -> void:
+	_board.set_owned_nodes(_owned.keys())
 
 
 func _board_upgrades() -> Array[Dictionary]:

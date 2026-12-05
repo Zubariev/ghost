@@ -97,6 +97,11 @@ var ghost_point: Callable = func() -> Vector2: return Vector2(-9999, -9999)
 var bin_point: Callable = func() -> Vector2: return Vector2(-1, -1)
 ## Full-screen drop target for items dropped on the ghost; takes the mouse only while dragging.
 var _drop_layer: Control
+## Takes over the drags of curse items (sprint 004, S4-03): they go on furniture, never the ghost.
+## Set by [CurseUi]; null: every unit goes to the ghost or the bin as before.
+var curse_drops: CurseUi = null
+var _curse_line: Label
+var _curse_tip: Label
 var _effects_label: Label
 ## "Менше руху": the map's ghost marker does not breathe (sprint 003, S3-C1).
 var reduced_motion: bool = false
@@ -157,6 +162,8 @@ func setup(sim: HouseSim, navigator: GhostNavigator) -> void:
 	var top := _panel(Vector2(14, 10), Vector2(250, 0))
 	_clock = _label(top, 24, Color(1, 0.95, 0.85))
 	_room = _label(top, 16, Color(0.85, 0.85, 0.9))
+	_curse_line = _label(top, 14, Palette.SB_GHOST)   # "Прокляття: …" placed here (sprint 004, S4-03)
+	_curse_line.visible = false
 	_energy_bar = Control.new()
 	_energy_bar.custom_minimum_size = ENERGY_BAR_SIZE
 	_energy_bar.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -250,6 +257,10 @@ func setup(sim: HouseSim, navigator: GhostNavigator) -> void:
 	_prompt.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
 	_prompt.add_theme_constant_override(&"outline_size", 6)
 	_prompt.visible = false
+	_curse_tip = _label(self, 16, Palette.SB_CREAM)   # what a curse would do on the hovered spot (S4-03)
+	_curse_tip.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
+	_curse_tip.add_theme_constant_override(&"outline_size", 6)
+	_curse_tip.visible = false
 	# Collected materials: bottom-centre slot bar.
 	_slot_panel = _panel(Vector2.ZERO, Vector2.ZERO)
 	_slot_row = HBoxContainer.new()
@@ -567,15 +578,34 @@ func _drag_from_bar(_at: Vector2, slot: Control, index: int) -> Variant:
 
 
 func _can_drop(at: Vector2, data: Variant) -> bool:
+	if _is_curse_drag(data):
+		return _can_drop_on_bin(at, data) or curse_drops.can_drop_at(at, data)
 	return _can_drop_on_bin(at, data) or _can_drop_on_ghost(at, data)
 
 
 func _drop(at: Vector2, data: Variant) -> void:
-	match drop_target(data, at, ghost_point.call(), bin_point.call()):
+	match drop_route(data, _is_curse_drag(data), at, ghost_point.call(), bin_point.call()):
 		"bin":
 			items_dropped_on_bin.emit(String(data["item"]), int((data as Dictionary).get("count", 1)))
 		"ghost":
 			_drop_on_ghost(at, data)
+		"furniture":
+			curse_drops.drop_at(at, data)
+
+
+## Where a dropped unit goes: [method drop_target] for anything but a curse; a curse
+## ([param is_curse]) goes to the bin when let go on one, else to "furniture" — never the ghost
+## (sprint 004, S4-03). "" for anything that is not an inventory unit.
+static func drop_route(data: Variant, is_curse: bool, at: Vector2, ghost_at: Vector2, bin_at: Vector2) -> String:
+	if not is_curse:
+		return drop_target(data, at, ghost_at, bin_at)
+	if not (data is Dictionary and String((data as Dictionary).get("type", "")) == DRAG_UNIT):
+		return ""
+	return "bin" if accepts_bin_drop(data, at, bin_at, BIN_DROP_RADIUS) else "furniture"
+
+
+func _is_curse_drag(data: Variant) -> bool:
+	return curse_drops != null and curse_drops.is_curse_drag(data)
 
 
 ## Where a dropped unit goes: "ghost", "bin" or "" (neither ring). Where both rings take it, the
@@ -607,12 +637,41 @@ func _draw_drop_hint() -> void:
 	if _drop_layer.mouse_filter == Control.MOUSE_FILTER_IGNORE:
 		return
 	var at: Vector2 = ghost_point.call()
+	if _is_curse_drag(get_viewport().gui_get_drag_data()):
+		at = Vector2(-9999, -9999)   # a curse: no ring round the ghost (the room shows the spots)
 	var near: bool = _drop_layer.get_local_mouse_position().distance_to(at) <= GHOST_DROP_RADIUS
 	_drop_layer.draw_arc(at, GHOST_DROP_RADIUS, 0, TAU, 48, Color(Palette.SB_GHOST, 0.85 if near else 0.4), 3.0 if near else 2.0, true)
 	var bin: Vector2 = bin_point.call()   # the bin's own ring, warm, while it is within reach (sprint 003)
 	if bin.x >= 0.0:
 		var near_bin: bool = _drop_layer.get_local_mouse_position().distance_to(bin) <= BIN_DROP_RADIUS
 		_drop_layer.draw_arc(bin, BIN_DROP_RADIUS, 0, TAU, 48, Color(Palette.SB_CANDLELIGHT, 0.9 if near_bin else 0.45), 3.0 if near_bin else 2.0, true)
+
+
+## The "Curses: …" line under the room name ("" hides it) (sprint 004, S4-03).
+func set_curse_line(text: String) -> void:
+	_curse_line.text = text
+	_curse_line.visible = not text.is_empty()
+
+
+## The curse line's text ("" while hidden), for tests and captures.
+func curse_line() -> String:
+	return _curse_line.text if _curse_line.visible else ""
+
+
+## Shows [param text] beside [param at] (display px) while a curse is dragged over a spot; "" hides it.
+func set_curse_tip(text: String, at: Vector2) -> void:
+	_curse_tip.visible = not text.is_empty()
+	if text.is_empty():
+		return
+	_curse_tip.text = text
+	_curse_tip.reset_size()
+	_curse_tip.position = (at + Vector2(-_curse_tip.size.x * 0.5, -_curse_tip.size.y - 36.0)) \
+		.clamp(Vector2(8, 8), Vector2(1272, 712) - _curse_tip.size)
+
+
+## The pointer over the HUD (display px).
+func pointer() -> Vector2:
+	return _drop_layer.get_local_mouse_position()
 
 
 ## The ghost's running effects, one line each ("" hides the line) (sprint 001, phase E).

@@ -1,0 +1,397 @@
+{
+	"_source": "Room anomalies (design/anomalies.md, approved 2026-12-05) and the curse rules of production/sprints/sprint-004.md (user decisions 2026-12-05). Every number is a provisional balance value. place_energy: what placing a curse costs before room bonds (the roots' room-bond 'energy.action_cost' multiplier applies in its room under action_key: 20 -> 14); the 'energy above cost' rule applies. Per anomaly: room; knot (roots node that unlocks it); curse (inventory item id, shared with the crafting data); anchor (the furniture its visual plays on, sprint rule 9); hide_ids (the room's two hiding spots a curse may be placed on, assets/data/house/furniture.json); cast_minutes (the ghost hides that long while placing it); condition (when a placed curse fires: npcs = who may be hit, empty = anyone; activities = schedule activity ids, category = activity category, both empty = merely present in the room, walking included; require = 'any' (at least one matches) or 'all' (every listed npc matches)); hit (resolve lost by one target) and hit_each (by each target when several are hit); reaction (design/anomalies.md rule 7, user decisions 2026-12-05: the targets stop at once and stay terrified in place for the whole anomaly, then leave the room): flee, the anomaly runs until the room view says its visual has ended (tower: the chairs settled; flicker: last burst + fright), at any game speed, at most max_fright_minutes + max_fright_margin (safety cap; 'until_visual_end' = the visual's hold_minutes / to_hour_end end; the margin covers the settle fade at x4); with no room view (headless, sim-only, a game loaded mid-anomaly) delay_minutes instead (same 'until_visual_end' option; the flicker's length at x1), avoid_minutes (game minutes they keep out of the room, counted from the END of the anomaly), refuge (room they go to; default: the nearest room through a door); no reaction = they stay. aftermath (rule 8, user decision 2026-12-05 'flee, then fix'): real state set in the anomaly's room when it ends: lamps_off (every lamp out), dirty (the room dirty), windows_open (every window open); the family's normal tasks put it right. lamp_flicker (top level, presentation only, rule 8): while an anomaly runs every lamp in its room is shown lit or out at random per segment_seconds (lit_chance lit), never faster than max_flashes_per_second (photosensitivity: 3 flashes = 6 changes in any second; the code floors the segment at 1/6 s); reduced (reduced motion: long, mostly lit segments). enabled (false until its visual is built: a disabled anomaly cannot be placed and never fires). visual (presentation only, read by the room view's helpers AnomalyTower / AnomalyFlicker, sprint 004 S4-04/S4-05; never changes the logic): tower (user feedback 2026-12-05: only the room's own chairs, read from furniture.json, never duplicated): mode ('float' default: the chairs float around the room and settle back; 'stack' builds the tower on the table only with at least stack_from chairs), float (lift_m height, bob_m / bob_hz, drift_u / drift_v / drift_hz slow wander around the home spot, rot_deg / rot_hz slow turn, edge kept from the walls in floor units, shadow_m / shadow_alpha the faint ghost-cyan shadow, tint cold tint when up; all still with reduced motion except the slow rise and settle), rise_seconds (chairs lift off the floor, or drop into the stack from drop_m above), hold_minutes game minutes shown after firing (to_hour_end: kept to the end of that hour), fade_seconds (the chairs settle back, or the stack fades), fright_seconds (the targets play fright), wobble_deg / wobble_hz (the top sways most; none with reduced motion), table_top_m, hide_kinds (floor pieces not drawn while the tower stands), stack (sprite key, dx_m, centre_m above the table top, rot_deg), doors (the counter painting's door rects as fractions [x, y, w, h, hinge], each drawn as a dark opening with its painted door swung to a leaf fraction). flicker (user feedback 2026-12-05: the light cuts hard off and on like lightning): start_delay, flashes (bursts, one silhouette step each), patterns (per burst k = patterns[k % n]: seconds alternating dark, lit pop, dark ..., dark first and last), gap_seconds (lit between bursts), dark_level (total darkening of the room in a dark cut, split into a shell blackout and a veil, also the room grade), fright_seconds (after the last burst), reduced (gentle with reduced motion, photosensitivity: fewer, one slow dark per burst, not full dark), bulb (decor kind, height of the bulb in metres, pop_glow glow scale on a pop), silhouette (height_m, sprite once painted, window_depth scale outside the window, inside_v where it first stands inside, behind_uv offset from the father for the last burst, alpha (its near-black body), window_glow pale glass behind it in the first burst, veil (user feedback 2026-12-05: the part of dark_level laid over everything incl. the figure; the rest blacks out the room's shell under the depth-sorted furniture and people, so props in front of him stay dark shapes in front of him), glow_px / glow_alpha the very faint ghost-cyan glow hugging his outline (no halo beyond it), rim_alpha his thin ghost-cyan rim in the dark; in the room he is depth-sorted by his feet like a person).",
+	"place_energy": 20,
+	"action_key": "curse",
+	"morale_reason": "anomaly",
+	"lamp_flicker": {
+		"segment_seconds": 0.22,
+		"lit_chance": 0.45,
+		"max_flashes_per_second": 3,
+		"reduced": {
+			"segment_seconds": 1.5,
+			"lit_chance": 0.7
+		}
+	},
+	"anomalies": [
+		{
+			"id": "tower",
+			"room": "kitchen",
+			"knot": "R4",
+			"curse": "curse_clatter",
+			"anchor": "kitchen_table",
+			"hide_ids": [
+				"hide_kitchen_table",
+				"hide_kitchen_counter_1"
+			],
+			"cast_minutes": 5,
+			"condition": {
+				"npcs": [
+					"grandma"
+				],
+				"activities": [
+					"grandma_breakfast_prep",
+					"grandma_cook_lunch",
+					"grandma_cook_dinner"
+				],
+				"require": "any"
+			},
+			"hit": 15,
+			"hit_each": 10,
+			"reaction": {
+				"flee": true,
+				"delay_minutes": "until_visual_end",
+				"max_fright_minutes": "until_visual_end",
+				"max_fright_margin": 10,
+				"avoid_minutes": 30
+			},
+			"aftermath": {
+				"lamps_off": true,
+				"dirty": true,
+				"windows_open": true
+			},
+			"enabled": true,
+			"visual": {
+				"rise_seconds": 0.8,
+				"drop_m": 0.5,
+				"hold_minutes": 45,
+				"to_hour_end": true,
+				"fade_seconds": 1.5,
+				"fright_seconds": 3.0,
+				"wobble_deg": 2.5,
+				"wobble_hz": 0.6,
+				"table_top_m": 0.66,
+				"hide_kinds": [
+					"chair"
+				],
+				"mode": "float",
+				"stack_from": 3,
+				"float": {
+					"lift_m": 0.9,
+					"bob_m": 0.06,
+					"bob_hz": 0.45,
+					"drift_u": 0.16,
+					"drift_v": 0.12,
+					"drift_hz": 0.07,
+					"rot_deg": 14.0,
+					"rot_hz": 0.18,
+					"edge": 0.08,
+					"shadow_m": 0.28,
+					"shadow_alpha": 0.22,
+					"tint": 0.18
+				},
+				"stack": [
+					{
+						"kind": "chair",
+						"dx_m": -0.12,
+						"centre_m": 0.54,
+						"rot_deg": -3
+					},
+					{
+						"kind": "chair",
+						"dx_m": 0.08,
+						"centre_m": 1.22,
+						"rot_deg": 176
+					},
+					{
+						"kind": "chair:side",
+						"dx_m": -0.04,
+						"centre_m": 1.86,
+						"rot_deg": -14
+					}
+				],
+				"doors": {
+					"kind": "counter",
+					"leaf": 0.32,
+					"shade": 0.3,
+					"opening_alpha": 0.85,
+					"rects": [
+						[
+							0.055,
+							0.43,
+							0.281,
+							0.44,
+							"l"
+						],
+						[
+							0.365,
+							0.43,
+							0.277,
+							0.44,
+							"r"
+						],
+						[
+							0.668,
+							0.43,
+							0.272,
+							0.44,
+							"r"
+						]
+					]
+				}
+			}
+		},
+		{
+			"id": "flicker",
+			"room": "workshop",
+			"knot": "R6",
+			"curse": "curse_flicker",
+			"anchor": "crate",
+			"hide_ids": [
+				"hide_workshop_crate_3",
+				"hide_workshop_workbench"
+			],
+			"cast_minutes": 6,
+			"condition": {
+				"npcs": [
+					"father"
+				],
+				"activities": [
+					"father_tools"
+				],
+				"require": "any"
+			},
+			"hit": 15,
+			"hit_each": 10,
+			"reaction": {
+				"flee": true,
+				"delay_minutes": 11,
+				"max_fright_minutes": 50,
+				"avoid_minutes": 30
+			},
+			"aftermath": {
+				"lamps_off": true,
+				"dirty": true,
+				"windows_open": true
+			},
+			"enabled": true,
+			"visual": {
+				"start_delay": 0.4,
+				"flashes": 4,
+				"gap_seconds": 0.75,
+				"dark_level": 0.92,
+				"fright_seconds": 3.0,
+				"patterns": [
+					[
+						0.25,
+						0.2,
+						0.4
+					],
+					[
+						0.2,
+						0.18,
+						0.22,
+						0.22,
+						0.35
+					],
+					[
+						0.3,
+						0.25,
+						0.45
+					],
+					[
+						0.18,
+						0.2,
+						0.25,
+						0.2,
+						0.5
+					]
+				],
+				"reduced": {
+					"flashes": 3,
+					"patterns": [
+						[
+							1.0
+						]
+					],
+					"gap_seconds": 1.6,
+					"dark_level": 0.5
+				},
+				"bulb": {
+					"kind": "hanging_bulb",
+					"bulb_m": 1.95,
+					"pop_glow": 1.8
+				},
+				"silhouette": {
+					"height_m": 2.1,
+					"sprite": "res://assets/art/props/anomaly/silhouette.png",
+					"window_depth": 0.8,
+					"inside_v": 0.08,
+					"behind_uv": [
+						0.05,
+						-0.05
+					],
+					"alpha": 0.92,
+					"window_glow": 0.55,
+					"veil": 0.6,
+					"glow_px": 2.5,
+					"glow_alpha": 0.12,
+					"rim_alpha": 0.9
+				},
+				"_patterns": "dark, lit, dark… seconds per burst; capped at 3 flashes in any second (photosensitivity, user decision 2026-12-05): every cut ≥ 0.18 s, at most 3 dark cuts per burst"
+			}
+		},
+		{
+			"id": "puddle",
+			"room": "parents_bedroom",
+			"knot": "R8",
+			"curse": "curse_claret",
+			"anchor": "double_bed",
+			"hide_ids": [
+				"hide_parents_bedroom_bed",
+				"hide_parents_bedroom_wardrobe_2"
+			],
+			"cast_minutes": 8,
+			"condition": {
+				"npcs": [
+					"father",
+					"mother"
+				],
+				"activities": [
+					"father_sleep",
+					"mother_sleep"
+				],
+				"require": "all"
+			},
+			"hit": 10,
+			"hit_each": 10,
+			"replaces_sleep_penalty": true,
+			"enabled": false
+		},
+		{
+			"id": "tea_party",
+			"room": "children_bedroom",
+			"knot": "R10",
+			"curse": "curse_doll",
+			"anchor": "toy_box",
+			"hide_ids": [
+				"hide_children_bedroom_toy_box_4",
+				"hide_children_bedroom_bed"
+			],
+			"cast_minutes": 6,
+			"condition": {
+				"npcs": [
+					"daughter"
+				],
+				"activities": [
+					"daughter_dolls_morning",
+					"daughter_dolls_bedtime"
+				],
+				"require": "any"
+			},
+			"hit": 15,
+			"hit_each": 10,
+			"enabled": false
+		},
+		{
+			"id": "screen",
+			"room": "children_bedroom",
+			"knot": "R10",
+			"curse": "curse_static",
+			"anchor": "computer_desk",
+			"hide_ids": [
+				"hide_children_bedroom_toy_box_4",
+				"hide_children_bedroom_bed"
+			],
+			"cast_minutes": 5,
+			"condition": {
+				"npcs": [
+					"son"
+				],
+				"activities": [
+					"son_play_morning",
+					"son_play_morning_late",
+					"son_play_evening"
+				],
+				"require": "any"
+			},
+			"hit": 15,
+			"hit_each": 10,
+			"enabled": false
+		},
+		{
+			"id": "wake",
+			"room": "dining_room",
+			"knot": "R3",
+			"curse": "curse_shroud",
+			"anchor": "dining_table",
+			"hide_ids": [
+				"hide_dining_room_table",
+				"hide_dining_room_sideboard_1"
+			],
+			"cast_minutes": 7,
+			"condition": {
+				"npcs": [],
+				"category": "meal",
+				"require": "any"
+			},
+			"hit": 8,
+			"hit_each": 8,
+			"enabled": false
+		},
+		{
+			"id": "heads_turn",
+			"room": "dining_room",
+			"knot": "R3",
+			"curse": "curse_stillness",
+			"anchor": "sideboard",
+			"hide_ids": [
+				"hide_dining_room_table",
+				"hide_dining_room_sideboard_1"
+			],
+			"cast_minutes": 6,
+			"condition": {
+				"npcs": [
+					"daughter"
+				],
+				"category": "meal",
+				"require": "any"
+			},
+			"hit": 15,
+			"hit_each": 10,
+			"enabled": false
+		},
+		{
+			"id": "tricycle",
+			"room": "hall",
+			"knot": "R2",
+			"curse": "curse_bell",
+			"anchor": "chest",
+			"hide_ids": [
+				"hide_hall_chest_5",
+				"hide_hall_stairs"
+			],
+			"cast_minutes": 4,
+			"condition": {
+				"npcs": [
+					"daughter"
+				],
+				"activities": [
+					"daughter_tricycle"
+				],
+				"require": "any"
+			},
+			"hit": 15,
+			"hit_each": 10,
+			"enabled": false
+		},
+		{
+			"id": "girl",
+			"room": "hall",
+			"knot": "R2",
+			"curse": "curse_mourning",
+			"anchor": "stairs",
+			"hide_ids": [
+				"hide_hall_stairs",
+				"hide_hall_chest_5"
+			],
+			"cast_minutes": 4,
+			"condition": {
+				"npcs": [],
+				"require": "any"
+			},
+			"hit": 15,
+			"hit_each": 10,
+			"enabled": false
+		}
+	]
+}
