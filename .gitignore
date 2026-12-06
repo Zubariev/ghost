@@ -74,6 +74,9 @@ export_presets.cfg
 
 # === Engine: Unity ===
 [Ll]ibrary/
+# the game's library room art (the line above is Unity's Library folder)
+!assets/art/props/library/
+!art/concepts/props/library/
 [Tt]emp/
 [Oo]bj/
 [Bb]uild/
