@@ -17,6 +17,12 @@
 class_name RoomStage
 extends Node2D
 
+## A moment the view makes a sound (2026-12-06, spec `production/audio/new-sfx/sfx-spec.md` §8):
+## [param key] is "<anomaly id>:<cue>" (an anomaly visual's [code]cues_between[/code]) or
+## "push:<kind>" ([signal PropPush.pushed]); [param room_id] is where it happens. [SoundBoard]
+## plays it only when that room is on screen.
+signal sound_cue(key: String, room_id: String)
+
 const WALL_FADE_ALPHA: float = 0.45
 const WALL_FADE_SPEED: float = 6.0
 ## Harm in progress (stage 5d): the ring over the object and the ghost's effort.
@@ -63,6 +69,9 @@ var reduced_motion: bool = false
 var _burst_room: String = ""
 ## The trash bin's shake when something goes in (sprint 003, S3-E2); set up from visual_style.json "bin_shake".
 var bin_shake: BinShake = BinShake.new({})
+## Decor the ghost pushes (furniture.json "push", 2026-12-06: the hall's tricycle rolls away from
+## the ghost's touch); null: nothing is pushed (the prop layout editor).
+var prop_push: PropPush = PropPush.new()
 var _shaking_now: bool = false
 ## Windows opening and closing between their two paintings (2026-12-04); see [method _window_t].
 var _swing: WindowSwing
@@ -286,6 +295,11 @@ func _process(delta: float) -> void:
 		nest_burst.stop()   # it belongs to its room
 	nest_burst.tick(delta)
 	bin_shake.tick(delta)
+	if prop_push != null and layout != null:
+		if not prop_push.pushed.is_connected(_on_pushed):
+			prop_push.pushed.connect(_on_pushed)
+		prop_push.update(navigator.room_id, layout.pieces(navigator.room_id), navigator.uv, layout.size(navigator.room_id), delta, reduced_motion)
+		prop_push.reset_hidden(sim.routines)   # she parks it back at its place after the ride
 	_update_animators(delta)
 	_update_ghost(delta)
 	if _mood_room != navigator.room_id:
@@ -358,6 +372,8 @@ func _draw() -> void:
 			continue   # its chair is up on the tower (S4-04)
 		if piece.has("hidden_during") and hidden_while_used(piece, sim.routines):
 			continue   # the parked tricycle while she rides it (2026-12-06)
+		if prop_push != null:
+			piece = prop_push.posed(room_id, piece)   # where the ghost has pushed it (sorted by that floor point)
 		if bool(piece.get("decor", false)) and not storybook and not decor_has_art(piece, visuals, surfaces, room_id):
 			continue   # decor is drawn in the storybook look, or anywhere it has a painting (Phase B, 2026-11-20)
 		var uv := Vector2(float(piece["u"]), float(piece["v"]))
@@ -1218,6 +1234,10 @@ var _screen: AnomalyScreen   # the woman in the son's computer screen (S4-08)
 var _lamps: AnomalyLamps   # lamps flicker in a room with a running anomaly
 ## The curse drag highlights, placed marks and cast ring (S4-03); set by [CurseUi].
 var curse_marks: CurseMarks
+
+
+func _on_pushed(room_id: String, kind: String) -> void:
+	sound_cue.emit("push:" + kind, room_id)
 
 
 ## Shows the room anomalies of [param system] when they fire (the tower, the figure in the flicker).

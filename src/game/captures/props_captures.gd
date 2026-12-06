@@ -16,6 +16,9 @@ func _init(game: HouseGame) -> void:
 ## laid), then at night with every object in its haunted state. Then the window swing
 ## (2026-12-04, [WindowSwing]): see [method run_window_swing].
 func run_props_test(dir: String) -> void:
+	if OS.get_cmdline_user_args().has("--push-test"):
+		await PushCaptures.new(g).run_push_test(dir)   # the tricycle push (2026-12-06)
+		return
 	g._hud._time = GameHud.HELP_FIRST_SECONDS + 1.0
 	g._hud.tick(0.0)
 	const COZY: Dictionary = {"lamp": &"lit", "window": &"closed", "stove": &"working", "grocery_basket": &"available",

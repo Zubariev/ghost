@@ -28,6 +28,7 @@
 #   bash tools/play.sh editor [room]  the prop layout editor (sandbox): move, scale, turn, mirror props; Ctrl+S saves into the game's data (docs/tools/prop-editor.md)
 #   bash tools/play.sh editor roots   the editor's roots mode: knots, the coffin and the trunk foot of the roots screen; Ctrl+S saves into progression.json
 #   bash tools/play.sh editor-capture [room]  the editor's screenshots → production/qa/evidence/prop-editor/
+#   bash tools/play.sh push-test   the ghost pushes the back yard tricycle (not the hall one) from the left and the right (rolls away, mirrored), then with reduced motion → production/qa/evidence/tricycle-push/
 #   bash tools/play.sh props-test  every room with its painted props, by day (cozy) and night (haunted) → production/qa/evidence/art-phase4-props/
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -89,6 +90,8 @@ elif [[ "${1:-}" == "doll-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-004-doll}" --anomaly-test --doll "${@:3}"
 elif [[ "${1:-}" == "screen-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-004-screen}" --anomaly-test --screen "${@:3}"
+elif [[ "${1:-}" == "push-test" ]]; then
+	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-tricycle-push}" --props-test --push-test "${@:3}"
 elif [[ "${1:-}" == "props-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-art-phase4-props}" --props-test "${@:3}"
 elif [[ "${1:-}" == "editor" && "${2:-}" == "roots" ]]; then

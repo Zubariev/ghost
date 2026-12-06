@@ -69,8 +69,9 @@ func _unplaced(pieces: Array) -> Array:
 
 
 ## size_m and variant: a flat decor rug (sprint 003: the front yard's grass beds), drawn only; scale, rot_deg and
-## lift_m: the prop editor's drawing pose (PropPose), which changes only the picture (2026-12-06).
-const DECOR_FIELDS: Array[String] = ["kind", "u", "v", "decor", "flip", "size_m", "variant", "scale", "rot_deg", "lift_m"]
+## lift_m: the prop editor's drawing pose (PropPose), which changes only the picture (2026-12-06); push: the
+## ghost rolls the back yard's tricycle away (PropPush, picture only, 2026-12-06).
+const DECOR_FIELDS: Array[String] = ["kind", "u", "v", "decor", "flip", "size_m", "variant", "scale", "rot_deg", "lift_m", "push"]
 
 
 func test_yard_decor_is_only_drawn_never_an_obstacle_spot_or_object() -> void:

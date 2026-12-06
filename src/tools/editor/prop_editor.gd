@@ -102,6 +102,7 @@ func _ready() -> void:
 	_stage = RoomStage.new()
 	_stage.sim = _sim
 	_stage.navigator = _navigator
+	_stage.prop_push = null   # props stay where they are laid out while editing (tricycle push, 2026-12-06)
 	_stage.layout = _layout
 	_stage.show_ghost = false
 	_stage.show_people = false
