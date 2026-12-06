@@ -179,6 +179,24 @@ T = {
  "hall/shoe_rack": ({"": "hall/shoe_rack.png"}, 0.8, 0.6, 0, {}),
  "hall/silhouettes": ({"": "hall/silhouettes.png"}, 0.6, 0.4, 1.9, {}),   # above the landscape painting
  "hall/mourning_portrait": ({"": "hall/mourning_portrait.png"}, 0.7, 0.7, 1.95, {}),   # above the library door
+# batch 2: hall fix sheet 01b, front yard 16, back yard 17 + 17b, the library portrait 18
+ "hall/tricycle": ({"": "hall/tricycle.png"}, 0.65, 0.65, 0, {}),   # always parked by the coat stand (catalogue decision); the tricycle anomaly's object later
+ "hall/barometer": ({"": "hall/barometer.png"}, 0.32, 0.7, 1.15, {}),   # narrow gap between the back door and the landscape painting; top level with the painting's
+ "library/ghost_portrait": ({"": "library/ghost_portrait.png"}, 0.8, 0.85, 2.02, {}),   # above the middle bookshelf (2.0 m) under the 2.9 m ceiling, so 0.75 x 0.85 instead of 0.8 x 1.0
+ "front_yard/iron_gate": ({"": "front_yard/iron_gate.png"}, 1.3, 1.6, 0, {}),   # pillars included
+ "front_yard/gas_lamp": ({"": "front_yard/gas_lamp_clean.png"}, 0.8, 2.4, 0, {}),   # painted lit; glow halo cleared: clear_wash.gd gas_lamp.png gas_lamp_clean.png 0,0,204,34 0,34,78,170 142,34,62,170 0,150,92,60 124,150,80,60 128,30,16,40 139,96,5,56 78,40,8,20 78,124,4,30 90,168,8,30 118,166,6,20
+ "front_yard/stone_urn": ({"": "front_yard/stone_urn.png"}, 0.7, 0.8, 0, {}),
+ "front_yard/crow_post": ({"": "front_yard/crow_post.png"}, 0.65, 1.0, 0, {}),   # stone post with a bit of iron fence
+ "front_yard/leaf_wheelbarrow": ({"": "front_yard/leaf_wheelbarrow.png"}, 1.3, 1.0, 0, {}),   # no rake painted
+ "front_yard/mailbox": ({"": "front_yard/mailbox.png"}, 0.85, 1.2, 0, {"out": "front_yard/mailbox_v2"}),   # room-scoped: replaces the sprint 002 mailbox's look in place (its row "mailbox" and file stay)
+ "front_yard/hitching_post": ({"": "front_yard/hitching_post.png"}, 0.35, 1.2, 0, {}),
+ "back_yard/water_pump": ({"": "back_yard/water_pump.png"}, 0.9, 1.2, 0, {}),   # stone basin, not a trough
+ "back_yard/chicken_coop": ({"": "back_yard/chicken_coop.png"}, 1.6, 1.6, 0, {}),
+ "back_yard/covered_well": ({"": "back_yard/covered_well.png"}, 1.4, 1.4, 0, {}),   # open well with a bucket on a crossbar (no cover)
+ "back_yard/chopping_block": ({"": "back_yard/chopping_block.png"}, 0.8, 0.8, 0, {}),
+ "back_yard/iron_hoop": ({"": "back_yard/iron_hoop.png"}, 0.6, 0.7, 0, {}),   # painted without its stick
+ "back_yard/scarecrow": ({"": "back_yard/scarecrow.png"}, 1.2, 1.7, 0, {}),   # sheet 17b
+ "back_yard/washtub_bench": ({"": "back_yard/washtub_bench.png"}, 1.2, 0.75, 0, {}),   # sheet 17b
 }
 # Props whose painting is not generated yet (sprint 004): joined to T once the source exists, so
 # `props.py cut hanging_bulb` cuts it and merge adds its sprite; until then the game draws a code

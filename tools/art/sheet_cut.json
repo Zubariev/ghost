@@ -21,5 +21,16 @@
 	"sheet_01_hall": {
 		"_note": "Skipped until sheet 01b: the barometer (#1, reads as a clock) and the tricycle (#8, a two-wheeler).",
 		"skip": [1, 8]
+	},
+	"sheet_01b_hall_fix": {
+		"_note": "Fix for sheet 01's barometer and tricycle: two objects, as prompted (the barometer's dial still carries a few painted numerals)."
+	},
+	"sheet_16_front_yard": {
+		"_note": "Two loose leaves under the wheelbarrow came as their own objects (#5, #6): skipped, so the mailbox and the hitching post are #7, #8. The gas lamp is painted lit: its pale glow halo mostly falls outside the object (background); the warm wash left round the lantern head is cleared by tools/art/clear_wash.gd.",
+		"keys": ["iron_gate", "gas_lamp", "stone_urn", "crow_post", "leaf_wheelbarrow", null, null, "mailbox", "hitching_post"]
+	},
+	"sheet_17_back_yard": {
+		"_note": "The scarecrow came standing in the washtub on its bench (#3, one object): skipped, both repainted on sheet 17b. #5 is the hoop (painted without its stick).",
+		"keys": ["water_pump", "chicken_coop", "covered_well", null, "chopping_block", "iron_hoop"]
 	}
 }
