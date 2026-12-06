@@ -51,7 +51,7 @@ func blocked(room_id: String) -> Array[Rect2]:
 			var kind: String = String(piece["kind"])
 			if not _footprints.has(kind) or bool(piece.get("decor", false)):
 				continue   # decor (art test, 2026-11-15) is drawn only, never an obstacle
-			var half: Vector2 = _layout.to_uv(room_id, _footprints[kind] + Vector2(_clearance, _clearance))
+			var half: Vector2 = _layout.to_uv(room_id, PropPose.footprint_half(_footprints[kind], piece) + Vector2(_clearance, _clearance))   # "scale" (prop editor)
 			rects.append(Rect2(Vector2(float(piece["u"]), float(piece["v"])) - half, half * 2.0))
 		_blocked[room_id] = rects
 	return _blocked[room_id]

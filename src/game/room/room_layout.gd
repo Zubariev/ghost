@@ -26,15 +26,21 @@ var seats: Dictionary = {}
 ## object id -> places in metres [[x, depth], ...], one per family member in load order: where each
 ## stands or sits to use that object (furniture.json "object_seats"; e.g. around the dining table).
 var object_seats: Dictionary = {}
+## activity id -> where whoever does it sits, in metres [x, depth] or [x, depth, facing x, facing
+## depth], before their room seat (furniture.json "activity_seats"; 2026-12-06: the daughter paints
+## at the easel in the corner but plays dolls at her seat mid-room).
+var activity_seats: Dictionary = {}
 
 var _house: HouseState
 
 
-func _init(furniture_by_room: Dictionary, house: HouseState, seats_by_room: Dictionary = {}, seats_by_object: Dictionary = {}) -> void:
+func _init(furniture_by_room: Dictionary, house: HouseState, seats_by_room: Dictionary = {}, seats_by_object: Dictionary = {},
+		seats_by_activity: Dictionary = {}) -> void:
 	furniture = furniture_by_room
 	_house = house
 	seats = seats_by_room
 	object_seats = seats_by_object
+	activity_seats = seats_by_activity
 
 
 func pieces(room_id: String) -> Array:
@@ -108,7 +114,7 @@ func occluders(room_id: String) -> Array[Rect2]:
 	for piece: Dictionary in pieces(room_id):
 		if piece.has("blocks_sight"):
 			# half width × half depth in metres (2026-11-20)
-			var half: Vector2 = to_uv(room_id, Vector2(float(piece["blocks_sight"][0]), float(piece["blocks_sight"][1])))
+			var half: Vector2 = to_uv(room_id, PropPose.footprint_half(Vector2(float(piece["blocks_sight"][0]), float(piece["blocks_sight"][1])), piece))   # "scale" (prop editor)
 			rects.append(Rect2(_uv(piece) - half, half * 2.0))
 	return rects
 
@@ -167,7 +173,16 @@ func spot(routine: NpcRoutine, index: int, room_id: String) -> Vector2:
 	if at.x >= 0.0:
 		var spread: float = (float(index) - 2.5) * 0.06
 		return Vector2(clampf(at.x + spread, 0.08, 0.92), clampf(at.y + 0.12, 0.1, 0.95))
+	var own: Array = _activity_seat(routine)
+	if own.size() >= 2:
+		return to_uv(room_id, Vector2(float(own[0]), float(own[1])))
 	return slot(room_id, index)
+
+
+func _activity_seat(routine: NpcRoutine) -> Array:
+	if routine.current == null or routine.current_task != null:
+		return []
+	return activity_seats.get(routine.current.id, [])
 
 
 ## Where person [param index] rests in [param room_id] when nothing they use is there: their seat
@@ -185,6 +200,9 @@ func facing(routine: NpcRoutine, room_id: String, at: Vector2) -> Vector2:
 	var focus: Vector2 = _focus_object_uv(routine, room_id)
 	if focus.x >= 0.0:
 		return _toward(at, focus, Vector2(0, 1))
+	var own: Array = _activity_seat(routine)
+	if own.size() == 4:
+		return Vector2(float(own[2]), float(own[3])).normalized()
 	# a seat may say which way it faces: [x, depth, facing x, facing depth] (2026-11-20: the son's
 	# seat at the computer desk faces the desk, though his activity names no object)
 	for seat: Variant in seats.get(room_id, []):

@@ -1488,6 +1488,142 @@
 				3.5531
 			],
 			"scale": 0.5
+		},
+		"hall/tricycle": {
+			"sprite": "res://assets/art/props/hall/tricycle.png",
+			"anchor": [
+				0.5,
+				0.9619
+			],
+			"scale": 0.5
+		},
+		"hall/barometer": {
+			"sprite": "res://assets/art/props/hall/barometer.png",
+			"anchor": [
+				0.5,
+				2.702
+			],
+			"scale": 0.5
+		},
+		"library/ghost_portrait": {
+			"sprite": "res://assets/art/props/library/ghost_portrait.png",
+			"anchor": [
+				0.5,
+				3.1985
+			],
+			"scale": 0.5
+		},
+		"front_yard/iron_gate": {
+			"sprite": "res://assets/art/props/front_yard/iron_gate.png",
+			"anchor": [
+				0.5,
+				0.9835
+			],
+			"scale": 0.5
+		},
+		"front_yard/gas_lamp": {
+			"sprite": "res://assets/art/props/front_yard/gas_lamp.png",
+			"anchor": [
+				0.5,
+				0.9891
+			],
+			"scale": 0.5
+		},
+		"front_yard/stone_urn": {
+			"sprite": "res://assets/art/props/front_yard/stone_urn.png",
+			"anchor": [
+				0.5,
+				0.9675
+			],
+			"scale": 0.5
+		},
+		"front_yard/crow_post": {
+			"sprite": "res://assets/art/props/front_yard/crow_post.png",
+			"anchor": [
+				0.5,
+				0.9747
+			],
+			"scale": 0.5
+		},
+		"front_yard/leaf_wheelbarrow": {
+			"sprite": "res://assets/art/props/front_yard/leaf_wheelbarrow.png",
+			"anchor": [
+				0.5,
+				0.973
+			],
+			"scale": 0.5
+		},
+		"front_yard/mailbox": {
+			"sprite": "res://assets/art/props/front_yard/mailbox_v2.png",
+			"anchor": [
+				0.5,
+				0.9787
+			],
+			"scale": 0.5
+		},
+		"front_yard/hitching_post": {
+			"sprite": "res://assets/art/props/front_yard/hitching_post.png",
+			"anchor": [
+				0.5,
+				0.9775
+			],
+			"scale": 0.5
+		},
+		"back_yard/water_pump": {
+			"sprite": "res://assets/art/props/back_yard/water_pump.png",
+			"anchor": [
+				0.5,
+				0.9784
+			],
+			"scale": 0.5
+		},
+		"back_yard/chicken_coop": {
+			"sprite": "res://assets/art/props/back_yard/chicken_coop.png",
+			"anchor": [
+				0.5,
+				0.9839
+			],
+			"scale": 0.5
+		},
+		"back_yard/covered_well": {
+			"sprite": "res://assets/art/props/back_yard/covered_well.png",
+			"anchor": [
+				0.5,
+				0.981
+			],
+			"scale": 0.5
+		},
+		"back_yard/chopping_block": {
+			"sprite": "res://assets/art/props/back_yard/chopping_block.png",
+			"anchor": [
+				0.5,
+				0.9672
+			],
+			"scale": 0.5
+		},
+		"back_yard/iron_hoop": {
+			"sprite": "res://assets/art/props/back_yard/iron_hoop.png",
+			"anchor": [
+				0.5,
+				0.9636
+			],
+			"scale": 0.5
+		},
+		"back_yard/scarecrow": {
+			"sprite": "res://assets/art/props/back_yard/scarecrow.png",
+			"anchor": [
+				0.5,
+				0.9848
+			],
+			"scale": 0.5
+		},
+		"back_yard/washtub_bench": {
+			"sprite": "res://assets/art/props/back_yard/washtub_bench.png",
+			"anchor": [
+				0.5,
+				0.9652
+			],
+			"scale": 0.5
 		}
 	},
 	"_wall_portraits": "Art Phase 1 (2026-11-15): framed portraits on the side walls, per storybook room. Art config only: not furniture, never an obstacle, not in furniture.json. wall: left/right; v: [from, to] along the wall (0 back .. 1 front; side doors are at 0.39-0.61); h: [from, to] up the wall (0 floor .. 1 top; wainscot up to 0.36); variant: lady / child / gentleman.",

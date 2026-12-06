@@ -92,6 +92,25 @@ func test_a_seat_can_face_its_own_way() -> void:
 	assert_vector(layout.facing(routine, "small", Vector2(0.25, 0.25))).is_equal(Vector2(0, -1))
 
 
+func test_an_activity_with_its_own_seat_goes_there_and_faces_its_way() -> void:
+	# Arrange: the daughter paints at the easel in the corner but plays dolls at her seat mid-room
+	# (user decision 2026-12-06); father stands in for her here, seat index 0
+	var house: HouseState = _house()
+	var layout := RoomLayout.new({"small": []}, house, {"small": [[2.0, 1.0]]})
+	layout.activity_seats = {"paint": [0.4, 0.6, 0.0, -1.0]}
+	var schedule := Schedule.from_dict({"npc_id": "father", "start_room": "small", "activities": [
+		{"id": "paint", "start": "00:00", "end": "11:00", "room": "small", "animation": "draw"},
+		{"id": "dolls", "start": "11:00", "end": "23:59", "room": "small", "animation": "dolls"}]})
+	var routine := NpcRoutine.new(schedule, house, 15)
+	# Act / Assert: painting at the easel seat, facing it
+	routine.current = schedule.activities[0]
+	assert_vector(layout.spot(routine, 0, "small")).is_equal(Vector2(0.1, 0.3))
+	assert_vector(layout.facing(routine, "small", Vector2(0.1, 0.3))).is_equal(Vector2(0, -1))
+	# Act / Assert: dolls at the usual seat
+	routine.current = schedule.activities[1]
+	assert_vector(layout.spot(routine, 0, "small")).is_equal(Vector2(0.5, 0.5))
+
+
 func test_people_take_their_own_place_at_an_object_in_metres() -> void:
 	# Arrange: around a "table" object in the small room (4 × 2 m), father's place 1 m across, 1 m deep
 	var layout := RoomLayout.new({"small": [{"kind": "dining_table", "u": 0.5, "v": 0.5, "object": "table"}]}, _house(),

@@ -33,6 +33,8 @@ const WINDOW_Y: float = -4999.5
 var _cfg: Dictionary
 var _stage: RoomStage
 var _fired_s: float = -1.0
+## The workshop window's drawing shift ([method PropPose.lift_offset]): its glass is where it is drawn.
+var _window_lift := Vector2.ZERO
 var _targets: Array[String] = []
 ## The logic told when the targets' fright ends (set by [method attach]; null in tests of the look).
 var system: AnomalySystem
@@ -193,6 +195,7 @@ func items(room_id: String) -> Array:
 			out.append([RoomGeometry.to_screen(uv).y + 0.01, _draw_bulb.bind(uv, k < 0, pop)])
 		elif String(piece["kind"]) == "window":
 			window_uv = uv
+			_window_lift = PropPose.lift_offset(piece)   # a window raised in the prop layout editor (2026-12-06)
 	if k < 0:
 		return out
 	var sil: Dictionary = _cfg.get("silhouette", {})
@@ -282,7 +285,7 @@ func _draw_at_window(window_uv: Vector2, reveal: float) -> void:
 	var rect := Rect2()
 	if canvas.visuals != null:
 		var state: StringName = canvas.sim.house.get_object_state("window_workshop")
-		rect = canvas.visuals.sprite_rect("window", "", state, RoomGeometry.to_screen(window_uv), depth, ROOM)
+		rect = canvas.visuals.sprite_rect("window", "", state, RoomGeometry.to_screen(window_uv) + _window_lift, depth, ROOM)
 	if rect.size.x <= 0.0:
 		return
 	var glass: Rect2 = rect.grow_individual(-rect.size.x * 0.12, -rect.size.y * 0.1, -rect.size.x * 0.12, -rect.size.y * 0.1)

@@ -25,6 +25,9 @@
 #   bash tools/play.sh screen-test   the woman in the screen: the son at his computer, static, the pale figure coming closer inside the monitor, leaning out through the glass with him terrified, aftermath, his flight (s00-s05) → production/qa/evidence/sprint-004-screen/
 #   bash tools/play.sh anomaly-test  room anomalies: the workshop flicker (dark cuts with the silhouette, a lit pop, the father's fright, reduced motion) and the kitchen floating chairs (lift, mid-air, settle back), then the parents' bedroom puddle at night (p00-p05) → production/qa/evidence/sprint-004-anomalies/
 #   bash tools/play.sh curse-test  placing curses by drag: the first-curse hint, the veil and outlines, a valid and a refused tooltip, the seep, the cast ring, the placed mark and room line → production/qa/evidence/sprint-004-curses/
+#   bash tools/play.sh editor [room]  the prop layout editor (sandbox): move, scale, turn, mirror props; Ctrl+S saves into the game's data (docs/tools/prop-editor.md)
+#   bash tools/play.sh editor roots   the editor's roots mode: knots, the coffin and the trunk foot of the roots screen; Ctrl+S saves into progression.json
+#   bash tools/play.sh editor-capture [room]  the editor's screenshots → production/qa/evidence/prop-editor/
 #   bash tools/play.sh props-test  every room with its painted props, by day (cozy) and night (haunted) → production/qa/evidence/art-phase4-props/
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -88,6 +91,14 @@ elif [[ "${1:-}" == "screen-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-sprint-004-screen}" --anomaly-test --screen "${@:3}"
 elif [[ "${1:-}" == "props-test" ]]; then
 	exec "$GODOT" "${BASE[@]}" "$GAME" -- "--capture=$PWD/production/qa/evidence/${2:-art-phase4-props}" --props-test "${@:3}"
+elif [[ "${1:-}" == "editor" && "${2:-}" == "roots" ]]; then
+	exec "$GODOT" "${BASE[@]}" res://src/tools/editor/roots_editor.tscn
+elif [[ "${1:-}" == "editor-capture" && "${2:-}" == "roots" ]]; then
+	exec "$GODOT" "${BASE[@]}" res://src/tools/editor/roots_editor.tscn -- "--capture=$PWD/production/qa/evidence/prop-editor"
+elif [[ "${1:-}" == "editor" ]]; then
+	exec "$GODOT" "${BASE[@]}" res://src/tools/editor/prop_editor.tscn -- "--room=${2:-living_room}"
+elif [[ "${1:-}" == "editor-capture" ]]; then
+	exec "$GODOT" "${BASE[@]}" res://src/tools/editor/prop_editor.tscn -- "--room=${2:-living_room}" "--capture=$PWD/production/qa/evidence/prop-editor"
 elif [[ "${1:-}" == "audio-log" ]]; then
 	exec "$GODOT" "${BASE[@]}" -- --audio-log   # play normally; every sound is printed as it starts and stops
 elif [[ "${1:-}" == "art-test" ]]; then

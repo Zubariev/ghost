@@ -8,6 +8,11 @@
 ## [br]- Tab order: branches in data order, nodes in data order within each.
 ## [br]- Arrows: the nearest node within 60° of the direction; staying put when there is none.
 ## [br]- A branch may name a [code]coffin: {x, y}[/code]: the landmark at its end (no node, no state).
+## [br]- Poses (prop layout editor's roots mode, 2026-12-06; docs/tools/prop-editor.md): a node's
+##   layout and the coffin may carry [code]scale[/code] (1), [code]rot_deg[/code] (0, the picture's
+##   turn, clockwise) and [code]flip[/code] (false, mirrored left to right); a branch may carry
+##   [code]foot: {x, y}[/code], where the trunk meets the soil ([constant DEFAULT_TRUNK_FOOT]).
+##   Absent fields draw exactly as before.
 class_name RootsLayout
 extends RefCounted
 
@@ -21,6 +26,10 @@ const WOBBLE: float = 0.18
 const ROOT_POINTS: int = 14
 ## Widest angle from an arrow's direction that still counts as "that way".
 const ARROW_CONE: float = deg_to_rad(60.0)
+## Where the trunk meets the soil when no branch names a [code]foot[/code] (the screen's ground line).
+const DEFAULT_TRUNK_FOOT := Vector2(640, 150)
+## Where the long root ends on the coffin, from its centre, before its scale, turn and mirror.
+const COFFIN_ROOT_END := Vector2(46, -8)
 
 var _nodes: Array[Dictionary] = []
 var _by_id: Dictionary = {}
@@ -81,16 +90,71 @@ func neighbour(from: String, direction: Vector2) -> String:
 	return best
 
 
-## The node under [param point], or "" for empty soil.
+## The node under [param point], or "" for empty soil; a knot's hit circle grows with its scale.
 func node_at(point: Vector2) -> String:
 	var best: String = ""
-	var best_distance: float = HIT_RADIUS
+	var best_share: float = INF
 	for id: String in _positions:
-		var d: float = point.distance_to(position(id))
-		if d <= best_distance:
-			best_distance = d
+		var share: float = point.distance_to(position(id)) / (HIT_RADIUS * scale_of(id))
+		if share <= 1.0 and share < best_share:
+			best_share = share
 			best = id
 	return best
+
+
+## The knot's size factor ([code]layout.scale[/code]; 1 when absent).
+func scale_of(id: String) -> float:
+	return _pose_scale(_node_layout(id))
+
+
+## The knot picture's turn in degrees, clockwise ([code]layout.rot_deg[/code]; 0 when absent).
+func rot_deg(id: String) -> float:
+	return float(_node_layout(id).get("rot_deg", 0.0))
+
+
+## True when the knot picture is mirrored left to right ([code]layout.flip[/code]).
+func flipped(id: String) -> bool:
+	return bool(_node_layout(id).get("flip", false))
+
+
+## The knot picture's drawing transform: at its place, turned and mirrored (its size is the
+## drawn radius, already grown by [method scale_of]).
+func knot_transform(id: String) -> Transform2D:
+	return _pose_xf(position(id), deg_to_rad(rot_deg(id)), Vector2(-1.0 if flipped(id) else 1.0, 1.0))
+
+
+## Where the trunk meets the soil: the first branch's [code]foot[/code], else [constant DEFAULT_TRUNK_FOOT].
+func trunk_foot() -> Vector2:
+	for b: Dictionary in _branches:
+		if b.has("foot"):
+			return Vector2(float(b["foot"]["x"]), float(b["foot"]["y"]))
+	return DEFAULT_TRUNK_FOOT
+
+
+## The coffin's size factor (1 when absent).
+func coffin_scale() -> float:
+	return _pose_scale(_coffin())
+
+
+## The coffin's turn in degrees, clockwise (0 when absent).
+func coffin_rot_deg() -> float:
+	return float(_coffin().get("rot_deg", 0.0))
+
+
+## True when the coffin is mirrored left to right.
+func coffin_flipped() -> bool:
+	return bool(_coffin().get("flip", false))
+
+
+## The coffin's drawing transform: centred on [method coffin_position], scaled, turned, mirrored.
+func coffin_transform() -> Transform2D:
+	var s: float = coffin_scale()
+	return _pose_xf(coffin_position(), deg_to_rad(coffin_rot_deg()), Vector2(-s if coffin_flipped() else s, s))
+
+
+## Where the long root ends on the coffin ([constant COFFIN_ROOT_END] through [method coffin_transform]).
+func coffin_root_end() -> Vector2:
+	return coffin_transform() * COFFIN_ROOT_END
 
 
 ## A gently bent root from [param parent] to [param child]; the same curve every time.
@@ -150,6 +214,29 @@ func coffin_root_node() -> String:
 				best_d = d
 				best = String(n["id"])
 	return best
+
+
+func _node_layout(id: String) -> Dictionary:
+	return _by_id.get(id, {}).get("layout", {})
+
+
+func _coffin() -> Dictionary:
+	for b: Dictionary in _branches:
+		if b.has("coffin"):
+			return b["coffin"]
+	return {}
+
+
+static func _pose_scale(pose: Dictionary) -> float:
+	var s: float = float(pose.get("scale", 1.0))
+	return s if s > 0.0 else 1.0
+
+
+# Identity basis when unturned and unmirrored, so an unedited screen draws exactly as before.
+static func _pose_xf(at: Vector2, radians: float, scale: Vector2) -> Transform2D:
+	if radians == 0.0 and scale == Vector2.ONE:
+		return Transform2D(0.0, at)
+	return Transform2D(radians, scale, 0.0, at)
 
 
 func _place(id: String, depth: int) -> Vector2:

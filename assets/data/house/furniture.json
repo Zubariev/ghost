@@ -1,5 +1,5 @@
 {
-	"_source": "Stage 5a view layout (Demo Specification §8.7). u: left→right across the floor, v: back wall (0) → front edge (1). blocks_sight: [half width, half depth] in metres (2026-11-20, rooms of real sizes). object = the sim object this piece shows hide_id = hiding spot (§8.8); blocks_sight = [half-width u, half-depth v] occluder footprint; pickup = item the ghost can take. decor = drawn only (Whimsical Gothic Storybook art test, 2026-11-15): never an obstacle, hiding spot, sight blocker or object; variant picks a look (e.g. armchair olive, painting portrait/landscape). Every room has at least two hiding spots (user decision 2026-11-15). seats (Phase B, 2026-11-20): per room, where each family member (father, mother, grandma, grandpa, son, daughter) rests or plays when the activity names no object, in METRES [x, depth] on the room's real floor. Living room re-laid in metres (docs/art/environments/LIVING_ROOM.md, Phase B plan). object_seats: per sim object, where each family member stands or sits to use it (metres, e.g. around the dining table). Every room re-laid in metres (Phase B, 2026-11-20); an empty seat [] means that person has none there. object_seats: per sim object, where each family member stands or sits to use it (metres, e.g. around the dining table). Every room re-laid in metres (Phase B, 2026-11-20); an empty seat [] means that person has none there. object_seats: per sim object, where each family member stands or sits to use it (metres, e.g. around the dining table). Every room re-laid in metres (Phase B, 2026-11-20); an empty seat [] means that person has none there. object_seats: per sim object, where each family member stands or sits to use it (metres, e.g. around the dining table). Every room re-laid in metres (Phase B, 2026-11-20); an empty seat [] means that person has none there. A seat may also give the way it faces: [x, depth, facing x, facing depth] (the son at the computer desk).",
+	"_source": "Stage 5a view layout (Demo Specification §8.7). u: left→right across the floor, v: back wall (0) → front edge (1). blocks_sight: [half width, half depth] in metres (2026-11-20, rooms of real sizes). object = the sim object this piece shows hide_id = hiding spot (§8.8); blocks_sight = [half-width u, half-depth v] occluder footprint; pickup = item the ghost can take. decor = drawn only (Whimsical Gothic Storybook art test, 2026-11-15): never an obstacle, hiding spot, sight blocker or object; variant picks a look (e.g. armchair olive, painting portrait/landscape). Every room has at least two hiding spots (user decision 2026-11-15). seats (Phase B, 2026-11-20): per room, where each family member (father, mother, grandma, grandpa, son, daughter) rests or plays when the activity names no object, in METRES [x, depth] on the room's real floor. Living room re-laid in metres (docs/art/environments/LIVING_ROOM.md, Phase B plan). object_seats: per sim object, where each family member stands or sits to use it (metres, e.g. around the dining table). Every room re-laid in metres (Phase B, 2026-11-20); an empty seat [] means that person has none there. object_seats: per sim object, where each family member stands or sits to use it (metres, e.g. around the dining table). Every room re-laid in metres (Phase B, 2026-11-20); an empty seat [] means that person has none there. object_seats: per sim object, where each family member stands or sits to use it (metres, e.g. around the dining table). Every room re-laid in metres (Phase B, 2026-11-20); an empty seat [] means that person has none there. object_seats: per sim object, where each family member stands or sits to use it (metres, e.g. around the dining table). Every room re-laid in metres (Phase B, 2026-11-20); an empty seat [] means that person has none there. A seat may also give the way it faces: [x, depth, facing x, facing depth] (the son at the computer desk). activity_seats (2026-12-06): per activity id, where whoever does it sits before their room seat, same form (the daughter paints at the easel, plays dolls at her seat).",
 	"rooms": {
 		"workshop": [
 			{
@@ -10,8 +10,8 @@
 			},
 			{
 				"kind": "tool_rack",
-				"u": 0.72,
-				"v": 0.0375,
+				"u": 0.743,
+				"v": 0.0,
 				"blocks_sight": [
 					0.6,
 					0.15
@@ -19,26 +19,27 @@
 			},
 			{
 				"kind": "workbench",
-				"u": 0.44,
+				"u": 0.4487,
 				"v": 0.275,
 				"hide_id": "hide_workshop_workbench"
 			},
 			{
 				"kind": "barrel",
-				"u": 0.93,
-				"v": 0.1125,
+				"u": 0.9399,
+				"v": 0.0764,
 				"decor": true
 			},
 			{
 				"kind": "crate",
-				"u": 0.86,
-				"v": 0.85,
-				"hide_id": "hide_workshop_crate_3"
+				"u": 0.937,
+				"v": 0.2257,
+				"hide_id": "hide_workshop_crate_3",
+				"flip": true
 			},
 			{
 				"kind": "floor_lamp",
-				"u": 0.1,
-				"v": 0.875,
+				"u": 0.0448,
+				"v": 0.5702,
 				"object": "lamp_workshop"
 			},
 			{
@@ -49,26 +50,26 @@
 			},
 			{
 				"kind": "wall_shelf",
-				"u": 0.5,
+				"u": 0.5075,
 				"v": 0.0,
 				"decor": true
 			},
 			{
 				"kind": "sacks",
-				"u": 0.1,
-				"v": 0.2,
+				"u": 0.0992,
+				"v": 0.0985,
 				"decor": true
 			},
 			{
 				"kind": "vice_stand",
-				"u": 0.75,
-				"v": 0.32,
+				"u": 0.4153,
+				"v": 0.0,
 				"decor": true
 			},
 			{
 				"kind": "stool",
-				"u": 0.3,
-				"v": 0.42,
+				"u": 0.4258,
+				"v": 0.4407,
 				"decor": true
 			},
 			{
@@ -85,14 +86,14 @@
 			},
 			{
 				"kind": "sawhorse",
-				"u": 0.6,
-				"v": 0.64,
+				"u": 0.2454,
+				"v": 0.3632,
 				"decor": true
 			},
 			{
 				"kind": "plank_stack",
-				"u": 0.34,
-				"v": 0.84,
+				"u": 0.863,
+				"v": 0.9483,
 				"decor": true
 			}
 		],
@@ -101,12 +102,13 @@
 				"kind": "window",
 				"u": 0.6,
 				"v": 0.0,
-				"object": "window_living_room"
+				"object": "window_living_room",
+				"lift_m": 0.15
 			},
 			{
 				"kind": "rug",
-				"u": 0.4571,
-				"v": 0.72,
+				"u": 0.4645,
+				"v": 0.58,
 				"size_m": [
 					2.5,
 					1.8
@@ -114,27 +116,28 @@
 			},
 			{
 				"kind": "sofa",
-				"u": 0.4286,
-				"v": 0.44,
+				"u": 0.457,
+				"v": 0.46,
 				"hide_id": "hide_living_room_sofa_2"
 			},
 			{
 				"kind": "armchair",
 				"u": 0.7786,
-				"v": 0.59,
+				"v": 0.64,
 				"object": "grandma_armchair",
 				"hide_id": "grandma_armchair"
 			},
 			{
 				"kind": "side_table",
-				"u": 0.6214,
-				"v": 0.42
+				"u": 0.6072,
+				"v": 0.53
 			},
 			{
 				"kind": "floor_lamp",
 				"u": 0.6857,
 				"v": 0.52,
-				"object": "lamp_living_room"
+				"object": "lamp_living_room",
+				"scale": 1.05
 			},
 			{
 				"kind": "fireplace",
@@ -164,25 +167,25 @@
 			},
 			{
 				"kind": "bookshelf",
-				"u": 0.9071,
-				"v": 0.06,
+				"u": 0.9142,
+				"v": 0.08,
 				"decor": true
 			},
 			{
 				"kind": "armchair",
-				"u": 0.1071,
-				"v": 0.22,
+				"u": 0.0725,
+				"v": 0.2707,
 				"variant": "olive"
 			},
 			{
 				"kind": "tea_table",
-				"u": 0.2071,
-				"v": 0.29
+				"u": 0.0438,
+				"v": 0.32
 			},
 			{
 				"kind": "gramophone",
-				"u": 0.9071,
-				"v": 0.25
+				"u": 0.9497,
+				"v": 0.3
 			},
 			{
 				"kind": "plant",
@@ -212,9 +215,10 @@
 			},
 			{
 				"kind": "chest",
-				"u": 0.8667,
-				"v": 0.0727,
-				"hide_id": "hide_hall_chest_5"
+				"u": 0.886,
+				"v": 0.117,
+				"hide_id": "hide_hall_chest_5",
+				"flip": true
 			},
 			{
 				"kind": "door_front",
@@ -233,27 +237,29 @@
 			},
 			{
 				"kind": "coat_stand",
-				"u": 0.8778,
+				"u": 0.8894,
 				"v": 0.8364
 			},
 			{
 				"kind": "floor_lamp",
-				"u": 0.1111,
-				"v": 0.8727,
+				"u": 0.0619,
+				"v": 0.9508,
 				"object": "lamp_hall"
 			},
 			{
 				"kind": "painting",
-				"u": 0.8667,
+				"u": 0.404,
 				"v": 0.0,
 				"variant": "landscape",
-				"decor": true
+				"decor": true,
+				"lift_m": 0.497
 			},
 			{
 				"kind": "hall_mirror",
-				"u": 0.435,
+				"u": 0.9003,
 				"v": 0.0,
-				"decor": true
+				"decor": true,
+				"lift_m": -0.19
 			},
 			{
 				"kind": "mourning_portrait",
@@ -263,57 +269,69 @@
 			},
 			{
 				"kind": "silhouettes",
-				"u": 0.8667,
+				"u": 0.2307,
 				"v": 0.0,
-				"decor": true
-			},
-			{
-				"kind": "longcase_clock",
-				"u": 0.95,
-				"v": 0.24,
-				"decor": true
+				"decor": true,
+				"scale": 0.86,
+				"lift_m": 0.029
 			},
 			{
 				"kind": "console_table",
-				"u": 0.12,
-				"v": 0.3,
+				"u": 0.0978,
+				"v": 0.1817,
 				"decor": true
 			},
 			{
 				"kind": "phone_answering_machine",
 				"u": 0.12,
-				"v": 0.302,
+				"v": 0.2019,
 				"decor": true
 			},
 			{
 				"kind": "umbrella_stand",
-				"u": 0.96,
-				"v": 0.72,
+				"u": 0.9644,
+				"v": 0.8304,
 				"decor": true
 			},
 			{
 				"kind": "shoe_rack",
-				"u": 0.27,
-				"v": 0.95,
+				"u": 0.8981,
+				"v": 0.9317,
 				"decor": true
+			},
+			{
+				"kind": "tricycle",
+				"u": 0.9184,
+				"v": 0.3669,
+				"decor": true,
+				"flip": true
+			},
+			{
+				"kind": "barometer",
+				"u": 0.7885,
+				"v": 0.0,
+				"decor": true,
+				"lift_m": 0.102
 			}
 		],
 		"dining_room": [
 			{
 				"kind": "window",
-				"u": 0.5,
+				"u": 0.4978,
 				"v": 0.0,
-				"object": "window_dining_room"
+				"object": "window_dining_room",
+				"lift_m": 0.753
 			},
 			{
 				"kind": "sideboard",
-				"u": 0.82,
+				"u": 0.8966,
 				"v": 0.0667,
 				"hide_id": "hide_dining_room_sideboard_1",
 				"blocks_sight": [
 					0.6,
 					0.25
-				]
+				],
+				"flip": true
 			},
 			{
 				"kind": "chair",
@@ -343,21 +361,23 @@
 			},
 			{
 				"kind": "chair",
-				"u": 0.26,
-				"v": 0.5111,
-				"variant": "side"
+				"u": 0.2758,
+				"v": 0.4884,
+				"variant": "side",
+				"scale": 1.22
 			},
 			{
 				"kind": "chair",
-				"u": 0.74,
-				"v": 0.5111,
+				"u": 0.7282,
+				"v": 0.4928,
 				"variant": "side",
-				"flip": true
+				"flip": true,
+				"scale": 1.16
 			},
 			{
 				"kind": "floor_lamp",
 				"u": 0.1,
-				"v": 0.1111,
+				"v": 0.1888,
 				"object": "lamp_dining_room"
 			},
 			{
@@ -370,13 +390,13 @@
 			{
 				"kind": "chair",
 				"u": 0.42,
-				"v": 0.6778,
+				"v": 0.6223,
 				"variant": "back"
 			},
 			{
 				"kind": "chair",
 				"u": 0.58,
-				"v": 0.6778,
+				"v": 0.6112,
 				"variant": "back"
 			}
 		],
@@ -389,20 +409,22 @@
 			},
 			{
 				"kind": "counter",
-				"u": 0.5889,
+				"u": 0.6222,
 				"v": 0.075,
 				"hide_id": "hide_kitchen_counter_1"
 			},
 			{
 				"kind": "stove",
-				"u": 0.8889,
-				"v": 0.1,
-				"object": "stove"
+				"u": 0.8807,
+				"v": 0.0819,
+				"object": "stove",
+				"flip": true,
+				"scale": 1.1
 			},
 			{
 				"kind": "basket",
-				"u": 0.1222,
-				"v": 0.125,
+				"u": 0.0778,
+				"v": 0.0927,
 				"object": "grocery_basket"
 			},
 			{
@@ -429,8 +451,8 @@
 			},
 			{
 				"kind": "barrel",
-				"u": 0.1111,
-				"v": 0.8625,
+				"u": 0.0831,
+				"v": 0.9727,
 				"decor": true
 			}
 		],
@@ -504,14 +526,21 @@
 				"v": 0.8667,
 				"variant": "palm",
 				"decor": true
+			},
+			{
+				"kind": "ghost_portrait",
+				"u": 0.5,
+				"v": 0.0,
+				"decor": true
 			}
 		],
 		"parents_bedroom": [
 			{
 				"kind": "window",
-				"u": 0.24,
+				"u": 0.21,
 				"v": 0.0,
-				"object": "window_parents_bedroom"
+				"object": "window_parents_bedroom",
+				"lift_m": 0.2
 			},
 			{
 				"kind": "nightstand",
@@ -526,7 +555,7 @@
 			},
 			{
 				"kind": "wardrobe",
-				"u": 0.87,
+				"u": 0.89,
 				"v": 0.0778,
 				"hide_id": "hide_parents_bedroom_wardrobe_2",
 				"blocks_sight": [
@@ -543,7 +572,7 @@
 			{
 				"kind": "rug",
 				"u": 0.52,
-				"v": 0.6667,
+				"v": 0.5113,
 				"size_m": [
 					2.2,
 					1.5
@@ -552,8 +581,8 @@
 			},
 			{
 				"kind": "plant",
-				"u": 0.1,
-				"v": 0.8667,
+				"u": 0.0759,
+				"v": 0.9266,
 				"variant": "fern",
 				"decor": true
 			}
@@ -561,14 +590,14 @@
 		"grandparents_bedroom": [
 			{
 				"kind": "window",
-				"u": 0.3889,
+				"u": 0.3334,
 				"v": 0.0,
 				"object": "window_grandparents_bedroom"
 			},
 			{
 				"kind": "dresser",
-				"u": 0.1222,
-				"v": 0.075,
+				"u": 0.1111,
+				"v": 0.1125,
 				"pickup": "monocle"
 			},
 			{
@@ -580,13 +609,14 @@
 			},
 			{
 				"kind": "wardrobe",
-				"u": 0.8778,
-				"v": 0.0875,
+				"u": 0.8889,
+				"v": 0.15,
 				"hide_id": "hide_grandparents_bedroom_wardrobe_2",
 				"blocks_sight": [
 					0.55,
 					0.3
-				]
+				],
+				"flip": true
 			},
 			{
 				"kind": "rocking_chair",
@@ -600,8 +630,8 @@
 			},
 			{
 				"kind": "floor_lamp",
-				"u": 0.8667,
-				"v": 0.6,
+				"u": 0.8778,
+				"v": 0.725,
 				"object": "lamp_grandparents_bedroom"
 			}
 		],
@@ -615,8 +645,8 @@
 			},
 			{
 				"kind": "stairs",
-				"u": 0.3433,
-				"v": 0.2,
+				"u": 0.2371,
+				"v": 0.022,
 				"blocks_sight": [
 					0.8,
 					0.5
@@ -625,14 +655,14 @@
 			},
 			{
 				"kind": "chest",
-				"u": 0.825,
-				"v": 0.14,
+				"u": 0.9168,
+				"v": 0.1269,
 				"hide_id": "hide_upper_corridor_chest_2"
 			},
 			{
 				"kind": "rug",
-				"u": 0.5,
-				"v": 0.56,
+				"u": 0.5036,
+				"v": 0.5045,
 				"size_m": [
 					3.0,
 					0.9
@@ -641,88 +671,93 @@
 			},
 			{
 				"kind": "floor_lamp",
-				"u": 0.0667,
-				"v": 0.12,
+				"u": 0.9492,
+				"v": 0.8945,
 				"object": "lamp_upper_corridor"
 			}
 		],
 		"children_bedroom": [
 			{
 				"kind": "window",
-				"u": 0.5,
+				"u": 0.543,
 				"v": 0.0,
-				"object": "window_children_bedroom"
+				"object": "window_children_bedroom",
+				"lift_m": 0.1
 			},
 			{
 				"kind": "floor_lamp",
-				"u": 0.91,
-				"v": 0.0889,
+				"u": 0.0851,
+				"v": 0.9477,
 				"object": "lamp_children_bedroom"
 			},
 			{
 				"kind": "toy_box",
-				"u": 0.5,
+				"u": 0.5286,
 				"v": 0.0778,
 				"hide_id": "hide_children_bedroom_toy_box_4"
 			},
 			{
 				"kind": "bed",
-				"u": 0.31,
-				"v": 0.2111
+				"u": 0.3556,
+				"v": 0.2079
 			},
 			{
 				"kind": "bed",
-				"u": 0.69,
-				"v": 0.2111,
+				"u": 0.7026,
+				"v": 0.2143,
 				"variant": "starry",
 				"hide_id": "hide_children_bedroom_bed"
 			},
 			{
 				"kind": "rug",
-				"u": 0.54,
-				"v": 0.5778,
+				"u": 0.5303,
+				"v": 0.5112,
 				"size_m": [
 					1.5,
 					1.4
 				],
-				"variant": "children"
+				"variant": "children",
+				"scale": 1.48
 			},
 			{
 				"kind": "computer_desk",
-				"u": 0.88,
-				"v": 0.5778,
+				"u": 0.8709,
+				"v": 0.7229,
 				"object": "computer",
-				"hide_id": "hide_children_bedroom_computer_desk"
+				"hide_id": "hide_children_bedroom_computer_desk",
+				"flip": true
 			},
 			{
 				"kind": "easel",
-				"u": 0.28,
-				"v": 0.7556
+				"u": 0.1,
+				"v": 0.1704,
+				"flip": true
 			},
 			{
 				"kind": "rocking_horse",
-				"u": 0.66,
-				"v": 0.8333,
-				"decor": true
+				"u": 0.9048,
+				"v": 1.0,
+				"decor": true,
+				"flip": true
 			}
 		],
 		"upper_bathroom": [
 			{
 				"kind": "sink",
-				"u": 0.8857,
-				"v": 0.1167,
+				"u": 0.8886,
+				"v": 0.083,
 				"hide_id": "hide_upper_bathroom_sink"
 			},
 			{
 				"kind": "bathtub",
-				"u": 0.2571,
-				"v": 0.4833,
+				"u": 0.2398,
+				"v": 0.8417,
 				"hide_id": "hide_upper_bathroom_bathtub_0"
 			},
 			{
 				"kind": "rug",
-				"u": 0.5429,
-				"v": 0.8,
+				"u": 0.6,
+				"v": 0.8354,
 				"size_m": [
 					0.8,
 					0.7
@@ -731,40 +766,42 @@
 			},
 			{
 				"kind": "floor_lamp",
-				"u": 0.9,
-				"v": 0.8333,
+				"u": 0.0811,
+				"v": 0.0824,
 				"object": "lamp_upper_bathroom"
 			},
 			{
 				"kind": "laundry_basket",
-				"u": 0.1143,
-				"v": 0.8667,
+				"u": 0.01,
+				"v": 0.5,
 				"decor": true
 			}
 		],
 		"basement": [
 			{
 				"kind": "stairs",
-				"u": 0.5,
-				"v": 0.09,
-				"hide_id": "hide_basement_stairs"
+				"u": 0.2407,
+				"v": 0.1588,
+				"hide_id": "hide_basement_stairs",
+				"scale": 1.41
 			},
 			{
 				"kind": "barrel",
-				"u": 0.14,
-				"v": 0.22,
+				"u": 0.9476,
+				"v": 0.9974,
 				"hide_id": "hide_basement_barrel"
 			},
 			{
 				"kind": "crate",
-				"u": 0.84,
-				"v": 0.32,
-				"hide_id": "hide_basement_crate"
+				"u": 0.1907,
+				"v": 0.5859,
+				"hide_id": "hide_basement_crate",
+				"scale": 1.1
 			},
 			{
 				"kind": "barrel",
-				"u": 0.9,
-				"v": 0.8,
+				"u": 0.9474,
+				"v": 0.5418,
 				"decor": true
 			},
 			{
@@ -775,106 +812,111 @@
 			},
 			{
 				"kind": "jar_shelving",
-				"u": 0.2,
-				"v": 0.03,
+				"u": 0.2546,
+				"v": 0.2237,
 				"decor": true
 			},
 			{
 				"kind": "hook_lantern",
-				"u": 0.42,
-				"v": 0.02,
+				"u": 0.4817,
+				"v": 0.0,
 				"decor": true
 			},
 			{
 				"kind": "medicine_bottles",
-				"u": 0.7,
+				"u": 0.7874,
 				"v": 0.0,
 				"decor": true
 			},
 			{
 				"kind": "ceiling_pipes",
-				"u": 0.72,
+				"u": 0.3215,
 				"v": 0.0,
 				"decor": true
 			},
 			{
 				"kind": "coal_furnace",
-				"u": 0.82,
-				"v": 0.05,
-				"decor": true
+				"u": 0.9029,
+				"v": 0.1572,
+				"decor": true,
+				"flip": true
 			},
 			{
 				"kind": "coal_bin",
-				"u": 0.95,
-				"v": 0.12,
+				"u": 0.9078,
+				"v": 0.2783,
 				"decor": true
 			},
 			{
 				"kind": "root_bins",
-				"u": 0.38,
-				"v": 0.3,
-				"decor": true
+				"u": 0.0861,
+				"v": 0.3364,
+				"decor": true,
+				"scale": 0.9
 			},
 			{
 				"kind": "burlap_sacks",
-				"u": 0.93,
-				"v": 0.38,
+				"u": 0.781,
+				"v": 0.8036,
 				"decor": true
 			},
 			{
 				"kind": "tall_rack",
-				"u": 0.64,
-				"v": 0.48,
-				"decor": true
+				"u": 0.0998,
+				"v": 0.9879,
+				"decor": true,
+				"flip": true
 			},
 			{
 				"kind": "wine_rack",
-				"u": 0.08,
-				"v": 0.5,
-				"decor": true
+				"u": 0.1082,
+				"v": 0.266,
+				"decor": true,
+				"flip": true
 			},
 			{
 				"kind": "basement_tool_rack",
-				"u": 0.88,
-				"v": 0.578,
+				"u": 0.5984,
+				"v": 0.0,
 				"decor": true
 			},
 			{
 				"kind": "basement_workbench",
-				"u": 0.88,
-				"v": 0.58,
+				"u": 0.8756,
+				"v": 0.7616,
 				"decor": true
 			},
 			{
 				"kind": "mangle_washtub",
-				"u": 0.2,
-				"v": 0.72,
-				"decor": true
+				"u": 0.7536,
+				"v": 0.1021,
+				"decor": true,
+				"scale": 0.9
 			},
 			{
 				"kind": "sheeted_shape",
-				"u": 0.55,
-				"v": 0.75,
+				"u": 0.9258,
+				"v": 0.8294,
 				"decor": true
 			},
 			{
 				"kind": "moving_boxes",
-				"u": 0.36,
-				"v": 0.9,
+				"u": 0.6399,
+				"v": 0.9714,
 				"decor": true
 			}
 		],
 		"attic": [
 			{
 				"kind": "chest",
-				"u": 0.26,
-				"v": 0.3,
+				"u": 0.2212,
+				"v": 0.1283,
 				"hide_id": "hide_attic_chest"
 			},
 			{
 				"kind": "wardrobe",
-				"u": 0.55,
-				"v": 0.05,
+				"u": 0.5185,
+				"v": 0.15,
 				"blocks_sight": [
 					0.55,
 					0.3
@@ -883,8 +925,8 @@
 			},
 			{
 				"kind": "crate",
-				"u": 0.12,
-				"v": 0.75,
+				"u": 0.1053,
+				"v": 0.8313,
 				"decor": true
 			},
 			{
@@ -894,9 +936,11 @@
 			},
 			{
 				"kind": "round_window",
-				"u": 0.38,
+				"u": 0.3801,
 				"v": 0.0,
-				"decor": true
+				"decor": true,
+				"rot_deg": -180.0,
+				"lift_m": 0.227
 			},
 			{
 				"kind": "lantern_hanging",
@@ -919,45 +963,47 @@
 			},
 			{
 				"kind": "birdcage",
-				"u": 0.27,
-				"v": 0.31,
+				"u": 0.2367,
+				"v": 0.1396,
 				"decor": true,
 				"variant": "chest"
 			},
 			{
 				"kind": "trunk",
-				"u": 0.92,
-				"v": 0.88,
-				"decor": true
+				"u": 0.9177,
+				"v": 1.0,
+				"decor": true,
+				"flip": true
 			},
 			{
 				"kind": "rocking_horse",
-				"u": 0.7,
-				"v": 0.9,
+				"u": 0.0624,
+				"v": 0.9698,
 				"decor": true
 			},
 			{
 				"kind": "christening_gown",
-				"u": 0.29,
+				"u": 0.2698,
 				"v": 0.0,
 				"decor": true
 			},
 			{
 				"kind": "cheval_mirror",
-				"u": 0.05,
-				"v": 0.3,
-				"decor": true
+				"u": 0.0631,
+				"v": 0.7527,
+				"decor": true,
+				"flip": true
 			},
 			{
 				"kind": "hat_boxes",
-				"u": 0.43,
+				"u": 0.4007,
 				"v": 0.1,
 				"decor": true
 			},
 			{
 				"kind": "hat_boxes_b",
-				"u": 0.465,
-				"v": 0.13,
+				"u": 0.3369,
+				"v": 0.1075,
 				"decor": true
 			},
 			{
@@ -968,68 +1014,70 @@
 			},
 			{
 				"kind": "letters_trunk",
-				"u": 0.55,
-				"v": 0.3,
+				"u": 0.3762,
+				"v": 0.3638,
 				"decor": true
 			},
 			{
 				"kind": "sheeted_rocking_chair",
-				"u": 0.45,
-				"v": 0.42,
+				"u": 0.2587,
+				"v": 0.4761,
 				"decor": true
 			},
 			{
 				"kind": "portrait_stack",
-				"u": 0.07,
-				"v": 0.47,
-				"decor": true
+				"u": 0.1098,
+				"v": 0.6345,
+				"decor": true,
+				"flip": true,
+				"scale": 0.46
 			},
 			{
 				"kind": "dress_dummy",
-				"u": 0.3,
-				"v": 0.55,
+				"u": 0.0326,
+				"v": 0.2616,
 				"decor": true
 			},
 			{
 				"kind": "rolled_rugs",
-				"u": 0.97,
-				"v": 0.8,
+				"u": 0.936,
+				"v": 0.901,
 				"decor": true
 			},
 			{
 				"kind": "cradle",
-				"u": 0.8,
-				"v": 0.75,
+				"u": 0.93,
+				"v": 0.73,
 				"decor": true
 			},
 			{
 				"kind": "pram_doll",
-				"u": 0.52,
-				"v": 0.74,
+				"u": 0.8082,
+				"v": 0.9633,
 				"decor": true
 			},
 			{
 				"kind": "tin_soldiers_top",
-				"u": 0.2,
-				"v": 0.78,
+				"u": 0.1536,
+				"v": 0.9619,
 				"decor": true
 			},
 			{
 				"kind": "gramophone_horn",
-				"u": 0.42,
-				"v": 0.8,
+				"u": 0.96,
+				"v": 0.77,
 				"decor": true
 			},
 			{
 				"kind": "treadle_sewing_machine",
-				"u": 0.28,
-				"v": 0.92,
+				"u": 0.0939,
+				"v": 0.4659,
 				"decor": true
 			},
 			{
 				"kind": "tiny_boots",
-				"u": 0.62,
-				"v": 0.93,
+				"u": 0.2126,
+				"v": 0.7664,
 				"decor": true
 			}
 		],
@@ -1046,81 +1094,128 @@
 			},
 			{
 				"kind": "woodpile",
-				"u": 0.36,
-				"v": 0.72,
+				"u": 0.1563,
+				"v": 0.4452,
 				"hide_id": "hide_back_yard_woodpile"
 			},
 			{
 				"kind": "barrel",
-				"u": 0.93,
-				"v": 0.86,
+				"u": 0.9317,
+				"v": 0.9465,
 				"hide_id": "hide_back_yard_rain_barrel"
 			},
 			{
 				"kind": "crafting_tree",
-				"u": 0.7,
-				"v": 0.3,
+				"u": 0.7048,
+				"v": 0.3067,
 				"reach_m": 1.8
 			},
 			{
 				"kind": "clothesline",
-				"u": 0.44,
+				"u": 0.3968,
 				"v": 0.06,
 				"decor": true
 			},
 			{
 				"kind": "sandbox",
-				"u": 0.17,
-				"v": 0.6,
+				"u": 0.8368,
+				"v": 1.0,
 				"decor": true
 			},
 			{
 				"kind": "tricycle_toy",
-				"u": 0.27,
-				"v": 0.88,
+				"u": 0.2262,
+				"v": 0.7474,
 				"decor": true
 			},
 			{
 				"kind": "garden_bed",
-				"u": 0.85,
-				"v": 0.6,
-				"decor": true
+				"u": 0.8531,
+				"v": 0.6226,
+				"decor": true,
+				"flip": true
 			},
 			{
 				"kind": "watering_can",
-				"u": 0.75,
-				"v": 0.68,
+				"u": 0.8993,
+				"v": 0.6355,
 				"decor": true
 			},
 			{
 				"kind": "birdhouse",
-				"u": 0.97,
-				"v": 0.16,
+				"u": 0.9642,
+				"v": 0.1681,
+				"decor": true,
+				"flip": true
+			},
+			{
+				"kind": "water_pump",
+				"u": 0.083,
+				"v": 0.6111,
+				"decor": true
+			},
+			{
+				"kind": "chicken_coop",
+				"u": 0.8902,
+				"v": 0.1314,
+				"decor": true,
+				"flip": true
+			},
+			{
+				"kind": "covered_well",
+				"u": 0.1,
+				"v": 0.9,
+				"decor": true
+			},
+			{
+				"kind": "chopping_block",
+				"u": 0.9201,
+				"v": 0.7731,
+				"decor": true
+			},
+			{
+				"kind": "iron_hoop",
+				"u": 0.9295,
+				"v": 0.9877,
+				"decor": true
+			},
+			{
+				"kind": "scarecrow",
+				"u": 0.9169,
+				"v": 0.5312,
+				"decor": true
+			},
+			{
+				"kind": "washtub_bench",
+				"u": 0.5504,
+				"v": 0.1345,
 				"decor": true
 			}
 		],
 		"front_yard": [
 			{
 				"kind": "rug",
-				"u": 0.15,
+				"u": 0.1817,
 				"v": 0.5,
 				"size_m": [
 					2.76,
 					1.6
 				],
 				"variant": "grass_bed",
-				"decor": true
+				"decor": true,
+				"scale": 1.16
 			},
 			{
 				"kind": "rug",
-				"u": 0.85,
-				"v": 0.5,
+				"u": 0.8322,
+				"v": 0.471,
 				"size_m": [
 					2.76,
 					1.6
 				],
 				"variant": "grass_bed",
-				"decor": true
+				"decor": true,
+				"scale": 1.1
 			},
 			{
 				"kind": "rug",
@@ -1135,8 +1230,8 @@
 			},
 			{
 				"kind": "rug",
-				"u": 0.345,
-				"v": 0.11,
+				"u": 0.33,
+				"v": 0.1017,
 				"size_m": [
 					1.4,
 					0.9
@@ -1146,8 +1241,8 @@
 			},
 			{
 				"kind": "rug",
-				"u": 0.655,
-				"v": 0.11,
+				"u": 0.67,
+				"v": 0.1017,
 				"size_m": [
 					1.4,
 					0.9
@@ -1157,12 +1252,12 @@
 			},
 			{
 				"kind": "trash_bin",
-				"u": 0.74,
-				"v": 0.9
+				"u": 0.4217,
+				"v": 0.955
 			},
 			{
 				"kind": "hedge",
-				"u": 0.15,
+				"u": 0.155,
 				"v": 0.5,
 				"blocks_sight": [
 					1.0,
@@ -1172,7 +1267,7 @@
 			},
 			{
 				"kind": "hedge",
-				"u": 0.85,
+				"u": 0.845,
 				"v": 0.5,
 				"blocks_sight": [
 					1.0,
@@ -1190,53 +1285,55 @@
 				"kind": "hydrangea",
 				"u": 0.33,
 				"v": 0.1,
-				"decor": true
+				"decor": true,
+				"scale": 0.86
 			},
 			{
 				"kind": "hydrangea",
 				"u": 0.67,
 				"v": 0.1,
-				"decor": true
+				"decor": true,
+				"scale": 0.86
 			},
 			{
 				"kind": "fountain",
-				"u": 0.55,
-				"v": 0.4,
+				"u": 0.5268,
+				"v": 0.4922,
 				"decor": true
 			},
 			{
 				"kind": "bench",
-				"u": 0.88,
-				"v": 0.16,
+				"u": 0.875,
+				"v": 0.1849,
 				"decor": true
 			},
 			{
 				"kind": "mailbox",
-				"u": 0.62,
-				"v": 0.93,
+				"u": 0.8593,
+				"v": 0.9792,
 				"decor": true
 			},
 			{
 				"kind": "fence_post",
-				"u": 0.018,
-				"v": 0.01,
+				"u": 0.0076,
+				"v": 0.0118,
 				"decor": true
 			},
 			{
 				"kind": "fence_post",
-				"u": 0.018,
+				"u": 0.0153,
 				"v": 0.483,
 				"decor": true
 			},
 			{
 				"kind": "fence_post",
-				"u": 0.018,
+				"u": 0.0152,
 				"v": 0.967,
 				"decor": true
 			},
 			{
 				"kind": "fence_post",
-				"u": 0.982,
+				"u": 0.9873,
 				"v": 0.033,
 				"decor": true
 			},
@@ -1248,8 +1345,45 @@
 			},
 			{
 				"kind": "fence_post",
-				"u": 0.982,
+				"u": 0.9875,
 				"v": 0.99,
+				"decor": true
+			},
+			{
+				"kind": "iron_gate",
+				"u": 0.1,
+				"v": 0.9767,
+				"decor": true
+			},
+			{
+				"kind": "gas_lamp",
+				"u": 0.0368,
+				"v": 0.2132,
+				"decor": true
+			},
+			{
+				"kind": "stone_urn",
+				"u": 0.198,
+				"v": 0.9818,
+				"decor": true
+			},
+			{
+				"kind": "crow_post",
+				"u": 0.9354,
+				"v": 0.9729,
+				"decor": true
+			},
+			{
+				"kind": "leaf_wheelbarrow",
+				"u": 0.2486,
+				"v": 0.6798,
+				"decor": true,
+				"scale": 0.9
+			},
+			{
+				"kind": "hitching_post",
+				"u": 0.2895,
+				"v": 0.5005,
 				"decor": true
 			}
 		]
@@ -1336,8 +1470,8 @@
 			[],
 			[],
 			[
-				4.4,
-				3.1,
+				4.35,
+				3.75,
 				0.0,
 				-1.0
 			],
@@ -1361,6 +1495,14 @@
 				2.2,
 				1.5
 			]
+		]
+	},
+	"activity_seats": {
+		"daughter_draw": [
+			0.55,
+			1.35,
+			0.0,
+			-1.0
 		]
 	},
 	"object_seats": {
@@ -1395,7 +1537,7 @@
 			[],
 			[
 				5.45,
-				2.99
+				3.24
 			]
 		]
 	}

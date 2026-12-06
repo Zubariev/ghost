@@ -105,6 +105,11 @@ const MOON_POOL_RADIUS := Vector2(150, 42)
 const MOON_POOL_ALPHA: float = 0.55
 
 var _time: float = 0.0
+## The family and the ghost are drawn (the prop layout editor turns them off, 2026-12-06).
+var show_people: bool = true
+var show_ghost: bool = true
+## The pose of the piece being drawn ([PropPose]); inner drawing restores it instead of identity.
+var _pose := Transform2D.IDENTITY
 
 ## The attic spider (sprint 002, P4): drawn by the game's callable instead of the furniture art
 ## (args: canvas, floor point, depth, highlighted); its web on top of everything (args: canvas).
@@ -366,10 +371,10 @@ func _draw() -> void:
 		if _dirt > 0.01 and web_tops.has(kind):
 			var corner: Array = web_tops[kind]
 			var s: float = RoomGeometry.scale_at(uv.y)
-			items.append([y + 0.01, _draw_web.bind(RoomGeometry.to_screen(uv) + Vector2(float(corner[0]), float(corner[1])) * s,
+			items.append([y + 0.01, _draw_web.bind(RoomGeometry.to_screen(uv) + Vector2(float(corner[0]), float(corner[1])) * s * PropPose.scale_of(piece),
 				Vector2.RIGHT, Vector2.DOWN, 0.5 * s)])
 	var markers: Array = []
-	for i: int in sim.routines.size():
+	for i: int in sim.routines.size() if show_people else 0:
 		var routine: NpcRoutine = sim.routines[i]
 		var placed: Dictionary = _shown_person(i, room_id)
 		if placed.is_empty():
@@ -398,7 +403,9 @@ func _draw() -> void:
 	var over_floor: bool = ghost_uv.x >= 0.0 and ghost_uv.x <= 1.0 and ghost_uv.y >= 0.0 and ghost_uv.y <= 1.0
 	var harm_uv: Vector2 = _harm_uv(room_id)
 	var effort: float = casting.progress() if harm_uv.x > -1.0 else 0.0
-	if _ghost_visual != null:
+	if not show_ghost:
+		pass
+	elif _ghost_visual != null:
 		# the painted ghost: also drawn while he fades into or out of a hiding spot
 		if _ghost_anim.presence() > 0.001:
 			items.append([ghost_sort_y(ghost_uv), _draw_painted_ghost.bind(ghost_uv, over_floor)])
@@ -445,18 +452,43 @@ func _draw() -> void:
 
 ## One furniture piece: its painted sprite if it has one (with the code-drawn animation —
 ## fire, smoke, glow — on top at the sprite's effects point, art Phase 3), else the code
-## drawing for the room's look.
+## drawing for the room's look. Its "scale", "rot_deg" and "flip" ([PropPose], prop layout
+## editor 2026-12-06) turn the whole drawing about its pivot; without them it is drawn as before.
 func _draw_piece(piece: Dictionary, uv: Vector2, state: StringName, highlighted: bool, interactive: bool, storybook: bool) -> void:
+	if PropPose.is_default(piece) or _pose != Transform2D.IDENTITY:
+		_draw_piece_as_is(piece, uv, state, highlighted, interactive, storybook)
+		return
+	_pose = PropPose.transform(piece, pose_pivot(piece, uv, state), String(piece["kind"]) != "rug")
+	draw_set_transform_matrix(_pose)
+	_draw_piece_as_is(piece, uv, state, highlighted, interactive, storybook)
+	_pose = Transform2D.IDENTITY
+	draw_set_transform_matrix(_pose)
+
+
+## The screen point a piece turns, grows and mirrors about ([method PropPose.pivot]): its floor
+## point, or the middle of a wall-hung painting.
+func pose_pivot(piece: Dictionary, uv: Vector2, state: StringName = &"") -> Vector2:
+	var foot: Vector2 = RoomGeometry.to_screen(uv)
+	if visuals == null:
+		return foot
+	var kind: String = String(piece["kind"])
+	var variant: String = String(piece.get("variant", ""))
+	var depth: float = RoomGeometry.scale_at(0.0) if StorybookArt.is_wall(kind) else RoomGeometry.scale_at(uv.y)
+	var room: String = navigator.room_id
+	return PropPose.pivot(foot, visuals.sprite_rect(kind, variant, state, foot, depth, room), visuals.anchor(kind, variant, room).y)
+
+
+func _draw_piece_as_is(piece: Dictionary, uv: Vector2, state: StringName, highlighted: bool, interactive: bool, storybook: bool) -> void:
 	var kind: String = String(piece["kind"])
 	if kind == "trash_bin" and bin_shake.is_active() and not _shaking_now:
 		# rocks round its base and hops (S3-E2): the painted or drawn bin, whichever is shown
 		var base: Vector2 = RoomGeometry.to_screen(uv)
 		var lift := Vector2(0.0, -bin_shake.hop_px() * RoomGeometry.scale_at(uv.y))
-		draw_set_transform_matrix(Transform2D(deg_to_rad(bin_shake.angle_deg()), base + lift) * Transform2D(0.0, -base))
+		draw_set_transform_matrix(_pose * Transform2D(deg_to_rad(bin_shake.angle_deg()), base + lift) * Transform2D(0.0, -base))
 		_shaking_now = true
-		_draw_piece(piece, uv, state, highlighted, interactive, storybook)
+		_draw_piece_as_is(piece, uv, state, highlighted, interactive, storybook)
 		_shaking_now = false
-		draw_set_transform_matrix(Transform2D.IDENTITY)
+		draw_set_transform_matrix(_pose)
 		return
 	var variant: String = String(piece.get("variant", ""))
 	var hearth: Vector2 = RoomGeometry.to_screen(uv)
@@ -466,7 +498,7 @@ func _draw_piece(piece: Dictionary, uv: Vector2, state: StringName, highlighted:
 		return
 	if kind == "rug" and surfaces != null:
 		var size: Array = piece.get("size_m", [2.5, 1.8])
-		if surfaces.draw_rug(self, uv, Vector2(float(size[0]), float(size[1])), variant):
+		if surfaces.draw_rug(self, uv, Vector2(float(size[0]), float(size[1])) * PropPose.scale_of(piece), variant):
 			return
 	if visuals != null:
 		var wall: bool = StorybookArt.is_wall(kind)
@@ -483,7 +515,7 @@ func _draw_piece(piece: Dictionary, uv: Vector2, state: StringName, highlighted:
 		var glass: Texture2D = visuals.glass_mask(kind, variant, state, room)
 		if glass != null:
 			StorybookArt.draw_painted_glass(self, glass, visuals.sprite_rect(kind, variant, state, hearth, depth, room), state, sim.house.is_day)
-		if visuals.draw_sprite(self, kind, variant, state, hearth, depth, highlighted, room, bool(piece.get("flip", false))):
+		if visuals.draw_sprite(self, kind, variant, state, hearth, depth, highlighted, room):   # "flip": the piece's pose (PropPose)
 			painted = true
 			var points: Dictionary = visuals.effect_points(kind, variant, room)
 			for name: String in points:
@@ -661,9 +693,9 @@ func _draw_effect_layer(layer: Dictionary, at: Vector2, depth: float) -> void:
 	var f: float = float(layer["flicker"])
 	var stretch: float = 1.0 + f * (0.6 * sin(_time * 7.3) + 0.4 * sin(_time * 11.1 + 1.3))
 	var sway: float = f * 0.6 * sin(_time * 3.1 + 0.7)
-	draw_set_transform_matrix(Transform2D(Vector2(1.0 - (stretch - 1.0) * 0.4, 0.0), Vector2(sway, stretch), at))
+	draw_set_transform_matrix(_pose * Transform2D(Vector2(1.0 - (stretch - 1.0) * 0.4, 0.0), Vector2(sway, stretch), at))
 	draw_texture_rect(tex, Rect2(-Vector2(layer["anchor"]) * size, size), false)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+	draw_set_transform_matrix(_pose)
 
 
 # --- Room wear (art Phase 2) ------------------------------------------------------------

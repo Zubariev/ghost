@@ -1,5 +1,5 @@
 {
-	"_source": "Painted roots and knots on the roots screen (2026-12-04; RootsArt, src/game/crafting/roots_art.gd). set: which cut sheet is drawn, set1 (smoother branches, art/roots/Ігровий набір кореневих шляхів і вузлів.png) or set2 (twiggier, art/roots/Набір гілок і вузлів дерева навичок.png); both cut by tools/art/roots_cut.gd into assets/art/roots/<set>/ with a manifest.json (branch anchors, knot glow colours). spans: the branch pieces long enough to lie along a root between two nodes (the forked Y/X pieces are left out); a root picks, of the two pieces whose painted length best fits it at the wanted thickness, one by a hash of its two node ids; a piece too long for its root is cut at the child knot (its base part is used). knots: node state -> knot colour row (brown, amber, green, mint, violet, pink). knot_sizes: trunk nodes, branch heads (parent on the trunk) and the rest -> large/medium/small piece; knot_scale: drawn diameter = RootsStyle radius x 2 x knot_scale x importance. stem_px / trunk_stem_px: wanted stem thickness on screen (px); max_girth: the most the thickness scale may differ from the length scale (1.25 = near-uniform; review 2026-12-04: 4.0 stretched the twigs into tall spikes). lit / unlit: brightness of a root whose node is owned / not owned (above 1 brightens the painted brown so it reads on the dark soil). shadow / shadow_px: a dark outline drawn under each root for contrast (alpha, px). owned_knot_scale: owned knots are drawn this much larger (they no longer get a separate ring). Review 2026-12-04 (r08, second pass): no non-uniform stretch, pieces fitted or cut to each root, toned-down tint, thin outline, roots clipped to the soil, set1 spans limited to the less twiggy 01/02/05/07/08; owned-knot ring removed.",
+	"_source": "Painted roots and knots on the roots screen (2026-12-04; RootsArt, src/game/crafting/roots_art.gd). set: which cut sheet is drawn, set1 (smoother branches, art/roots/Ігровий набір кореневих шляхів і вузлів.png) or set2 (twiggier, art/roots/Набір гілок і вузлів дерева навичок.png); both cut by tools/art/roots_cut.gd into assets/art/roots/<set>/ with a manifest.json (branch anchors, knot glow colours). spans: the branch pieces long enough to lie along a root between two nodes (the forked Y/X pieces are left out); a root picks, of the two pieces whose painted length best fits it at the wanted thickness, one by a hash of its two node ids; a piece too long for its root is cut at the child knot (its base part is used). knots: node state -> knot colour row (brown, amber, green, mint, violet, pink). knot_sizes: trunk nodes, branch heads (parent on the trunk) and the rest -> large/medium/small piece; knot_scale: drawn diameter = RootsStyle radius x 2 x knot_scale x importance. stem_px / trunk_stem_px: wanted stem thickness on screen (px); max_girth: the most the thickness scale may differ from the length scale (1.25 = near-uniform; review 2026-12-04: 4.0 stretched the twigs into tall spikes). lit / unlit: brightness of a root whose node is owned / not owned (above 1 brightens the painted brown so it reads on the dark soil). shadow / shadow_px: a dark outline drawn under each root for contrast (alpha, px). owned_knot_scale: owned knots are drawn this much larger (they no longer get a separate ring). tree / backdrop (2026-12-06, user request: the painted yard replaces the code-drawn tree and fence; RootsScene, src/game/crafting/roots_scene.gd): tree = the back yard's tree picture, its anchor [u, v] (trunk centre, the row above the painted root flare; the picture is cut there so its roots never show over the soil) on the trunk foot (progression.json) + offset px, scale, flip; backdrop = the back yard's fence wall, band [x, y, w, h] px of it (sky, picket tops, top rail) scaled to the 150 px strip and tiled across. A missing picture falls back to the code-drawn tree / sky and fence. Review 2026-12-04 (r08, second pass): no non-uniform stretch, pieces fitted or cut to each root, toned-down tint, thin outline, roots clipped to the soil, set1 spans limited to the less twiggy 01/02/05/07/08; owned-knot ring removed.",
 	"set": "set1",
 	"sets": {
 		"set1": {
@@ -35,5 +35,27 @@
 	"lit": 1.05,
 	"unlit": 0.8,
 	"shadow": 0.5,
-	"shadow_px": 1.0
+	"shadow_px": 1.0,
+	"tree": {
+		"sprite": "res://assets/art/props/back_yard/crafting_tree_v2.png",
+		"anchor": [
+			0.496,
+			0.824
+		],
+		"scale": 0.85,
+		"offset": [
+			0,
+			0
+		],
+		"flip": false
+	},
+	"backdrop": {
+		"sprite": "res://assets/art/surfaces/wall_back_yard_fence.png",
+		"band": [
+			0,
+			0,
+			512,
+			300
+		]
+	}
 }

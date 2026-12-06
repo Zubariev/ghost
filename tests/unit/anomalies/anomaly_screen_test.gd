@@ -388,15 +388,18 @@ func test_she_sorts_in_front_of_the_monitor_and_behind_a_nearer_son() -> void:
 # --- with the shipped data: the desk, condition, refusal, fright, aftermath, flight -------------
 
 func test_the_computer_desk_is_a_hiding_spot_and_the_screens_only_spot() -> void:
-	var found: bool = false
-	for piece: Dictionary in JsonData.read("res://assets/data/house/furniture.json")["rooms"]["children_bedroom"]:
-		if String(piece["kind"]) == "computer_desk":
-			found = true
-			assert_str(String(piece.get("hide_id", ""))).is_equal(DESK)
-			assert_str(String(piece.get("object", ""))).is_equal("computer")   # still the son's computer
-			assert_float(float(piece["u"])).is_equal(0.88)   # footprint unchanged
-			assert_float(float(piece["v"])).is_equal(0.5778)
-	assert_bool(found).is_true()
+	# User decision 2026-12-06: the desk may stand anywhere the prop editor puts it (no u/v pin);
+	# there is exactly one, on the bedroom floor, still the son's computer and the screen's spot.
+	var desks: Array = (JsonData.read("res://assets/data/house/furniture.json")["rooms"]["children_bedroom"] as Array) \
+		.filter(func(p: Dictionary) -> bool: return String(p["kind"]) == "computer_desk")
+	assert_int(desks.size()).is_equal(1)
+	var piece: Dictionary = desks[0]
+	assert_str(String(piece.get("hide_id", ""))).is_equal(DESK)
+	assert_str(String(piece.get("object", ""))).is_equal("computer")   # still the son's computer
+	assert_bool(bool(piece.get("decor", false))).is_false()
+	var u: float = float(piece["u"])
+	var v: float = float(piece["v"])
+	assert_bool(u >= 0.0 and u <= 1.0 and v >= 0.0 and v <= 1.0).override_failure_message("desk off the floor %s, %s" % [u, v]).is_true()
 	assert_array(_row()["hide_ids"]).is_equal([DESK])
 	assert_str(String(_row()["anchor"])).is_equal("computer_desk")
 	assert_bool(bool(_row()["enabled"])).is_true()

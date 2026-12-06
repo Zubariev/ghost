@@ -1,11 +1,17 @@
 ## Rugs (sprint 003, task S3-A6): no furniture footprint straddles a rug's edge (each piece is fully on
-## a rug or fully off it), except chairs at the dining table; every rug lies inside its room's floor;
+## a rug or fully off it), except chairs at the dining table and large furniture standing with a
+## clear part of itself on the rug (user layout 2026-12-06: a rug under the foot of a bed or the
+## front of a sofa is intended; a sliver over the edge still reads as a mistake and fails); every rug lies inside its room's floor;
 ## every rug variant named in furniture.json has a texture; the house uses at least five rug textures and
 ## the bathroom has its bath mat, not the Persian rug (AC 1; restored 2026-11-29 after being overwritten).
 extends GdUnitTestSuite
 
 ## Kinds allowed to straddle, per room: chairs pulled up to a table.
 const EXEMPT := {"dining_room": ["chair"]}
+## Large furniture that may stand partly on a rug (a bed's foot, a sofa's front).
+const ANCHORED_KINDS: Array[String] = ["bed", "double_bed", "sofa"]
+## How much of an anchored piece must be on the rug, along each axis (metres): less is a sliver.
+const MIN_ANCHOR_OVERLAP_M: float = 0.25
 ## How far inside the walls a rug must stay (metres).
 const WALL_MARGIN_M: float = 0.1
 
@@ -27,7 +33,7 @@ func _rugs(room_id: String) -> Array:
 func _rect_of(room_id: String, rug: Dictionary) -> Rect2:
 	var size: Vector2 = _house.rooms[room_id].size_m
 	var dims: Array = rug.get("size_m", [2.5, 1.8])
-	var span := Vector2(float(dims[0]), float(dims[1]))
+	var span := Vector2(float(dims[0]), float(dims[1])) * PropPose.scale_of(rug)   # drawn grown by "scale" (room_stage)
 	return Rect2(Vector2(float(rug["u"]), float(rug["v"])) * size - span / 2.0, span)
 
 
@@ -47,10 +53,13 @@ func test_no_piece_straddles_a_rug_edge() -> void:
 				var kind: String = String(piece["kind"])
 				if kind == "rug" or not _footprints.has(kind) or (EXEMPT.get(room_id, []) as Array).has(kind):
 					continue
-				var half := Vector2(float(_footprints[kind][0]), float(_footprints[kind][1]))
+				var half: Vector2 = PropPose.footprint_half(Vector2(float(_footprints[kind][0]), float(_footprints[kind][1])), piece)
 				var at := Vector2(float(piece["u"]), float(piece["v"])) * size
 				var box := Rect2(at - half, half * 2.0)
 				var straddles: bool = on.intersects(box) and not on.encloses(box)
+				if straddles and ANCHORED_KINDS.has(kind):
+					var shared: Rect2 = on.intersection(box)
+					straddles = shared.size.x < MIN_ANCHOR_OVERLAP_M or shared.size.y < MIN_ANCHOR_OVERLAP_M
 				assert_bool(straddles).override_failure_message("%s: %s %s straddles the rug %s" % [room_id, kind, box, on]).is_false()
 
 

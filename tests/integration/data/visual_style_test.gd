@@ -266,7 +266,9 @@ func test_every_shipped_sprite_loads_and_wall_sprites_fit_the_back_wall() -> voi
 	var style: Dictionary = JsonData.read(PropVisuals.STYLE_PATH)
 	var visuals := PropVisuals.new(style)
 	for key: String in style.get("sprites", {}):
-		# Room-scoped keys "room/kind[:variant]" (2026-11-15) name a real room holding that kind.
+		# Room-scoped keys "room/kind[:variant]" (2026-11-15) name a real room. The room holding
+		# that kind is only a warning (2026-12-06): the prop layout editor may delete the room's last
+		# decor piece of a kind, and its painting stays configured (it still has to load, below).
 		var room: String = key.get_slice("/", 0) if key.contains("/") else ""
 		var bare: String = key.get_slice("/", 1) if key.contains("/") else key
 		var kind: String = bare.get_slice(":", 0)
@@ -275,7 +277,8 @@ func test_every_shipped_sprite_loads_and_wall_sprites_fit_the_back_wall() -> voi
 			var furniture: Dictionary = JsonData.read(FURNITURE_PATH)["rooms"]
 			assert_bool(furniture.has(room)).override_failure_message(key + ": no room " + room).is_true()
 			var kinds: Array = (furniture.get(room, []) as Array).map(func(p: Dictionary) -> String: return String(p["kind"]))
-			assert_bool(kinds.has(kind)).override_failure_message(key + ": no " + kind + " in " + room).is_true()
+			if not kinds.has(kind):
+				push_warning("visual_style sprites: %s has no %s in %s (deleted decor?)" % [key, kind, room])
 		var entry: Dictionary = style["sprites"][key]
 		var paths: Array = [String(entry.get("sprite", ""))] + (entry.get("states", {}) as Dictionary).values()
 		for layer: Dictionary in ((entry.get("effects", {}) as Dictionary).get("states", {}) as Dictionary).values():
