@@ -210,9 +210,9 @@ RECIPE_double_energy_elixir,Два еліксири снаги з одного �
 CRAFT_ONE_KIND,На вершині вже лежить інше — один вид на вершину.
 EFFECT_speed,Еліксир швидкості — ще %d хв
 LOG_EFFECT_ENDED_speed,Дія еліксиру швидкості минула.
-SPIDER_TRADE,E — Віддати павукові 6 мух за гніздо (мух: %d)
-SPIDER_NEEDS,Павук хоче ще %d мух (у вас: %d)
-SPIDER_TRADED,Павук забрав мух і віддав гніздо.
+SPIDER_TRADE,E — Віддати Марті 3 мухи за гніздо (мух: %d)
+SPIDER_NEEDS,Марта хоче ще %d мух (у вас: %d)
+SPIDER_TRADED,Марта забрала мух і віддала гніздо.
 SPIDER_NO_ROOM,Немає місця для гнізда в торбині.
 LOG_NEST_PLACED,Павуче гніздо в кімнаті «%s» — тут знову брудно.
 MONOCLE_FOUND_TITLE,Монокль дідуся
@@ -290,15 +290,15 @@ ROOTS_FINAL,Розкритий корінь не можна скасувати.
 ROOTS_UNLOCKED,Корінь розкрито: %s
 ROOTS_HINT,"Стрілки, Tab — вибір · Enter — розкрити · Esc / E — назад"
 SET_REDUCED_MOTION,Менше руху (без ковзання й пульсації)
-SPIDER_TRADE_GROWN,E — Віддати 6 мух за гніздо (мух: %d). Павук помітно погладшав…
-SPIDER_HOSTILE_PROMPT,Павук розлючений і нічого не бере. Тримайтеся подалі!
-SPIDER_RECOVERING_PROMPT,Павук ще ситий і похмурий — поки не торгує.
-SPIDER_REFUSES,Павук не хоче мух.
+SPIDER_TRADE_GROWN,E — Віддати Марті 3 мухи за гніздо (мух: %d). Марта помітно погладшала…
+SPIDER_HOSTILE_PROMPT,Марта розлючена й нічого не бере. Тримайтеся подалі!
+SPIDER_RECOVERING_PROMPT,Марта ще сита й похмура — поки не торгує.
+SPIDER_REFUSES,Марта не хоче мух.
 SPIDER_WEB_HIT,Павутина влучила! −%d снаги
-LOG_SPIDER_FRIENDLY,Павук знову спокійний і голодний.
-LOG_SPIDER_GROWN,Павук помітно погладшав від мух.
-LOG_SPIDER_HOSTILE,Павук переївся й розлютився — він плюється павутиною!
-LOG_SPIDER_RECOVERING,Павук заспокоюється й худне.
+LOG_SPIDER_FRIENDLY,Марта знову спокійна й голодна.
+LOG_SPIDER_GROWN,Марта помітно погладшала від мух.
+LOG_SPIDER_HOSTILE,Марта переїла й розлютилася — вона плюється павутиною!
+LOG_SPIDER_RECOVERING,Марта заспокоюється й худне.
 LOSS_CAUGHT_TITLE,"Привида спіймали, а повернень більше немає. Поразка."
 SUMMARY_RESPAWNS,Повернень використано: %d з %d
 HUD_RECOVERIES,Повернення

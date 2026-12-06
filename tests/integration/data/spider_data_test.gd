@@ -51,7 +51,7 @@ func test_the_trade_takes_flies_and_gives_a_usable_nest() -> void:
 	var spider: Dictionary = JsonData.read(SpiderTrade.SPIDER_PATH)
 	var items: Dictionary = JsonData.read(GhostLoot.LOOT_PATH)["items"]
 	assert_array((spider["give"] as Dictionary).keys()).is_equal(["fly"])
-	assert_int(int(spider["give"]["fly"])).is_equal(6)
+	assert_int(int(spider["give"]["fly"])).is_equal(3)   # halved, same nest (user 2026-12-06)
 	for item: String in spider["get"]:
 		assert_bool(items.has(item)).is_true()
 		assert_int(int(spider["get"][item])).is_greater(0)
@@ -60,7 +60,7 @@ func test_the_trade_takes_flies_and_gives_a_usable_nest() -> void:
 
 # --- Sprint 002 (P2, S2-03): the shipped appetite and web keep the agreed balance targets ---
 
-## Trades (6 flies each) until the shipped spider turns hostile, one every [param days] game days;
+## Trades (3 flies each) until the shipped spider turns hostile, one every [param days] game days;
 ## -1 when it never does within [param limit] trades.
 func _trades_to_hostile(days: float, limit: int = 40) -> int:
 	var data: Dictionary = JsonData.read(SpiderTrade.SPIDER_PATH)

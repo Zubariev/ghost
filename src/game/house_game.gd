@@ -251,7 +251,7 @@ func _ready() -> void:
 		_refresh_slots())
 	_connect_events()
 	CurseUi.attach(self, _hud, _stage, _anomalies, _navigator, _loot, _hide_range, GameSettings.PATH if _capture_dir().is_empty() else "")   # curses by drag (S4-03)
-	_sound = SoundBoard.attach(self, _sim, _navigator, _motion, _loot, _hud, _craft_screen, _stealth)
+	_sound = SoundBoard.attach(self, _sim, _navigator, _motion, _loot, _hud, _craft_screen, _stealth, _anomalies.system, _stage)
 	_update_view()
 	_hud.show_day_card(_sim.clock.day_number())
 	if not pending_load.is_empty():
@@ -570,7 +570,7 @@ func _take_loot(slot: int) -> void:
 
 
 ## The HUD slot bar from the inventory (materials only, in the order first taken).
-## E at the attic spider: six flies for a nest, or what is still missing.
+## E at the attic spider: three flies for a nest (Marta, 2026-12-06), or what is still missing.
 func _trade_with_spider() -> void:
 	if not _spider_eco.accepts_food():
 		_hud.add_log(tr("SPIDER_REFUSES"))
