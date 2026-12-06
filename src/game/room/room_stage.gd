@@ -180,6 +180,17 @@ func night_lights(room_id: String, limit: int = 2) -> Array:
 	return found.slice(0, limit)
 
 
+## Whether [param piece] steps out of the picture now: someone is doing one of the activities its
+## "hidden_during" names (furniture.json; user decision 2026-12-06: the hall's parked tricycle
+## disappears while the daughter rides it).
+static func hidden_while_used(piece: Dictionary, routines: Array[NpcRoutine]) -> bool:
+	var during: Array = piece.get("hidden_during", [])
+	for routine: NpcRoutine in routines:
+		if routine.current != null and during.has(routine.current.id):
+			return true
+	return false
+
+
 ## Whether a decor [param piece] has a painting to draw: a sprite, or for a rug its floor texture
 ## (sprint 003: the front yard's grass beds are decor rugs).
 static func decor_has_art(piece: Dictionary, art: PropVisuals, floors: RoomSurfaces, room_id: String) -> bool:
@@ -345,6 +356,8 @@ func _draw() -> void:
 		var kind: String = String(piece["kind"])
 		if _tower != null and _tower.hides(piece, room_id):
 			continue   # its chair is up on the tower (S4-04)
+		if piece.has("hidden_during") and hidden_while_used(piece, sim.routines):
+			continue   # the parked tricycle while she rides it (2026-12-06)
 		if bool(piece.get("decor", false)) and not storybook and not decor_has_art(piece, visuals, surfaces, room_id):
 			continue   # decor is drawn in the storybook look, or anywhere it has a painting (Phase B, 2026-11-20)
 		var uv := Vector2(float(piece["u"]), float(piece["v"]))
