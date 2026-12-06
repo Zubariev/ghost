@@ -1,5 +1,5 @@
 {
-	"_source": "Game audio (2026-11-29, /team-audio; spec production/audio/game-audio/sfx-spec.md; user decisions: The Mischievous Ghost on the menu and in the house, Spidersong in the attic, Stone Whisper in the basement, music fades under the end summary; festing = the family meal; inventoryFull cut to its first hit; only the room on screen is heard). events: id -> file (or files: one picked at random), bus (Music, SFX, Ambience, UI: default_bus_layout.tres), volume_db, loop, pitch_var (+/- share of pitch for one-shots), pitch (fixed pitch scale), max_seconds (stop and fade after this long), credit (the file's source, for the credits). music: which event plays in a room (rooms overrides default), night_offset_db, crossfade_seconds, end_fade_seconds. objects: kind:new_state -> one-shot. activity_loops: activity animation -> loop while someone in the room on screen does it. walk_loop / stairs_loop: while someone in the room on screen walks / is on stairs. activity_periodic: animation -> {event, every [min, max] real seconds}: a one-shot now and then while someone in the room on screen does it (reading: a page turns). An event with together: true plays all its files at once (layers) instead of one picked at random. window_day_loop: while a window in the room on screen is open by day. Events the game has but no file covers stay silent (spec section 2 lists the gaps). All values provisional; tune by ear. Tuning 2026-11-29 (user listening): doors quieter (-8 -> -18 dB), footsteps louder (-14 -> -9), the son's keyboard louder and on SFX (-14 -> -7), page turns while reading. Cooking (user 2026-11-29): cooking_1 + cooking_2 layered together; foodPrep3 removed at the user's request. 2026-12-01 (/team-audio new-sfx; spec production/audio/new-sfx/sfx-spec.md; user decisions): when a family member catches the ghost (StealthSystem.contact, the FRIGHT '!' moment) they cry out in their own voice: scare_voices maps npc id -> event (adults by gender: male / female; son and daughter share the kids' voice, no pitch difference); a person not in the map stays silent. sfx_caught follows the cry after delay_seconds; sfx_ghost_returned plays in full (about 7 s, user: no cut, no ducking) once the ghost is back at its return point; music_endgame_lose plays on any loss as the end summary shows (the board plays it after the end; a win stays silent, no file). New optional event fields: delay_seconds (wait between the request and the start, default 0), cooldown_seconds (a repeat of the same id within this window is dropped, default 0). Levels unmeasured (no LUFS meter): starting points, tune by ear. Credits: source to confirm for all six files. Tuning 2026-12-01 (user listening: the new sounds came late): the files open with silence (measured: caught 0.79 s, returned 0.57 s, scares 0.11-0.2 s), so new optional field start_seconds (play from this point, skipping the silent lead-in); sfx_caught now sounds with the cry (no delay), sfx_ghost_returned 0.5 s after the catch (was 1.6), music_endgame_lose as the summary shows (was 1.5). Tuning 2026-12-01 (user listening, second pass): the cry moved from the catch to the moment the person notices the ghost (StealthSystem.noticed, their '?' appears); the catch keeps sfx_caught only.",
+	"_source": "Game audio (2026-11-29, /team-audio; spec production/audio/game-audio/sfx-spec.md; user decisions: The Mischievous Ghost on the menu and in the house, Spidersong in the attic, Stone Whisper in the basement, music fades under the end summary; festing = the family meal; inventoryFull cut to its first hit; only the room on screen is heard). events: id -> file (or files: one picked at random), bus (Music, SFX, Ambience, UI: default_bus_layout.tres), volume_db, loop, pitch_var (+/- share of pitch for one-shots), pitch (fixed pitch scale), max_seconds (stop and fade after this long), credit (the file's source, for the credits). music: which event plays in a room (rooms overrides default), night_offset_db, crossfade_seconds, end_fade_seconds. objects: kind:new_state -> one-shot. activity_loops: activity animation -> loop while someone in the room on screen does it. walk_loop / stairs_loop: while someone in the room on screen walks / is on stairs. activity_periodic: animation -> {event, every [min, max] real seconds}: a one-shot now and then while someone in the room on screen does it (reading: a page turns). An event with together: true plays all its files at once (layers) instead of one picked at random. window_day_loop: while a window in the room on screen is open by day. Events the game has but no file covers stay silent (spec section 2 lists the gaps). All values provisional; tune by ear. Tuning 2026-11-29 (user listening): doors quieter (-8 -> -18 dB), footsteps louder (-14 -> -9), the son's keyboard louder and on SFX (-14 -> -7), page turns while reading. Cooking (user 2026-11-29): cooking_1 + cooking_2 layered together; foodPrep3 removed at the user's request. 2026-12-01 (/team-audio new-sfx; spec production/audio/new-sfx/sfx-spec.md; user decisions): when a family member catches the ghost (StealthSystem.contact, the FRIGHT '!' moment) they cry out in their own voice: scare_voices maps npc id -> event (adults by gender: male / female; son and daughter share the kids' voice, no pitch difference); a person not in the map stays silent. sfx_caught follows the cry after delay_seconds; sfx_ghost_returned plays in full (about 7 s, user: no cut, no ducking) once the ghost is back at its return point; music_endgame_lose plays on any loss as the end summary shows (the board plays it after the end; a win stays silent, no file). New optional event fields: delay_seconds (wait between the request and the start, default 0), cooldown_seconds (a repeat of the same id within this window is dropped, default 0). Levels unmeasured (no LUFS meter): starting points, tune by ear. Credits: source to confirm for all six files. Tuning 2026-12-01 (user listening: the new sounds came late): the files open with silence (measured: caught 0.79 s, returned 0.57 s, scares 0.11-0.2 s), so new optional field start_seconds (play from this point, skipping the silent lead-in); sfx_caught now sounds with the cry (no delay), sfx_ghost_returned 0.5 s after the catch (was 1.6), music_endgame_lose as the summary shows (was 1.5). Tuning 2026-12-01 (user listening, second pass): the cry moved from the catch to the moment the person notices the ghost (StealthSystem.noticed, their '?' appears); the catch keeps sfx_caught only. 2026-12-06 (user): music.anomaly is the track played in every room while any anomaly runs (from its firing until it is over: its visual ended and its aftermath applied, not when the targets have fled; overlapping anomalies keep it until the last ends), then the room's music returns (crossfaded both ways; already that track, e.g. in the basement: no restart); the end summary still wins; remove the key for no anomaly music. 2026-12-06 (user, new SFX; spec production/audio/new-sfx/sfx-spec.md section 8): anomaly_loops: anomaly id -> loop played while that anomaly runs (firing to its end) and its room is on screen (the doll's tea party: DollAnomaly, 8.0 s with ~1 s of tail silence, looped). cues: the view's sound moments -> one-shot, heard only when their room is on screen: '<anomaly id>:<cue>' from the anomaly's visual (tea_party:snap the head snap, normal motion only; tea_party:walk the start of its stiff walk; flicker:flash each burst of the workshop flicker, once with reduced motion, cooldown 1.5 s) and 'push:<kind>' when the ghost pushes a piece (the back yard tricycle_toy, once per push). objects lamp:lit = a lamp repaired (any lamp, anyone; out -> lit is only the repair). activity_loops tricycle: the daughter riding in the hall. Lead-ins measured in Godot (AudioStreamPlayback.mix_audio, first sample over 5% of peak): dollMoves 0.05 s, Flickerthunder 0.75 s (first thunder; the 68 s file has more, cut at 2 s), fatherFixedLamp 0.02 s, bicycle 0.8 s of quiet creak (the hall loop keeps it), DollAnomaly none.",
 	"events": {
 		"music_menu": {
 			"file": "res://assets/audio/music/mischievous_ghost.mp3",
@@ -184,6 +184,64 @@
 			"bus": "Music",
 			"volume_db": -8.0,
 			"credit": "game_over_loose (source to confirm)"
+		},
+		"loop_doll_anomaly": {
+			"file": "res://assets/audio/sfx/DollAnomaly.mp3",
+			"bus": "SFX",
+			"volume_db": -10.0,
+			"loop": true,
+			"credit": "DollAnomaly (source to confirm)"
+		},
+		"sfx_doll_snap": {
+			"file": "res://assets/audio/sfx/dollMoves.mp3",
+			"bus": "SFX",
+			"volume_db": -10.0,
+			"pitch_var": 0.04,
+			"start_seconds": 0.05,
+			"max_seconds": 0.3,
+			"credit": "dollMoves (source to confirm)"
+		},
+		"sfx_doll_walk": {
+			"file": "res://assets/audio/sfx/dollMoves.mp3",
+			"bus": "SFX",
+			"volume_db": -10.0,
+			"start_seconds": 0.05,
+			"credit": "dollMoves (source to confirm)"
+		},
+		"sfx_flicker_thunder": {
+			"file": "res://assets/audio/sfx/Flickerthunder.mp3",
+			"bus": "SFX",
+			"volume_db": -8.0,
+			"pitch_var": 0.06,
+			"start_seconds": 0.75,
+			"max_seconds": 2.0,
+			"cooldown_seconds": 1.5,
+			"credit": "Flickerthunder (source to confirm)"
+		},
+		"sfx_lamp_fixed": {
+			"file": "res://assets/audio/sfx/fatherFixedLamp.mp3",
+			"bus": "SFX",
+			"volume_db": -8.0,
+			"pitch_var": 0.05,
+			"start_seconds": 0.02,
+			"credit": "fatherFixedLamp (source to confirm)"
+		},
+		"sfx_tricycle_push": {
+			"file": "res://assets/audio/sfx/freesound_community-bicycle-103280.mp3",
+			"bus": "SFX",
+			"volume_db": -10.0,
+			"pitch_var": 0.05,
+			"start_seconds": 0.8,
+			"max_seconds": 1.4,
+			"cooldown_seconds": 0.5,
+			"credit": "freesound_community, bicycle 103280"
+		},
+		"loop_tricycle": {
+			"file": "res://assets/audio/sfx/freesound_community-bicycle-103280.mp3",
+			"bus": "SFX",
+			"volume_db": -14.0,
+			"loop": true,
+			"credit": "freesound_community, bicycle 103280"
 		}
 	},
 	"scare_voices": {
@@ -200,18 +258,21 @@
 			"attic": "music_attic",
 			"basement": "music_basement"
 		},
+		"anomaly": "music_basement",
 		"night_offset_db": -4.0,
 		"crossfade_seconds": 2.0,
 		"end_fade_seconds": 3.0
 	},
 	"objects": {
 		"window:closed": "sfx_window_close",
-		"lamp:out": "sfx_lamp_out"
+		"lamp:out": "sfx_lamp_out",
+		"lamp:lit": "sfx_lamp_fixed"
 	},
 	"activity_loops": {
 		"cook": "loop_cooking",
 		"computer": "loop_computer",
-		"eat": "loop_family_meal"
+		"eat": "loop_family_meal",
+		"tricycle": "loop_tricycle"
 	},
 	"walk_loop": "loop_footsteps",
 	"stairs_loop": "loop_stairs",
@@ -224,5 +285,14 @@
 				11.0
 			]
 		}
+	},
+	"anomaly_loops": {
+		"tea_party": "loop_doll_anomaly"
+	},
+	"cues": {
+		"tea_party:snap": "sfx_doll_snap",
+		"tea_party:walk": "sfx_doll_walk",
+		"flicker:flash": "sfx_flicker_thunder",
+		"push:tricycle_toy": "sfx_tricycle_push"
 	}
 }

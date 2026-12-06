@@ -12,6 +12,13 @@
 ## Added 2026-12-01: a family member catching the ghost screams (their voice, then the caught
 ## sound), the ghost returning to its body sounds over the music, and a lost game ends with its
 ## own music. An event's `delay_seconds` and `cooldown_seconds` (see [AudioEvents]) are honoured.
+## Added 2026-12-06 (user): while any anomaly runs, from its firing until it is over (its visual
+## ended and its aftermath applied, [signal AnomalySystem.anomaly_ended], not when the targets have
+## fled), the music is the data's "anomaly" track in every room ([method AudioEvents.music_choice]).
+## Added 2026-12-06 (user, new SFX; spec `production/audio/new-sfx/sfx-spec.md` §8): a running
+## anomaly's signature loop in its room ("anomaly_loops": the doll's tea party), and the view's sound
+## cues ([signal RoomStage.sound_cue]: the doll's head snap and walk, the flicker's thunder, a pushed
+## tricycle), each heard only when its room is on screen.
 class_name SoundBoard
 extends Node
 
@@ -26,6 +33,7 @@ var events: AudioEvents
 var _sim: HouseSim
 var _navigator: GhostNavigator
 var _motion: FamilyMotion
+var _anomalies: AnomalySystem   # null: no anomaly music
 var _music: AudioStreamPlayer
 var _music_id: String = ""
 var _room: String = ""
@@ -41,13 +49,15 @@ var _last_ms: Dictionary = {}   # event id -> Time.get_ticks_msec() of its last 
 
 ## A sound board under [param parent], listening to the game's signals; music starts at once.
 static func attach(parent: Node, sim: HouseSim, navigator: GhostNavigator, motion: FamilyMotion,
-		loot: GhostLoot, hud: GameHud, craft_screen: CraftingScreen, stealth: StealthSystem) -> SoundBoard:
+		loot: GhostLoot, hud: GameHud, craft_screen: CraftingScreen, stealth: StealthSystem,
+		anomalies: AnomalySystem = null, stage: RoomStage = null) -> SoundBoard:
 	var board := SoundBoard.new()
 	board.name = "SoundBoard"
 	board.events = AudioEvents.new(JsonData.read(AudioEvents.DATA_PATH))
 	board._sim = sim
 	board._navigator = navigator
 	board._motion = motion
+	board._anomalies = anomalies
 	parent.add_child(board)
 	sim.house.object_state_changed.connect(board._on_object_state)
 	motion.door_crossed.connect(board._on_door_crossed)
@@ -59,6 +69,8 @@ static func attach(parent: Node, sim: HouseSim, navigator: GhostNavigator, motio
 	stealth.noticed.connect(board._on_noticed)
 	stealth.contact.connect(board._on_contact)
 	stealth.ghost_returned.connect(board.play.bind("sfx_ghost_returned"))
+	if stage != null:
+		stage.sound_cue.connect(board._on_cue)
 	board._look()
 	return board
 
@@ -157,11 +169,15 @@ func _process(delta: float) -> void:
 func _look() -> void:
 	var room: String = _navigator.room_id
 	var is_day: bool = _sim.house.is_day
-	if room != _room or is_day != _is_day:
+	var music: String = music_now(events, room, _anomalies)
+	if room != _room or is_day != _is_day or music != _music_id:
 		_room = room
 		_is_day = is_day
-		_set_music(events.music_for(room))
+		_set_music(music)
 	var wanted: Array[String] = events.wanted_loops(_people_in(room), is_day and _window_open(room))
+	for id: String in anomaly_loops_now(events, room, _anomalies):
+		if not wanted.has(id):
+			wanted.append(id)
 	for id: String in _loops.keys():
 		if not wanted.has(id):
 			_stop_loop(id)
@@ -173,6 +189,29 @@ func _look() -> void:
 			player.stream_paused = _sim.clock.paused
 	if not _sim.clock.paused:
 		_tick_periodic(events.wanted_periodic(_people_in(room)))
+
+
+## The music for [param room] on screen now: the anomaly track while [param anomalies] has any
+## anomaly running (overlaps: until the last ends), else the room's ([method AudioEvents.music_choice]).
+static func music_now(e: AudioEvents, room: String, anomalies: AnomalySystem) -> String:
+	return e.music_choice(room, 0 if anomalies == null else anomalies.active_rooms().size())
+
+
+## The signature loops of the anomalies running in [param room] on screen (none without
+## [param anomalies]); each plays from the firing until the anomaly is over.
+static func anomaly_loops_now(e: AudioEvents, room: String, anomalies: AnomalySystem) -> Array[String]:
+	var running: Array = []
+	if anomalies != null:
+		for id: String in anomalies.ids():
+			if anomalies.is_active(id) and String(anomalies.anomaly(id).get("room", "")) == room:
+				running.append(id)
+	return e.anomaly_loops(running)
+
+
+## The one-shot for the view's cue [param key] made in [param cue_room], or "" when
+## [param room_on_screen] is another room (only the room on screen is heard).
+static func cue_choice(e: AudioEvents, key: String, cue_room: String, room_on_screen: String) -> String:
+	return e.cue_event(key) if cue_room == room_on_screen else ""
 
 
 # Now-and-then sounds (a page turning while someone reads): each sounds after a random wait in
@@ -281,6 +320,10 @@ func _on_object_state(object_id: String, new_state: StringName) -> void:
 	var object: ObjectState = _sim.house.objects.get(object_id)
 	if object != null and object.room_id == _navigator.room_id:
 		play(events.object_event(object.kind, new_state))
+
+
+func _on_cue(key: String, room_id: String) -> void:
+	play(cue_choice(events, key, room_id, _navigator.room_id))
 
 
 func _on_door_crossed(_index: int, from_room: String, to_room: String, _exit_uv: Vector2, _entry_uv: Vector2) -> void:

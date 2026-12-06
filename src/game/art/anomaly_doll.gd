@@ -20,6 +20,8 @@
 ## flicker through [AnomalyLamps], capped at 3 flashes a second).
 ## [br]Presentation only: never changes the simulation, never saved.
 ## Numbers: [code]anomalies.json[/code] → tea_party → [code]visual[/code].
+## [br]Sound (2026-12-06): [method cues_between] names the moments it makes a sound (the head snap,
+## the walk); the stage passes them on ([signal RoomStage.sound_cue]) as "tea_party:<cue>".
 class_name AnomalyDoll
 extends RefCounted
 
@@ -43,6 +45,7 @@ var system: AnomalySystem
 var _awaiting_end: bool = false
 var _sprite: Texture2D
 var _sprite_tried: bool = false
+var _cue_s: float = -1.0   # the last second looked at for sound cues
 
 
 func _init(config: Dictionary) -> void:
@@ -68,6 +71,7 @@ func start(now_s: float, targets: Array[String], home: Vector2, target_uv: Vecto
 	_girl = target_uv
 	_stop = stop_uv(target_uv)
 	_awaiting_end = true
+	_cue_s = now_s - 0.001
 
 
 ## True from the firing until the sequence has ended.
@@ -470,6 +474,28 @@ func _box_uv() -> Vector2:
 	return _home
 
 
+## The sound cues that fall after [param from_s] up to [param to_s]: "snap" as the head snaps
+## round (the turn; none with reduced motion, where it turns smoothly) and "walk" as it starts its
+## stiff walk to her and again every [code]walk_sound_every_s[/code] while it walks. Empty before firing.
+func cues_between(from_s: float, to_s: float, reduced_motion: bool) -> Array[String]:
+	var out: Array[String] = []
+	if _fired_s < 0.0:
+		return out
+	var snap: float = _fired_s + phase_start("turn", reduced_motion)
+	if not reduced_motion and snap > from_s and snap <= to_s:
+		out.append("snap")
+	# the steps repeat every walk_sound_every_s until she stops (user 2026-12-06: the sound ended early)
+	var walk: float = _fired_s + phase_start("walk", reduced_motion)
+	var walk_end: float = walk + walk_seconds(reduced_motion)
+	var every: float = maxf(0.1, float(_cfg.get("walk_sound_every_s", INF)))
+	var at: float = walk
+	while at < walk_end:
+		if at > from_s and at <= to_s:
+			out.append("walk")
+		at += every
+	return out
+
+
 func _on_fired(anomaly_id: String, targets: Array[String]) -> void:
 	if anomaly_id == ID and _stage != null:
 		start(_stage.elapsed(), targets, _box_uv(), _target_uv())
@@ -495,5 +521,9 @@ func _listen_frames() -> void:
 
 
 func _on_frame() -> void:
+	var now: float = _stage.elapsed()
+	for cue: String in cues_between(_cue_s, now, _stage.reduced_motion):
+		_stage.sound_cue.emit(ID + ":" + cue, ROOM)
+	_cue_s = now
 	if not release_if_ended(_stage.elapsed(), _stage.reduced_motion) and _stage.is_inside_tree():
 		_stage.get_tree().process_frame.disconnect(_on_frame)

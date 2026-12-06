@@ -390,6 +390,7 @@
 				"stand_seconds": 0.8,
 				"set_seconds": 1.5,
 				"walk_speed": 0.1,
+				"walk_sound_every_s": 2.1,
 				"step_seconds": 0.4,
 				"lurch": 0.35,
 				"offer_seconds": 6.0,
@@ -415,7 +416,7 @@
 					"sprite": "res://assets/art/props/anomaly/doll.png"
 				},
 				"_placement": "user feedback 2026-12-05: stop_uv = the doll's stop off the daughter's SHOWN floor point (beside her, +v nearer the camera, mirrored off a wall); tea_uv = the tea set off that stop, x away from her, +v nearer the camera; doll.height_of_target = its height as a share of her rig height_m (target_height_m without a rig; doll.height_m without a ratio)",
-				"_timing": "real seconds from firing: start_delay, turn (head snap), stand (three jerks down off the lid), walk (floor distance / walk_speed floor units a second, whole step_seconds steps, each a lurch over its first `lurch` part), set (by her: teapot, then a cup), offer (head tilt snaps every tilt_every), return (gone from her, back on the lid; the tea set fades); delay_minutes covers it with no view, max_fright_minutes caps it with one"
+				"_timing": "real seconds from firing: start_delay, turn (head snap), stand (three jerks down off the lid), walk (floor distance / walk_speed floor units a second, whole step_seconds steps, each a lurch over its first `lurch` part; walk_sound_every_s: the step sound repeats this often while it walks, about the clip length, 2026-12-06), set (by her: teapot, then a cup), offer (head tilt snaps every tilt_every), return (gone from her, back on the lid; the tea set fades); delay_minutes covers it with no view, max_fright_minutes caps it with one"
 			}
 		},
 		{

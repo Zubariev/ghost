@@ -225,3 +225,38 @@ All the questions from step 1 are answered (section 0). These remain:
    release.
 2. **Tuning by ear.** The delays (0.25 s, 1.6 s, 1.5 s) and levels need tuning, as does the 3.3
    overlap of a catch within about 7 s of a respawn.
+
+## 9. Second batch (2026-12-06, user request): doll, flicker thunder, lamp repaired, tricycle
+
+Five new files in `assets/audio/sfx/`. Lengths and lead-ins were measured in Godot 4.7.2: the file was
+decoded with `AudioStreamPlayback.mix_audio`, and the lead-in is where the signal first goes over 5% of the
+file's peak. The method was checked against `ghost_caught`, which gave 0.75 s, the value already tuned.
+Only the room on screen is heard, as before: an anomaly's sounds belong to that anomaly's room.
+
+| Event | File (length, lead-in) | Where it plays | Settings |
+|---|---|---|---|
+| `loop_doll_anomaly` | `DollAnomaly.mp3` (8.0 s, none; about 1 s of silence at the end) | Plays from the firing of the tea party (`anomaly_loops.tea_party`) until the anomaly ends (`AnomalySystem.is_active`), while the children's bedroom is on screen. The sequence takes about 13 s, longer than the file, so the file loops. | SFX -10 dB, loop |
+| `sfx_doll_snap` | `dollMoves.mp3` (2.2 s, 0.05 s) | The doll's head snaps round (phase `turn`). There is no snap with reduced motion, because the head turns smoothly. | SFX -10 dB, start 0.05, max 0.3 s (one clack), pitch ±4% |
+| `sfx_doll_walk` | `dollMoves.mp3` | The doll starts its stiff walk (phase `walk`). | SFX -10 dB, start 0.05, full clip |
+| `sfx_flicker_thunder` | `Flickerthunder.mp3` (68.6 s, 0.75 s; several thunders, the first is used) | The first dark cut of each burst of the workshop flicker: 4 cracks about 1.6-1.9 s apart. With reduced motion it plays once, at the first burst. | SFX -8 dB, start 0.75, max 2.0 s, cooldown 1.5 s, pitch ±6% |
+| `sfx_lamp_fixed` | `fatherFixedLamp.mp3` (0.46 s, 0.02 s) | Any lamp goes from `out` to `lit` (`objects["lamp:lit"]`). Only a repair task does that, by anyone. | SFX -8 dB, start 0.02, pitch ±5% |
+| `sfx_tricycle_push` | `freesound_community-bicycle-103280.mp3` (11.9 s, 0.8 s of quiet creak) | The ghost pushes the back yard tricycle (`tricycle_toy`): once per push start (`PropPush.pushed`, cue `push:tricycle_toy`). | SFX -10 dB, start 0.8, max 1.4 s (the 0.9 s roll plus its tail), cooldown 0.5 s |
+| `loop_tricycle` | same file | The daughter rides her tricycle in the hall (`activity_loops.tricycle`; it had no sound before). | SFX -14 dB, loop |
+
+How it works in code:
+- An anomaly visual (`AnomalyDoll`, `AnomalyFlicker`) names its sound moments with
+  `cues_between(from_s, to_s, reduced)`. Each frame it emits them through
+  `RoomStage.sound_cue("<id>:<cue>", room)`.
+- `PropPush.pushed` becomes `sound_cue("push:<kind>", room)`.
+- `SoundBoard` maps a cue with the data's `cues` and plays it only when that room is on screen
+  (`SoundBoard.cue_choice`).
+- `SoundBoard.anomaly_loops_now` adds the anomaly loops of the room on screen to the room's loops.
+
+Tests: `tests/unit/audio/anomaly_sfx_test.gd`.
+
+Open questions:
+- Tune the levels by ear (they are unmeasured).
+- `DollAnomaly`, `dollMoves`, `Flickerthunder` and `fatherFixedLamp`: sources to confirm. The bicycle is
+  freesound community, bicycle 103280.
+- The walk can be longer than the 2.2 s clip, so its end is silent apart from the loop.
+- The tilt snaps during the offer are left silent on purpose.

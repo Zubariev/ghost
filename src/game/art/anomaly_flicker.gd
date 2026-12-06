@@ -17,6 +17,8 @@
 ## [br]Presentation only: never changes the simulation, never saved; it only tells the logic when
 ## the sequence has ended ([method release_ended_frights]), so he flees after it.
 ## Numbers: [code]anomalies.json[/code] → flicker → [code]visual[/code].
+## [br]Sound (2026-12-06): [method cues_between] names the moments it makes a sound (thunder as the first
+## and the last burst cut dark); the stage passes them on ([signal RoomStage.sound_cue]) as "flicker:flash".
 class_name AnomalyFlicker
 extends RefCounted
 
@@ -42,6 +44,7 @@ var system: AnomalySystem
 var _awaiting_end: bool = false
 var _sprite: Texture2D
 var _sprite_tried: bool = false
+var _cue_s: float = -1.0   # the last second looked at for sound cues
 
 
 func _init(config: Dictionary) -> void:
@@ -63,6 +66,7 @@ func start(now_s: float, targets: Array[String]) -> void:
 	_fired_s = now_s
 	_targets = targets.duplicate()
 	_awaiting_end = true
+	_cue_s = now_s - 0.001
 
 
 ## The timing numbers in use: the reduced set over the normal one with reduced motion. A burst's
@@ -117,6 +121,26 @@ func _phase(now_s: float, reduced_motion: bool) -> Dictionary:
 		e -= float(t["gap_seconds"])
 		if e < 0.0:
 			return out
+	return out
+
+
+## The sound cues that fall after [param from_s] up to [param to_s]: "flash" as the first and the
+## last burst's first dark cut starts (the thunder; user 2026-12-06: two cracks at most, at the
+## beginning of the scene and at its end). With reduced motion only the first burst sounds.
+func cues_between(from_s: float, to_s: float, reduced_motion: bool) -> Array[String]:
+	var out: Array[String] = []
+	if _fired_s < 0.0:
+		return out
+	var t: Dictionary = timing(reduced_motion)
+	var patterns: Array = t["patterns"]
+	var at: float = _fired_s + float(t["start_delay"])
+	var bursts: int = mini(1, int(t["flashes"])) if reduced_motion else int(t["flashes"])
+	for k: int in bursts:
+		if (k == 0 or k == bursts - 1) and at > from_s and at <= to_s:
+			out.append("flash")
+		for d: Variant in patterns[k % patterns.size()]:
+			at += float(d)
+		at += float(t["gap_seconds"])
 	return out
 
 
@@ -405,5 +429,9 @@ func _listen_frames() -> void:
 
 
 func _on_frame() -> void:
+	var now: float = _stage.elapsed()
+	for cue: String in cues_between(_cue_s, now, _stage.reduced_motion):
+		_stage.sound_cue.emit(ID + ":" + cue, ROOM)
+	_cue_s = now
 	if release_ended_frights(_stage.elapsed(), _stage.reduced_motion) == 0 and _stage.is_inside_tree():
 		_stage.get_tree().process_frame.disconnect(_on_frame)

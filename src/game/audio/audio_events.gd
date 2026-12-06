@@ -21,10 +21,14 @@ var _walk_loop: String = ""
 var _stairs_loop: String = ""
 var _window_day_loop: String = ""
 var _scare_voices: Dictionary = {}
+var _cues: Dictionary = {}
+var _anomaly_loops: Dictionary = {}
 
 
 func _init(data: Dictionary) -> void:
 	_scare_voices = data.get("scare_voices", {})
+	_cues = data.get("cues", {})
+	_anomaly_loops = data.get("anomaly_loops", {})
 	_events = data.get("events", {})
 	_music = data.get("music", {})
 	_objects = data.get("objects", {})
@@ -88,9 +92,37 @@ func voice_for(npc_id: String) -> String:
 	return id if has(id) else ""
 
 
+## The one-shot for the view's sound cue [param key] (2026-12-06, spec
+## `production/audio/new-sfx/sfx-spec.md` §8): "<anomaly id>:<cue>" from an anomaly's visual
+## (tea_party:snap, tea_party:walk, flicker:flash) or "push:<kind>" when the ghost pushes a piece
+## ([signal PropPush.pushed]); "" when the data maps it to nothing or the event has no file.
+func cue_event(key: String) -> String:
+	var id: String = String(_cues.get(key, ""))
+	return id if has(id) else ""
+
+
+## The loops of the running anomalies [param anomaly_ids] (the ones in the room on screen): each
+## one's signature loop from "anomaly_loops", while it runs (2026-12-06: the doll's tea party).
+func anomaly_loops(anomaly_ids: Array) -> Array[String]:
+	var out: Array[String] = []
+	for anomaly_id: Variant in anomaly_ids:
+		var id: String = String(_anomaly_loops.get(String(anomaly_id), ""))
+		if has(id) and not out.has(id):
+			out.append(id)
+	return out
+
+
 ## The music event for [param room_id] (a room's own track, else the house track).
 func music_for(room_id: String) -> String:
 	return String((_music.get("rooms", {}) as Dictionary).get(room_id, _music.get("default", "")))
+
+
+## The music to play with [param room_id] on screen while [param anomalies_running] anomalies run
+## (user 2026-12-06): any running anomaly plays the "anomaly" track (the basement's) in every room,
+## until the last one ends; with none, or no "anomaly" key / no file, the room's own music.
+func music_choice(room_id: String, anomalies_running: int) -> String:
+	var id: String = String(_music.get("anomaly", ""))
+	return id if anomalies_running > 0 and has(id) else music_for(room_id)
 
 
 ## The music's volume for [param id] by day or night (night is a little quieter).
